@@ -1,0 +1,8 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: a554ebe
+_src_path: gh:valterschutz/maven-template
+artifact_id: studentcommunicationapp
+group_id: cse.chalmers.grou05
+java_version: 25
+main_class: Main
+project_name: studentCommunicationApp

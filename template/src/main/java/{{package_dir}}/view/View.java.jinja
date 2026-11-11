@@ -1,0 +1,13 @@
+package {{group_id}}.{{artifact_id|replace('-','_')}}.view;
+
+{# The import order depends on the package name, so sort like google-java-format does. -#}
+{% set pkg = group_id ~ '.' ~ artifact_id|replace('-', '_') -%}
+{% for name in [pkg ~ '.model.Model', pkg ~ '.model.Model.Position', pkg ~ '.model.Model.Size'] | sort(case_sensitive=true) -%}
+import {{ name }};
+{% endfor %}
+public class View {
+  private final Model model;
+  public View(Model model) {
+    this.model = model;
+  }
+}

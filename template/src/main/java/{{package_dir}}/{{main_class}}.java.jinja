@@ -1,0 +1,18 @@
+package {{group_id}}.{{artifact_id|replace('-','_')}};
+
+import java.io.IOException;
+
+import {{group_id}}.{{artifact_id|replace('-','_')}}.controller.Controller;
+import {{group_id}}.{{artifact_id|replace('-','_')}}.model.Model;
+import {{group_id}}.{{artifact_id|replace('-','_')}}.view.View;
+
+public class {{main_class}} {
+  public static void main(String[] args) throws IOException {
+    Model model = new Model();
+    View view = new View(model);
+    Controller controller = new Controller(model);
+    
+    System.out.println("Hello World! Press any key to exit.");
+    System.in.read(); // Wait for input
+  }
+}
