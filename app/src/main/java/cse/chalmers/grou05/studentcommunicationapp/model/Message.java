@@ -1,4 +1,4 @@
-package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model;
+package cse.chalmers.grou05.studentcommunicationapp.model;
 
 
 interface MessageMethods {
@@ -10,5 +10,18 @@ interface MessageMethods {
 public class Message implements MessageMethods {
 
 
+    @Override
+    public String getText() {
+        return "";
+    }
 
+    @Override
+    public String getSender() {
+        return "";
+    }
+
+    @Override
+    public long getTime() {
+        return 0;
+    }
 }
