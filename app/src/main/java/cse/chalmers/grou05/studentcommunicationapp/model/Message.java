@@ -1,18 +1,14 @@
 package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model;
 
 
-interface getText {
-    public String getText();
+interface MessageMethods {
+    String getText();
+    String getSender();
+    long getTime();
 }
 
-interface getSender {
-    public String getSender();
-}
+public class Message implements MessageMethods {
 
-interface getTime {
-    public long getTime();
-}
 
-public class Message implements getText, getSender, getTime {
-    
+
 }
