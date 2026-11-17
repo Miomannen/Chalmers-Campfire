@@ -1,28 +1,37 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import javafx.scene.control.Label;
+import app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import java.util.List;
+import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 public class ChatLogWindowBuilder {
-    public StackPane createChatLogWindow(){
-        StackPane textWindow = new StackPane();
-        textWindow.setPrefSize(200, 200);
-        Label placeHolder = new Label(createPlaceholderMessageLog());
-        ScrollPane textBox = new ScrollPane(placeHolder);
-        textBox.setFitToHeight(true);
-        textBox.setFitToWidth(true);
-        textWindow.getChildren().addAll(textBox);
 
-        return textWindow;
-    }
+    public StackPane createChatLogWindow() {
+        VBox messageBox = new VBox(15);
+        messageBox.setPadding(new Insets(5));
 
-    private String createPlaceholderMessageLog(){
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i<20; i++){
-            sb.append("Message nr " + i);
-            sb.append("\n");
+        for (Message message : createTestMessages()) {
+            messageBox.getChildren().add(new MessageView(message));
         }
-        return sb.toString();
+
+        ScrollPane scrollPane = new ScrollPane(messageBox);
+        scrollPane.setFitToWidth(true);
+
+        StackPane chatLogWindow = new StackPane(scrollPane);
+        chatLogWindow.setPrefSize(200, 200);
+        return chatLogWindow;
+    }
+    // Bara för att testa, ska tas bort. Antar att den ska ersättas med meddelanden från chatlog?
+    private List<Message> createTestMessages() {
+        return List.of(
+                new Message("hejsvejs", "Alfred"),
+                new Message("det här är ett lite längre meddelande för att testa radbrytning i fönstret efrnwoeirfunsdiufnsdikjgfvnidfkjvnsdiufkvnfsikuvn", "Alfred"),
+                new Message("tredje meddellandet", "Alfred"),
+                new Message("mer meddelanden för att testa scroll", "Alfred"),
+                new Message("mer meddelanden för att testa scroll", "Alfred"),
+                new Message("mer meddelanden för att testa scroll", "Alfred"));
     }
 }
