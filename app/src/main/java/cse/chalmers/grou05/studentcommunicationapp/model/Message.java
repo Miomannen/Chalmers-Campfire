@@ -3,6 +3,7 @@ package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model;
 import java.time.LocalDateTime;
 
 interface MessageMethods {
+    // A message contains, textbody, sender, time
     String getText();
     String getSender();
     LocalDateTime getTime();
