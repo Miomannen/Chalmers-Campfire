@@ -2,14 +2,15 @@ package cse.chalmers.grou05.studentcommunicationapp;
 
 
 
-import cse.chalmers.grou05.studentcommunicationapp.view.Window;
+import cse.chalmers.grou05.studentcommunicationapp.view.ChatWindow;
+
 
 import java.io.IOException;
 
 
 public class Main{
   public static void main(String[] args) throws IOException {
-    Window.main(args);
+    ChatWindow.main(args);
   }
 
 }
