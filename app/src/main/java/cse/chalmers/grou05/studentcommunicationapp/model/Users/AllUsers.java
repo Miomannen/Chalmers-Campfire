@@ -6,7 +6,7 @@ import java.util.NoSuchElementException;
 
 interface ListOfAccounts {
     List<Account> getAccounts();
-    boolean containsAccount(Account user);
+    boolean containsAccount(String user);
     Account getAccount(String name);
     void addAccount(Account user);
     void removeAccount(Account user);
@@ -26,7 +26,7 @@ public class AllUsers implements ListOfAccounts {
     }
 
     @Override 
-    public boolean containsAccount(Account user) {
+    public boolean containsAccount(String user) {
         return this.allUsers.contains(user);
     }
 
@@ -47,7 +47,7 @@ public class AllUsers implements ListOfAccounts {
 
     @Override 
     public void removeAccount(Account user) {
-        if (!this.containsAccount(user)) {
+        if (!this.containsAccount(user.getAccountName())) {
             throw new IllegalArgumentException("Användaren finns inte!");
         }
         this.allUsers.remove(user);

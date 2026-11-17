@@ -11,7 +11,7 @@ interface Account {
     List<Account> getFriends(); 
     boolean hasFriend(String friendName);
     Account getFriend(String friendName);
-    void addFriend(String newFriend);
+    void addFriend(String friendName);
     void removeFriend(Account removeFriend);
 }
 
@@ -60,13 +60,15 @@ public class User implements Account{
     }
 
     @Override 
-    public void addFriend(User friend) {
-        if (friend == this) {
+    public void addFriend(String friendName) {
+        if (friendName.equals(this.getAccountName())) {
             throw new IllegalArgumentException("Kan inte lägga till sig själv som vän");
         }
 
-        if (!getFriends.contains(friend)) {
+        Account friend = AllUsers.getAccount(friendName);
 
+        if (!allFriends.contains(friend)) {
+            allFriends.add(friend);
         }
 
     }
