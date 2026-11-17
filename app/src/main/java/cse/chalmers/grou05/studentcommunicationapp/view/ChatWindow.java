@@ -9,7 +9,6 @@ import java.util.ArrayList;
 public class ChatWindow extends Application{
     List<String> messages = new ArrayList<>(); //should be Conversation in the future
 
-
     public static void main(String[] args) {
         launch();
     }
