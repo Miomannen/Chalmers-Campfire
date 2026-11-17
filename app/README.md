@@ -14,6 +14,8 @@ Run directly via Maven (recompiles only changed files):
 ```
 ./mvnw compile exec:java
 ```
+Make sure you are in ```Fantastic-Five\app```
+
 
 Build and run a jar file that includes all dependencies:
 ```

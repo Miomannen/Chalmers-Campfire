@@ -1,35 +1,40 @@
-package cse.chalmers.grou05.studentcommunicationapp.model;
+package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model;
 
+import java.time.LocalDateTime;
 
 interface MessageMethods {
+    // A message contains, textbody, sender, time
     String getText();
     String getSender();
-    long getTime();
+    LocalDateTime getTime();
 }
 
 public class Message implements MessageMethods {
-    private final String text;
-    private final String user;
-    private final long time;
 
-    public Message(String text, String user) {
-        this.text = text;
-        this.user = user;
-        this.time = System.currentTimeMillis();
+    String message;
+    String sender;
+    LocalDateTime time;
+    
+    public Message(String message, String sender) {
+        this.message = message;
+        this.sender = sender;
+        this.time = LocalDateTime.now();
     }
 
     @Override
     public String getText() {
-        return text;
+        return this.message;
     }
 
     @Override
     public String getSender() {
-        return user;
+        return this.sender;
     }
 
-    @Override
-    public long getTime() {
-        return time;
+    @Override 
+    public LocalDateTime getTime() {
+        return this.time;
     }
+
 }
+    

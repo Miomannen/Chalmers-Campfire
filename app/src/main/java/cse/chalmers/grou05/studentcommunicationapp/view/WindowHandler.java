@@ -1,4 +1,4 @@
-package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.view;
+/*package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.view;
 
 
 //Borde inte behöva mer, om ni inte märker att någon ytterligare metod behövs!
@@ -19,4 +19,4 @@ public class WindowHandler {
     }
 
 
-}
+}*/
