@@ -50,14 +50,14 @@ public class AllUsers implements ListOfAccounts {
                 return account;
             }
         }
-        throw new NoSuchElementException("Ingen användare som heter " + name);
+        throw new NoSuchElementException("No user has the name: " + name);
     }
 
     @Override 
     public void addAccount(Account user) {
 
         if (containsAccount(user.getAccountName())) {
-            throw new IllegalArgumentException("Namnet är upptaget");
+            throw new IllegalArgumentException("Name is already taken");
         }
         this.allUsers.add(user);
     }
@@ -65,7 +65,7 @@ public class AllUsers implements ListOfAccounts {
     @Override 
     public void removeAccount(Account user) {
         if (!allUsers.remove(user)) {
-            throw new IllegalArgumentException("Kontot finns inte");
+            throw new IllegalArgumentException("The account doesn't exist");
         }
     }
 }

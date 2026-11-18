@@ -53,17 +53,17 @@ public class User implements Account {
                 return friend;
             }
         }
-        throw new NoSuchElementException("Ingen vän med namnet " + friendName);
+        throw new NoSuchElementException("No friend with name: " + friendName);
         }
 
     @Override 
     public void addFriend(Account friend) {
         if (friend.equals(this)) {
-            throw new IllegalArgumentException("Du kan inte vara vän med dig själv, din tönt");
+            throw new IllegalArgumentException("You cant be friends with yourself");
         }
 
         if (this.allFriends.contains(friend)) {
-            throw new IllegalArgumentException("Vännen är redan tillagd");
+            throw new IllegalArgumentException("You and "+ friend.getAccountName() +" are already friends");
         }
 
         this.allFriends.add(friend);
@@ -72,7 +72,7 @@ public class User implements Account {
     @Override 
     public void removeFriend(Account friend) {
         if (!this.allFriends.remove(friend)) {
-            throw new IllegalArgumentException("Kontot finns inte eller så är dessa konton inte vänner");
+            throw new IllegalArgumentException("This account doesn't exist, or they aren't friends");
         }
     }
 }
