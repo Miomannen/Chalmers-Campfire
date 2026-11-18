@@ -7,7 +7,8 @@ import java.util.NoSuchElementException;
 interface ListOfAccounts {
     List<Account> getAccounts();
 
-    boolean containsAccount(String user);
+    boolean containsAccount(String name);
+    boolean containsAccount(Account user);
     Account getAccount(String name);
     void addAccount(Account user);
     void removeAccount(Account user);
@@ -23,17 +24,23 @@ public class AllUsers implements ListOfAccounts {
 
     @Override 
     public List<Account> getAccounts() {
-        return this.allUsers;
+        return List.copyOf(allUsers);
     }
 
+
     @Override 
-    public boolean containsAccount(String user) {
+    public boolean containsAccount(String name) {
         for (Account account : allUsers) {
-            if (account.getAccountName().equals(user)) {
+            if (account.getAccountName().equals(name)) {
                 return true;
             }
         } 
         return false;
+    }
+
+    @Override
+    public boolean containsAccount(Account user) {
+        return allUsers.contains(user);
     }
 
     @Override 

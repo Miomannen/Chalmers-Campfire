@@ -9,7 +9,7 @@ interface Account {
     void changeAccountName(String newName);
 
     List<Account> getFriends(); 
-    boolean hasFriend(String friendName);
+    boolean hasFriend(Account friend);
     Account getFriend(String friendName);
     void addFriend(Account friend);
     void removeFriend(Account friend);
@@ -37,31 +37,24 @@ public class User implements Account {
     }
 
     @Override
-    public boolean hasFriend(String friendName) {
-        for (Account user : this.allFriends) {
-            if (user.getAccountName().equals(friendName)) {
-                return true;
-            }
-        }
-        return false;
+    public boolean hasFriend(Account friend) {
+        return allFriends.contains(friend);
     }
 
     @Override
     public List<Account> getFriends() {
-        return this.allFriends;
+        return List.copyOf(allFriends);
     }
 
     @Override
     public Account getFriend(String friendName) {
-        if (hasFriend(friendName)) {
-            for (Account friend : this.allFriends) {
-                if (friend.getAccountName().equals(friendName)) {
-                    return friend;
-                }
+        for (Account friend : this.allFriends) {
+            if (friend.getAccountName().equals(friendName)) {
+                return friend;
             }
         }
         throw new NoSuchElementException("Ingen vän med namnet " + friendName);
-    }
+        }
 
     @Override 
     public void addFriend(Account friend) {
@@ -73,14 +66,7 @@ public class User implements Account {
             throw new IllegalArgumentException("Vännen är redan tillagd");
         }
 
-        for (Account account : AllUsers.getAccounts()) {
-            if (account.equals(friend)) {
-                this.allFriends.add(friend);
-                return;
-            } 
-        }
-
-        throw new IllegalArgumentException("Kontot finns inte eller stavades fel");
+        this.allFriends.add(friend);
     }
 
     @Override 
