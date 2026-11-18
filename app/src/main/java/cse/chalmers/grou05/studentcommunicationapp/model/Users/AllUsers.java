@@ -1,4 +1,4 @@
-package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model.Users;
+package cse.chalmers.grou05.studentcommunicationapp.model.Users;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.NoSuchElementException;
 
 interface ListOfAccounts {
     List<Account> getAccounts();
+
     boolean containsAccount(String user);
     Account getAccount(String name);
     void addAccount(Account user);
@@ -14,7 +15,7 @@ interface ListOfAccounts {
 
 public class AllUsers implements ListOfAccounts {
     
-    List<Account> allUsers;
+    private final List<Account> allUsers;
 
     public AllUsers() {
         this.allUsers = new ArrayList<Account>();
@@ -27,30 +28,37 @@ public class AllUsers implements ListOfAccounts {
 
     @Override 
     public boolean containsAccount(String user) {
-        return this.allUsers.contains(user);
+        for (Account account : allUsers) {
+            if (account.getAccountName().equals(user)) {
+                return true;
+            }
+        } 
+        return false;
     }
 
     @Override 
     public Account getAccount(String name) {
-            for (Account account : this.allUsers) {
-                if (account.getAccountName().equals(name)) {
-                    return account;
-                }
+        for (Account account : this.allUsers) {
+            if (account.getAccountName().equals(name)) {
+                return account;
             }
+        }
         throw new NoSuchElementException("Ingen användare som heter " + name);
     }
 
     @Override 
     public void addAccount(Account user) {
+
+        if (containsAccount(user.getAccountName())) {
+            throw new IllegalArgumentException("Namnet är upptaget");
+        }
         this.allUsers.add(user);
     }
 
     @Override 
     public void removeAccount(Account user) {
-        if (!this.containsAccount(user.getAccountName())) {
-            throw new IllegalArgumentException("Användaren finns inte!");
+        if (!allUsers.remove(user)) {
+            throw new IllegalArgumentException("Kontot finns inte");
         }
-        this.allUsers.remove(user);
     }
-    
 }

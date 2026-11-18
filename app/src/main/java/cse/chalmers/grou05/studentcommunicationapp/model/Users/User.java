@@ -1,4 +1,4 @@
-package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model.Users;
+package cse.chalmers.grou05.studentcommunicationapp.model.Users;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -11,15 +11,14 @@ interface Account {
     List<Account> getFriends(); 
     boolean hasFriend(String friendName);
     Account getFriend(String friendName);
-    void addFriend(String friendName);
-    void removeFriend(Account removeFriend);
+    void addFriend(Account friend);
+    void removeFriend(Account friend);
 }
 
-
-public class User implements Account{
+public class User implements Account {
     
-    String name;
-    List<Account> allFriends;
+    private String name;
+    private final List<Account> allFriends;
 
 
     public User(String name) {
@@ -39,7 +38,12 @@ public class User implements Account{
 
     @Override
     public boolean hasFriend(String friendName) {
-        return this.allFriends.contains(friendName);
+        for (Account user : this.allFriends) {
+            if (user.getAccountName().equals(friendName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -51,7 +55,7 @@ public class User implements Account{
     public Account getFriend(String friendName) {
         if (hasFriend(friendName)) {
             for (Account friend : this.allFriends) {
-                if (friend.getUserName().equals(friendName)) {
+                if (friend.getAccountName().equals(friendName)) {
                     return friend;
                 }
             }
@@ -60,24 +64,29 @@ public class User implements Account{
     }
 
     @Override 
-    public void addFriend(String friendName) {
-        if (friendName.equals(this.getAccountName())) {
-            throw new IllegalArgumentException("Kan inte lägga till sig själv som vän");
+    public void addFriend(Account friend) {
+        if (friend.equals(this)) {
+            throw new IllegalArgumentException("Du kan inte vara vän med dig själv, din tönt");
         }
 
-        Account friend = AllUsers.getAccount(friendName);
-
-        if (!allFriends.contains(friend)) {
-            allFriends.add(friend);
+        if (this.allFriends.contains(friend)) {
+            throw new IllegalArgumentException("Vännen är redan tillagd");
         }
 
+        for (Account account : AllUsers.getAccounts()) {
+            if (account.equals(friend)) {
+                this.allFriends.add(friend);
+                return;
+            } 
+        }
+
+        throw new IllegalArgumentException("Kontot finns inte eller stavades fel");
     }
 
-
-
-    
-
-    
-
+    @Override 
+    public void removeFriend(Account friend) {
+        if (!this.allFriends.remove(friend)) {
+            throw new IllegalArgumentException("Kontot finns inte eller så är dessa konton inte vänner");
+        }
+    }
 }
-
