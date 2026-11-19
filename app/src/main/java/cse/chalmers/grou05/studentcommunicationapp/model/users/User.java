@@ -1,78 +1,40 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.ArrayList;
+import java.util.*;
 
-interface Account {
-    String getAccountName();
-    void changeAccountName(String newName);
-
-    List<Account> getFriends(); 
-    boolean hasFriend(Account friend);
-    Account getFriend(String friendName);
-    void addFriend(Account friend);
-    void removeFriend(Account friend);
-}
-
-public class User implements Account {
-    
+public class User {
+    private final int id;
+    private String section;
+    private String email;
     private String name;
-    private final List<Account> allFriends;
+    private final Map<Workspace, Profile> profiles = new HashMap<>();
 
-
-    public User(String name) {
+    User(String id, String section, String email, String name) {
+        this.id = id;
+        this.section = section;
+        this.email = email;
         this.name = name;
-        this.allFriends = new ArrayList<Account>();
     }
 
-    @Override
-    public String getAccountName() {
-        return this.name;
+    public String getId() {return this.id;}
+
+    public Profile getProfileFor(Workspace workspace) {
+        Profile p = profiles.get(workspace);
+        if (p == null) throw new NoSuchElementException("No profile in " + workspace);
+        return p;
     }
 
-    @Override
-    public void changeAccountName(String newName) {
-        this.name = newName;
+    public Profile createProfile(Workspace workspace, String name) {
+        if (profiles.containsKey(workspace)) 
+            throw new IllegalStateException("Profilen finns redan i " + workspace);
+        Profile p = new Profile(this, workspace, name);
+        profiles.put(workspace, p);
+        return p;
     }
 
-    @Override
-    public boolean hasFriend(Account friend) {
-        return allFriends.contains(friend);
+    public Collection<Profile> getProfiles() {
+        return Collection.unmodifiableCollection(profiles.values())
     }
 
-    @Override
-    public List<Account> getFriends() {
-        return List.copyOf(allFriends);
-    }
 
-    @Override
-    public Account getFriend(String friendName) {
-        for (Account friend : this.allFriends) {
-            if (friend.getAccountName().equals(friendName)) {
-                return friend;
-            }
-        }
-        throw new NoSuchElementException("No friend with name: " + friendName);
-        }
-
-    @Override 
-    public void addFriend(Account friend) {
-        if (friend.equals(this)) {
-            throw new IllegalArgumentException("You cant be friends with yourself");
-        }
-
-        if (this.allFriends.contains(friend)) {
-            throw new IllegalArgumentException("You and "+ friend.getAccountName() +" are already friends");
-        }
-
-        this.allFriends.add(friend);
-    }
-
-    @Override 
-    public void removeFriend(Account friend) {
-        if (!this.allFriends.remove(friend)) {
-            throw new IllegalArgumentException("This account doesn't exist, or they aren't friends");
-        }
-    }
 }
