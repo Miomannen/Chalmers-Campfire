@@ -11,7 +11,7 @@ interface Conversations {
     void add(Message message);
 }
 
-public class Chatlog implements Conversations {
+public class ChatLog implements Conversations {
 
     private List<Message> messages;
 
