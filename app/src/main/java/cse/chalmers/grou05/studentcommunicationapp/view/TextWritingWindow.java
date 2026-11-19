@@ -1,50 +1,53 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.TextArea;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
 public class TextWritingWindow extends StackPane {
-    ChatLog log;
-    ChatLogWidow window;
+    private final ChatLog log;
+    private final TextArea textArea = new TextArea();
 
-    public TextWritingWindow(ChatLog chatLog, ChatLogWidow w){
+    public TextWritingWindow(ChatLog chatLog) {
         log = chatLog;
-        window = w;
 
         this.setMaxHeight(Region.USE_PREF_SIZE);
         this.setPrefSize(500, 150);
 
-        TextField textField = new TextField();
-        textField.setPrefSize(500, 200);
-        textField.setAlignment(Pos.TOP_LEFT);
+        textArea.setPrefSize(500, 200);
+        textArea.setWrapText(true);
+        textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::enterKeyPressed);
 
         Button sendButton = new Button("Send");
-        sendButton.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                if(textField.getText() != null && !textField.getText().isEmpty()){
-                    Message m = new Message(textField.getText(), "user");
-                    log.addMessage(m);
-                    window.updateText();
-                    textField.clear();
-                }
-            }
-        });
+        sendButton.setOnAction(e -> sendMessage());
 
-        HBox row = new HBox(textField, sendButton);
+        HBox row = new HBox(textArea, sendButton);
         row.setSpacing(10);
 
         this.getChildren().addAll(row);
+    }
+
+    // Enter sends the message, Shift+Enter inserts a line break.
+    private void enterKeyPressed(KeyEvent event) {
+        if (event.getCode() != KeyCode.ENTER) return;
+        if (event.isShiftDown()) textArea.replaceSelection("\n");
+        else sendMessage();
+
+        event.consume();
+    }
+
+    private void sendMessage() {
+        String text = textArea.getText().strip();
+        if (!text.isEmpty()) {
+            log.addMessage(new Message(text, "user"));
+            textArea.clear();
+        }
     }
 }

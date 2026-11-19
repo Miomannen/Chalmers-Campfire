@@ -19,7 +19,7 @@ public class MessageView extends VBox {
         sender.setStyle("-fx-font-weight: bold;");
 
         Label time = new Label(message.getTime().format(TIME_FORMAT));
-        sender.setStyle("-fx-text-fill: gray; -fx-font-size: 10;");
+        time.setStyle("-fx-text-fill: gray; -fx-font-size: 10;");
 
         Label text = new Label(message.getText());
         text.setWrapText(true);
