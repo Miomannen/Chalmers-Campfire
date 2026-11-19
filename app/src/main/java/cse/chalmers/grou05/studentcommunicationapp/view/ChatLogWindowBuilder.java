@@ -1,6 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import java.util.List;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
