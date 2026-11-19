@@ -1,7 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.Message;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

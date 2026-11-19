@@ -1,4 +1,4 @@
-package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model;
+package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import java.time.LocalDateTime;
 
