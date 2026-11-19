@@ -1,6 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.Chatlog;
+
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -11,13 +11,14 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
-import app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 
 public class TextWritingWindow extends StackPane {
-    Chatlog log;
+    ChatLog log;
     ChatLogWidow window;
 
-    public TextWritingWindow(Chatlog chatLog, ChatLogWidow w){
+    public TextWritingWindow(ChatLog chatLog, ChatLogWidow w){
         log = chatLog;
         window = w;
 
@@ -34,7 +35,7 @@ public class TextWritingWindow extends StackPane {
             public void handle(ActionEvent e) {
                 if(textField.getText() != null && !textField.getText().isEmpty()){
                     Message m = new Message(textField.getText(), "user");
-                    log.add(m);
+                    log.addMessage(m);
                     window.updateText();
                     textField.clear();
                 }
