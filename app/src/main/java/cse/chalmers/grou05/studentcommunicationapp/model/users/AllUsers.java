@@ -1,8 +1,11 @@
-package app.src.main.java.cse.chalmers.grou05.studentcommunicationapp.model.users;
+package cse.chalmers.grou05.studentcommunicationapp.model.users;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+
 
 interface ListOfAccounts {
     List<Account> getAccounts();
