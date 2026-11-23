@@ -12,21 +12,22 @@ import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
 public class TextWritingWindow extends StackPane {
-    private final ChatLog log;
+    //private final ChatLog log;
     private final TextArea textArea = new TextArea();
+    private final Button sendButton = new Button("Send");
 
-    public TextWritingWindow(ChatLog chatLog) {
-        log = chatLog;
+    public TextWritingWindow() {
+        //log = chatLog;
 
         this.setMaxHeight(Region.USE_PREF_SIZE);
         this.setPrefSize(500, 150);
 
         textArea.setPrefSize(500, 200);
         textArea.setWrapText(true);
-        textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::enterKeyPressed);
+        //textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::enterKeyPressed);
 
-        Button sendButton = new Button("Send");
-        sendButton.setOnAction(e -> sendMessage());
+        //Button sendButton = new Button("Send");
+        //sendButton.setOnAction(e -> sendMessage());
 
         HBox row = new HBox(textArea, sendButton);
         row.setSpacing(10);
@@ -34,6 +35,27 @@ public class TextWritingWindow extends StackPane {
         this.getChildren().addAll(row);
     }
 
+    public Button getSendButton() {
+        return sendButton;
+    }
+
+    public TextArea getTextArea() {
+        return textArea;
+    }
+
+    public String getText() {
+        return textArea.getText().strip();
+    }
+
+    public void clearText() {
+        textArea.clear();
+    }
+
+    public void insertLineBreak() {
+        textArea.replaceSelection("\n");
+    }
+
+    /*
     // Enter sends the message, Shift+Enter inserts a line break.
     private void enterKeyPressed(KeyEvent event) {
         if (event.getCode() != KeyCode.ENTER) return;
@@ -42,7 +64,9 @@ public class TextWritingWindow extends StackPane {
 
         event.consume();
     }
+     */
 
+    /*
     private void sendMessage() {
         String text = textArea.getText().strip();
         if (!text.isEmpty()) {
@@ -50,4 +74,5 @@ public class TextWritingWindow extends StackPane {
             textArea.clear();
         }
     }
+     */
 }

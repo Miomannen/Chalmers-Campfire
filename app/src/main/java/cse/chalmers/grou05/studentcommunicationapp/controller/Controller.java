@@ -1,16 +1,38 @@
-/*package cse.chalmers.grou05.studentcommunicationapp.controller;
+package cse.chalmers.grou05.studentcommunicationapp.controller;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.view.WindowHandler;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.view.TextWritingWindow;
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+
 
 public class Controller {
-  private final Model model;
+    private final ChatLog log;
+    private final TextWritingWindow writingWindow;
 
-  private final WindowHandler handler;
+    public  Controller(ChatLog log, TextWritingWindow writingWindow) {
+        this.log = log;
+        this.writingWindow = writingWindow;
 
-  public Controller(Model model, WindowHandler handler) {
-    this.model = model;
-    this.handler = handler;
-  }
-}*/
+        writingWindow.getSendButton().setOnAction(e -> sendMessage());
+        writingWindow.getTextArea().addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
+    }
 
+    public void onKeyPressed(KeyEvent event) {
+        if (event.getCode() != KeyCode.ENTER) return;
+        if (event.isShiftDown()) writingWindow.insertLineBreak();
+        else sendMessage();
+
+        event.consume();
+    }
+
+    private void sendMessage() {
+        String text = writingWindow.getText();
+        if (!text.isEmpty()) {
+            log.addMessage(new Message(text = "User", "User"));
+            writingWindow.clearText();
+        }
+    }
+
+}
