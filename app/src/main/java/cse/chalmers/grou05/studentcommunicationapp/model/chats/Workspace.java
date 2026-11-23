@@ -9,7 +9,7 @@ import java.util.HashMap;
 
 public class Workspace {
     private String name;
-    private final id;
+    private final String id;
 
     private final List<Profile> allProfiles = new ArrayList<>();
     private final List<Channel> allChannels = new ArrayList<>();
@@ -17,6 +17,14 @@ public class Workspace {
 
     public Workspace(String name) {
         this.name = name;
+    }
+
+    public String getName() {
+
+    }
+
+    public void setName(String newName) {
+        
     }
 
     public boolean containsProfile(String profileId) {

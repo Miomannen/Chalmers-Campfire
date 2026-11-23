@@ -10,4 +10,6 @@ public class Channel {
         this.name = name;
         this.chatlog = chatlog;
     }
+
+    public 
 }
