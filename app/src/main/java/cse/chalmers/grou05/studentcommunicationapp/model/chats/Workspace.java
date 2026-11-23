@@ -9,6 +9,7 @@ import java.util.HashMap;
 
 public class Workspace {
     private String name;
+    private final id;
 
     private final List<Profile> allProfiles = new ArrayList<>();
     private final List<Channel> allChannels = new ArrayList<>();
