@@ -11,5 +11,23 @@ public class Channel {
         this.chatlog = chatlog;
     }
 
-    public 
+    public String getName() {
+
+    }
+
+    public void setName(String newName) {
+
+    }
+
+    public Chatlog getChatlog() {
+
+    }
+
+    public boolean containsMessage(String messageText) {
+
+    }
+
+    public Message getMessage(String messageText) {
+        
+    }
 }
