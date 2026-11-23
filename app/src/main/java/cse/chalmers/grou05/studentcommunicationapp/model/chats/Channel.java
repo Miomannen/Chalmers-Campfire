@@ -4,6 +4,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Chatlog;
 
 public class Channel {
     private String name;
+    private final String id;
     private Chatlog chatlog;
 
     public Channel(String name, Chatlog chatlog) {
@@ -19,6 +20,10 @@ public class Channel {
 
     }
 
+    public String getId() {
+        
+    }
+
     public Chatlog getChatlog() {
 
     }
@@ -28,6 +33,6 @@ public class Channel {
     }
 
     public Message getMessage(String messageText) {
-        
+
     }
 }

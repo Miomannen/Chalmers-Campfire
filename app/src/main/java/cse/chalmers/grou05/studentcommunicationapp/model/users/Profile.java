@@ -13,6 +13,10 @@ public class Profile {
 
     }
 
+    public getId() {
+        
+    }
+
     public void setName(String newName) {
 
     }
