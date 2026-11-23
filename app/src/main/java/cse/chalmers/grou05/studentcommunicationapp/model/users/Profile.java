@@ -5,12 +5,17 @@ public class Profile {
     private final String id;
     private String title;
 
-    public Profile(String name) {
+    public Profile(String id, String name) {
+        this.id = id;
         this.name = name;
     }
 
-    public String getName() {
+    public String getId() {
+        return this.id;
+    }
 
+    public String getName() {
+        return this.name;
     }
 
     public getId() {
@@ -18,7 +23,7 @@ public class Profile {
     }
 
     public void setName(String newName) {
-
+        this.name = newName;
     }
 
     public String getTitle() {

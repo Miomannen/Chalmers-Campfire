@@ -1,13 +1,14 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
-public interface Account {
-    void setId(String newId);
-    void setName(String newName);
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 
+import java.util.Map;
+
+public interface Account {
     String getId();
     String getName();
     boolean hasWorkspace(String workspaceId);
-    String getWorkspace(Workspace workspace);
+    Profile getProfile(Workspace workspace);
     Map<Workspace, Profile> getAllWorkspaces();
     void addWorkspace(Workspace workspace);
     void removeWorkspace(Workspace workspace);

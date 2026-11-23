@@ -1,78 +1,81 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
-import java.util.List;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.ArrayList;
+import java.util.UUID;
 
-interface Account {
-    String getAccountName();
-    void changeAccountName(String newName);
+public class MainAccount implements Account {
 
-    List<Account> getFriends(); 
-    boolean hasFriend(Account friend);
-    Account getFriend(String friendName);
-    void addFriend(Account friend);
-    void removeFriend(Account friend);
-}
+    private final String id;
+    private final String name;
+    private final Map<Workspace, Profile> workspaces;
 
-public class User implements Account {
-    
-    private String name;
-    private final List<Account> allFriends;
-
-
-    public User(String name) {
+    public MainAccount(String id, String name) {
+        this.id = id;
         this.name = name;
-        this.allFriends = new ArrayList<Account>();
+        this.workspaces = new HashMap<>();
     }
 
     @Override
-    public String getAccountName() {
+    public String getId() {
+        return this.id;
+    }
+
+    @Override
+    public String getName() {
         return this.name;
     }
 
+    // workspace är nyckel i mappen, så vi får loopa igenom och jämföra id:n.
     @Override
-    public void changeAccountName(String newName) {
-        this.name = newName;
-    }
-
-    @Override
-    public boolean hasFriend(Account friend) {
-        return allFriends.contains(friend);
-    }
-
-    @Override
-    public List<Account> getFriends() {
-        return List.copyOf(allFriends);
-    }
-
-    @Override
-    public Account getFriend(String friendName) {
-        for (Account friend : this.allFriends) {
-            if (friend.getAccountName().equals(friendName)) {
-                return friend;
+    public boolean hasWorkspace(String workspaceId) {
+        for (Workspace workspace : workspaces.keySet()) {
+            if (workspace.getId().equals(workspaceId)) {
+                return true;
             }
         }
-        throw new NoSuchElementException("No friend with name: " + friendName);
-        }
-
-    @Override 
-    public void addFriend(Account friend) {
-        if (friend.equals(this)) {
-            throw new IllegalArgumentException("You cant be friends with yourself");
-        }
-
-        if (this.allFriends.contains(friend)) {
-            throw new IllegalArgumentException("You and "+ friend.getAccountName() +" are already friends");
-        }
-
-        this.allFriends.add(friend);
+        return false;
     }
 
-    @Override 
-    public void removeFriend(Account friend) {
-        if (!this.allFriends.remove(friend)) {
-            throw new IllegalArgumentException("This account doesn't exist, or they aren't friends");
+    @Override
+    public Profile getProfile(Workspace workspace) {
+        Profile profile = workspaces.get(workspace);
+        if (profile == null) {
+            throw new NoSuchElementException("Account is not a member of this workspace");
         }
+        return profile;
+    }
+
+    @Override
+    public Map<Workspace, Profile> getAllWorkspaces() {
+        return Map.copyOf(workspaces);
+    }
+
+    // man får en ny profil för varje workspace man går med i, med kontots namn som startnamn
+    // (kan ändras per workspace sen). profilen läggs till i workspacet också,
+    // så att kontot och workspacet är överens om vem som är med.
+    // id:t är ett UUID så att det blir unikt utan att vi behöver hålla koll på vilka som redan finns.
+    @Override
+    public void addWorkspace(Workspace workspace) {
+        if (workspaces.containsKey(workspace)) {
+            throw new IllegalArgumentException("Account is already a member of this workspace");
+        }
+        Profile profile = new Profile(UUID.randomUUID().toString(), this.name);
+        workspaces.put(workspace, profile);
+        workspace.addProfile(profile);
+    }
+
+    // remove() ger tillbaka profilen som togs bort (eller null om man inte var med),
+    // så vi kan ta bort just den profilen ur workspacet också.
+    @Override
+    public void removeWorkspace(Workspace workspace) {
+        Profile profile = workspaces.remove(workspace);
+        if (profile == null) {
+            throw new IllegalArgumentException("Account is not a member of this workspace");
+        }
+        workspace.removeProfile(profile);
     }
 }
