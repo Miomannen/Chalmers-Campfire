@@ -24,7 +24,7 @@ public class Workspace {
     }
 
     public void setName(String newName) {
-        
+
     }
 
     public boolean containsProfile(String profileId) {
