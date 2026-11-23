@@ -11,6 +11,7 @@ public class Workspace {
     private String name;
     private final String id;
 
+    private final List<String> allTitles = new ArrayList<>();
     private final List<Profile> allProfiles = new ArrayList<>();
     private final List<Channel> allChannels = new ArrayList<>();
     private final Map<Profile, Channel> access = new HashMap<>();
@@ -25,6 +26,14 @@ public class Workspace {
 
     public void setName(String newName) {
 
+    }
+
+    public boolean containsTitle(String title) {
+
+    }
+
+    public List<String> getTitles(Integer index) {
+        
     }
 
     public boolean containsProfile(String profileId) {

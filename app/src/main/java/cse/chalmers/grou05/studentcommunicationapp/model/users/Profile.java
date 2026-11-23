@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model.users;
 public class Profile {
     private String name;
     private final String id;
+    private String title;
 
     public Profile(String name) {
         this.name = name;
@@ -16,5 +17,12 @@ public class Profile {
 
     }
 
-    
+    public String getTitle() {
+
+    }
+
+    public void setTitle(String newTitle) {
+
+    }
+
 }
