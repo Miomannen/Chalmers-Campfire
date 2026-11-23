@@ -30,7 +30,7 @@ public class Controller {
     private void sendMessage() {
         String text = writingWindow.getText();
         if (!text.isEmpty()) {
-            log.addMessage(new Message(text = "User", "User"));
+            log.addMessage(new Message(text, "User"));
             writingWindow.clearText();
         }
     }
