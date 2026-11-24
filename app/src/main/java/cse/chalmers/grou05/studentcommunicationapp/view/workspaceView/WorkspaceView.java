@@ -11,6 +11,7 @@ public class WorkspaceView extends VBox {
     ObservableList<String> workspaces = FXCollections.observableArrayList();
     ListView<String> list = new ListView<>();
 
+
     public WorkspaceView() {
         list.setItems(workspaces);
         this.getChildren().addAll(title, list);
