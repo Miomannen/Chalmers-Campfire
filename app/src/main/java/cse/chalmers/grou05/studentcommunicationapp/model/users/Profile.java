@@ -6,10 +6,9 @@ public class Profile {
     private String title;
 
     //När profilen skapas är det tänkt att name tas som standard från User klassen Profilen tillhören
-    public Profile(String id, String name, String title) {
+    public Profile(String id, String name) {
         this.id = id;
         this.name = name;
-        this.title = title;
     }
 
     public String getId() {
@@ -25,7 +24,11 @@ public class Profile {
     }
 
     public String getTitle() {
-        return this.title;
+        if (this.title.equals(null)) {
+            return "No title";
+        } else {
+            return this.title;
+        }
     }
 
     public void setTitle(String newTitle) {
