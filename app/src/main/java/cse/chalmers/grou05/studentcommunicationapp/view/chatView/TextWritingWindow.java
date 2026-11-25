@@ -1,4 +1,4 @@
-package cse.chalmers.grou05.studentcommunicationapp.view;
+package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
