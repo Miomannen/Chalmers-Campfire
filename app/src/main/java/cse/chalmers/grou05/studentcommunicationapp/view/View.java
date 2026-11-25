@@ -1,22 +1,22 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import javafx.geometry.Insets;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 
 public class View extends StackPane {
-    Model model;
-    StackPane layout;
     WorkspaceView workspaceView = new WorkspaceView();
     ChannelView channelView = new ChannelView();
-    ChatWindow chatView = new ChatWindow();
+    ChatWindow chatView;
 
-    public View(Model model){
-        this.model = model;
+    public View(ChatLog log){
+        this.chatView = new ChatWindow(log);
 
         HBox mainLayout = new HBox();
         mainLayout.setPadding(new Insets(10));
@@ -24,4 +24,9 @@ public class View extends StackPane {
         mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
         this.getChildren().addAll( mainLayout);
     }
+
+    public TextWritingWindow getTextWritingWindow() {
+        return chatView.getTextWritingWindow();
+    }
+
 }

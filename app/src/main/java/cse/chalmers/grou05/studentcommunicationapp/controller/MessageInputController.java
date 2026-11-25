@@ -1,8 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
-import cse.chalmers.grou05.studentcommunicationapp.view.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 

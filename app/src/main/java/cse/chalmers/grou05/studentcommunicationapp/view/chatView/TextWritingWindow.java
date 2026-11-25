@@ -38,4 +38,5 @@ public class TextWritingWindow extends StackPane {
     public void clearText() {
         textArea.clear();
     }
+
 }
