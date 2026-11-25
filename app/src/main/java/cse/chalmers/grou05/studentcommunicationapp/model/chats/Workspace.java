@@ -1,7 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 
 import java.util.ArrayList;
 import java.util.List;
