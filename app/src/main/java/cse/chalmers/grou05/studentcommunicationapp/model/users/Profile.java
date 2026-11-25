@@ -28,12 +28,15 @@ public class Profile {
     }
 
     public List<String> getTitles() {
-        // == null and not .equals(null), otherwise it crashes with a NullPointerException when title isn't set.        
         return List.copyOf(titles);
     }
 
     public void addTitle(String newTitle) {
-        titles.add(newTitle);
+        if (titles.contains(newTitle)) {
+            throw new IllegalArgumentException("Title already exists for this profile");
+        } else {
+            titles.add(newTitle);
+        }
     }
 
     public void removeTitle(String removeTitle) {
