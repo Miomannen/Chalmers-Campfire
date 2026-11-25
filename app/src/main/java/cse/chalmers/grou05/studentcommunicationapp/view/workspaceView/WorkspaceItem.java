@@ -1,6 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
 import cse.chalmers.grou05.studentcommunicationapp.view.StyleGuide;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 
@@ -8,14 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class WorkspaceItem extends Button {
-
-
-    //Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream("not.png")));
+public class WorkspaceItem extends Button implements HasWorkspaceItemListeners {
     List<WorkspaceItemListener> listeners = new ArrayList<>();
-
-
-
+    
     ///////////////////////////////////////////////
     // remove once Workspace-class is implemented
     String workspace;
@@ -23,7 +20,26 @@ public class WorkspaceItem extends Button {
     public WorkspaceItem(String workspace){
         this.workspace = workspace;
         this.setText(workspace);
-        this.setMinSize(StyleGuide.itemSizeX, StyleGuide.itemSizeX);
+        this.setMinSize(StyleGuide.itemSizeX, StyleGuide.itemSizeY);
+        this.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                updateListeners();
+            }
+        });
+    }
+
+    public WorkspaceItem(String workspace, WorkspaceItemListener listener){
+        this.workspace = workspace;
+        this.setText(workspace);
+        this.setMinSize(StyleGuide.itemSizeX, StyleGuide.itemSizeY);
+        this.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                updateListeners();
+            }
+        });
+        listeners.add(listener);
     }
     /*
     public WorkspaceItem(String workspace, WorkspaceItemListener listener){
