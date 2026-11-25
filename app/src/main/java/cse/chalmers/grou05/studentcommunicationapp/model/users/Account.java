@@ -7,6 +7,8 @@ import java.util.Map;
 public interface Account {
     String getId();
     String getName();
+    String getEmail();
+    void setEmail(String newEmail);
     boolean hasWorkspace(String workspaceId);
     Profile getProfile(Workspace workspace);
     Map<Workspace, Profile> getAllWorkspaces();

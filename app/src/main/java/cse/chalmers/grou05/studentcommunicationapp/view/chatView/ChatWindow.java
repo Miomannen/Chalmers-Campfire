@@ -1,13 +1,14 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import javafx.geometry.Insets;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class ChatWindow extends VBox {
 
-    public ChatWindow(){
+    public ChatWindow(Profile sender){
         ChatLog log = new ChatLog();
 
         Insets inset = new Insets(10);
@@ -17,7 +18,7 @@ public class ChatWindow extends VBox {
         this.setSpacing(spacing);
 
         ChatLogWindow chatLogWindow = new ChatLogWindow(log);
-        StackPane messageWritingWindow = new TextWritingWindow(log);
+        StackPane messageWritingWindow = new TextWritingWindow(log, sender);
 
         this.getChildren().addAll(chatLogWindow, messageWritingWindow);
     }
