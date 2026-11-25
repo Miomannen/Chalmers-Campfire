@@ -1,19 +1,27 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.Model.Position;
-import cse.chalmers.grou05.studentcommunicationapp.model.Model.Size;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
+import javafx.geometry.Insets;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 
-//interface View {
-//    void show();
-//    void hide();
-//    void update();
-//}
-//Denna koden låg här sedan tidigare, men ska nog vara kvar
-public class View {
-  private final Model model;
-  public View(Model model) {
-    this.model = model;
-  }
+public class View extends StackPane {
+    Model model;
+    StackPane layout;
+    WorkspaceView workspaceView = new WorkspaceView();
+    ChannelView channelView = new ChannelView();
+    ChatWindow chatView = new ChatWindow();
+
+    public View(Model model){
+        this.model = model;
+
+        HBox mainLayout = new HBox();
+        mainLayout.setPadding(new Insets(10));
+        mainLayout.setSpacing(10);
+        mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
+        this.getChildren().addAll( mainLayout);
+    }
 }
-
