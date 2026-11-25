@@ -103,23 +103,26 @@ public class Workspace {
     public void removeProfile(Profile profile) {
         if (this.containsProfile(profile.getId())) {
             allProfiles.remove(profile);
+            access.remove(profile);
         } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");
         }
-
-    public boolean hasProfileAccess(Profile profile, Channel channel) {
-        return access.getOrDefault(profile, Set.of()).contains(channel);
     }
 
     // samma sak åt andra hållet: kanalen måste bort från alla profiler som hade sparat den.
     public void removeChannel(Channel channel) {
         if (this.containsChannel(channel.getId())) {
             allChannels.remove(channel);
+            for (Set<Channel> channels : access.values()) {
+                channels.remove(channel);
+            }
         } else {
             throw new IllegalArgumentException("Channel does not exist in this Workspace");
         }
     }
 
+    public boolean hasProfileAccess(Profile profile, Channel channel) {
+        return access.getOrDefault(profile, Set.of()).contains(channel);
     }
 
     // getOrDefault så att vi får en tom lista i stället för null om profilen inte har några kanaler.

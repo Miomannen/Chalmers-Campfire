@@ -1,38 +1,59 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.Chatlog;
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+
+import java.util.NoSuchElementException;
 
 public class Channel {
-    private String name;
     private final String id;
-    private Chatlog chatlog;
+    private String name;
+    private final boolean isPublic;
+    private final ChatLog chatlog;
 
-    public Channel(String name, Chatlog chatlog) {
+    // kanalen skapar sin egen ChatLog, så att två kanaler aldrig råkar dela samma logg.
+    public Channel(String id, String name, boolean isPublic) {
+        this.id = id;
         this.name = name;
-        this.chatlog = chatlog;
-    }
-
-    public String getName() {
-
-    }
-
-    public void setName(String newName) {
-
+        this.isPublic = isPublic;
+        this.chatlog = new ChatLog();
     }
 
     public String getId() {
-        
+        return this.id;
     }
 
-    public Chatlog getChatlog() {
-
+    public String getName() {
+        return this.name;
     }
 
-    public boolean containsMessage(String messageText) {
-
+    public void setName(String newName) {
+        this.name = newName;
     }
 
-    public Message getMessage(String messageText) {
+    public boolean isPublic() {
+        return this.isPublic;
+    }
 
+    public ChatLog getChatlog() {
+        return this.chatlog;
+    }
+
+    public boolean containsMessage(String messageId) {
+        for (Message message : chatlog.getMessages()) {
+            if (message.getId().equals(messageId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Message getMessage(String messageId) {
+        for (Message message : chatlog.getMessages()) {
+            if (message.getId().equals(messageId)) {
+                return message;
+            }
+        }
+        throw new NoSuchElementException("No message with id: " + messageId);
     }
 }

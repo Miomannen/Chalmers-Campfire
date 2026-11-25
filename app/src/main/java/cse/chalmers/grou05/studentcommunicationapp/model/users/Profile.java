@@ -24,7 +24,8 @@ public class Profile {
     }
 
     public String getTitle() {
-        if (this.title.equals(null)) {
+        // == null och inte .equals(null), annars kraschar det med NullPointerException när title inte är satt.
+        if (this.title == null) {
             return "No title";
         } else {
             return this.title;
