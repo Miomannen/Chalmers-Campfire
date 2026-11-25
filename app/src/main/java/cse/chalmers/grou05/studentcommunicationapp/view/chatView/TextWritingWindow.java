@@ -52,7 +52,7 @@ public class TextWritingWindow extends StackPane {
     private void sendMessage() {
         String text = textArea.getText().strip();
         if (!text.isEmpty()) {
-            log.addMessage(new Message(text, sender.getDisplayName(), sender.getTitles()));
+            log.addMessage(new Message(text, sender.getName(), sender.getTitles()));
             textArea.clear();
         }
     }

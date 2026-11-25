@@ -5,28 +5,15 @@ import java.util.ArrayList;
 
 public class Profile {
     private final String id;
+    // The display name in this workspace. The person's real name is in Account and can't be changed.
     private String name;
-    // The name other people see in chats. Starts out the same as the name but can be changed separately.
-    private String displayName;
     private final List<String> titles;
 
     // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
     public Profile(String id, String name) {
         this.id = id;
         this.name = name;
-        this.displayName = name;
         this.titles = new ArrayList<>();
-    }
-
-    public String getDisplayName() {
-        return this.displayName;
-    }
-
-    public void setDisplayName(String newDisplayName) {
-        if (newDisplayName == null || newDisplayName.isBlank()) {
-            throw new IllegalArgumentException("Display name can not be empty");
-        }
-        this.displayName = newDisplayName;
     }
 
     public String getId() {

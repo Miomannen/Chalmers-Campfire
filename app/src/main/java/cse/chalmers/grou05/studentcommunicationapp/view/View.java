@@ -103,12 +103,9 @@ public class View extends StackPane {
         profileSettingsView.showProfile(profile);
         profileSettingsView.showAccount(account);
 
-        profileSettingsView.setOnSaveName(name -> {
-            profile.setName(name);
-            profileSettingsView.showProfile(profile);
-        });
+        // The profile's name is the display name in this workspace. The account's real name can't be changed.
         profileSettingsView.setOnSaveDisplayName(displayName -> {
-            profile.setDisplayName(displayName);
+            profile.setName(displayName);
             profileSettingsView.showProfile(profile);
         });
         // The model rejects invalid emails, so show the reason instead of crashing.
