@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.view.StyleGuide;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -18,9 +19,15 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     Model model = new Model();
+
     View view = new View(model);
 
-    Scene scene = new Scene(view, 640, 480);
+
+
+
+
+
+    Scene scene = new Scene(view, StyleGuide.sceneSizeX, StyleGuide.sceneSizeY);
     stage.setScene(scene);
     stage.show();
   }

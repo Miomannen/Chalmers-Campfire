@@ -4,18 +4,25 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 
 public class WorkspaceView extends VBox {
     private Label title = new Label("Workspaces");
-    ObservableList<String> workspaces = FXCollections.observableArrayList();
-    ListView<String> list = new ListView<>();
+    ObservableList<WorkspaceItem> workspaces = FXCollections.observableArrayList();
+    //ListView<String> list = new ListView<>();
+    VBox list = new VBox();
+    ScrollPane scrollPane = new ScrollPane(list);
 
 
     public WorkspaceView() {
-        list.setItems(workspaces);
-        this.getChildren().addAll(title, list);
+        //list.setItems(workspaces);
+        list.getChildren().addAll(workspaces);
+        scrollPane.setHmin(480-40); //from window size in scene
+        scrollPane.setMinSize(100, 480-40);
+        this.getChildren().addAll(title, scrollPane);
         placeHolderListMaker();
+        this.setMinSize(100, 480-40);
     }
 
     // Needs Channel-class and Controlls interface
@@ -23,11 +30,12 @@ public class WorkspaceView extends VBox {
 
     // this is a placeholder
     private void addWorkspace(String workspace) {
-        workspaces.add(workspace);
+
+        list.getChildren().add(new WorkspaceItem(workspace));
     }
 
     private void placeHolderListMaker(){
-        for(int i = 0; i<5; i++){
+        for(int i = 0; i<20; i++){
             addWorkspace("workspace " + i);
         }
     }

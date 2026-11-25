@@ -1,28 +1,66 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.StyleGuide;
+import javafx.scene.control.Button;
+import javafx.scene.image.Image;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public class WorkspaceItem {
-    Workspace workspace;
+public class WorkspaceItem extends Button {
+
+
+    //Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream("not.png")));
     List<WorkspaceItemListener> listeners = new ArrayList<>();
+
+
+
+    ///////////////////////////////////////////////
+    // remove once Workspace-class is implemented
+    String workspace;
+    //Remove the two placeholder instances once Workspace-class is implemented
+    public WorkspaceItem(String workspace){
+        this.workspace = workspace;
+        this.setText(workspace);
+        this.setMinSize(StyleGuide.itemSizeX, StyleGuide.itemSizeX);
+    }
+    /*
+    public WorkspaceItem(String workspace, WorkspaceItemListener listener){
+        this.workspace = workspace;
+        this.setText(workspace);
+        listeners.add(listener);
+    }*/
+    /////////////////////////////////////////////
+
+    /**
+    Add back when Workspace is implemented
+    Workspace workspace;
 
     public WorkspaceItem(Workspace workspace){
         this.workspace = workspace;
+        this.setText(workspace.getName());
+
     }
     public WorkspaceItem(Workspace workspace, WorkspaceItemListener listener){
         this.workspace = workspace;
+        this.setText(workspace.getName());
         listeners.add(listener);
     }
 
+     public Workspace getWorkspace(){
+     return workspace;
+     }
+     public String getName(){
+     return workspace.getName();
+     }
+    */
 
 
-    public Workspace getWorkspace(){
+    public String getName(){
         return workspace;
     }
-    public String getName(){
-        return workspace.getName();
-    }
+
     public void addListener(WorkspaceItemListener listener){
         listeners.add(listener);
     }
