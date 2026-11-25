@@ -1,15 +1,13 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import cse.chalmers.grou05.studentcommunicationapp.controller.Controller;
+import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import javafx.geometry.Insets;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 
 public class ChatLayoutBuilder {
 
     public ChatLayoutBuilder(){
-
     }
 
     public VBox createLayout(){
@@ -24,10 +22,8 @@ public class ChatLayoutBuilder {
 
         ChatLogWindow chatLogWindow = new ChatLogWindow(log);
         TextWritingWindow messageWritingWindow = new TextWritingWindow();
-        //StackPane messageWritingWindow = new TextWritingWindow(log);
-        //StackPane messageWritingWindow = new MsgWindowBuilder().createMsgWindow();
 
-        new Controller(log, messageWritingWindow);
+        new MessageInputController(log, messageWritingWindow);
 
         layout.getChildren().addAll(chatLogWindow, messageWritingWindow);
         return layout;

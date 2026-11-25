@@ -7,11 +7,11 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 
-public class Controller {
+public class MessageInputController {
     private final ChatLog log;
     private final TextWritingWindow writingWindow;
 
-    public  Controller(ChatLog log, TextWritingWindow writingWindow) {
+    public MessageInputController(ChatLog log, TextWritingWindow writingWindow) {
         this.log = log;
         this.writingWindow = writingWindow;
 
@@ -21,7 +21,6 @@ public class Controller {
 
     public void onKeyPressed(KeyEvent event) {
         if (event.getCode() != KeyCode.ENTER) return;
-        if (event.isShiftDown()) writingWindow.insertLineBreak();
         else sendMessage();
 
         event.consume();

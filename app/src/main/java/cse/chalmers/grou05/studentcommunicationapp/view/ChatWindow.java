@@ -15,9 +15,7 @@ public class ChatWindow extends Application{
 
     @Override
     public void start(Stage stage) {
-
         Scene scene = new Scene(new ChatLayoutBuilder().createLayout(), 640, 480);
-
         stage.setScene(scene);
         stage.show();
     }
