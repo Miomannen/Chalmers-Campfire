@@ -29,7 +29,7 @@ public class MainAccount implements Account {
         return this.name;
     }
 
-    // workspace är nyckel i mappen, så vi får loopa igenom och jämföra id:n.
+    //workspace is the key to the folder, so that we can loop through and compare id:s
     @Override
     public boolean hasWorkspace(String workspaceId) {
         for (Workspace workspace : workspaces.keySet()) {
@@ -54,10 +54,10 @@ public class MainAccount implements Account {
         return Map.copyOf(workspaces);
     }
 
-    // man får en ny profil för varje workspace man går med i, med kontots namn som startnamn
-    // (kan ändras per workspace sen). profilen läggs till i workspacet också,
-    // så att kontot och workspacet är överens om vem som är med.
-    // id:t är ett UUID så att det blir unikt utan att vi behöver hålla koll på vilka som redan finns.
+    // You get a new profile for each workspace you join, with the account's name as the initial name
+    // (it can be changed per workspace later). The profile is also added to the workspace,
+    // so that the account and the workspace agree on who is a member.
+    // The id is a UUID so that it's unique without us having to keep track of which ones already exist.
     @Override
     public void addWorkspace(Workspace workspace) {
         if (workspaces.containsKey(workspace)) {
@@ -68,8 +68,8 @@ public class MainAccount implements Account {
         workspace.addProfile(profile);
     }
 
-    // remove() ger tillbaka profilen som togs bort (eller null om man inte var med),
-    // så vi kan ta bort just den profilen ur workspacet också.
+   // remove() returns the profile that was removed (or null if you weren't a member),
+    // so we can remove that exact profile from the workspace as well.
     @Override
     public void removeWorkspace(Workspace workspace) {
         Profile profile = workspaces.remove(workspace);

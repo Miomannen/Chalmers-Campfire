@@ -5,8 +5,7 @@ public class Profile {
     private String name;
     private String title;
 
-    //När profilen skapas är det tänkt att name tas som standard från User klassen Profilen tillhören
-    public Profile(String id, String name) {
+    // When the profile is created, the name is meant to default to the name from the User the profile belongs to.    public Profile(String id, String name) {
         this.id = id;
         this.name = name;
     }
@@ -24,8 +23,7 @@ public class Profile {
     }
 
     public String getTitle() {
-        // == null och inte .equals(null), annars kraschar det med NullPointerException när title inte är satt.
-        if (this.title == null) {
+        // == null and not .equals(null), otherwise it crashes with a NullPointerException when title isn't set.        if (this.title == null) {
             return "No title";
         } else {
             return this.title;
