@@ -109,7 +109,7 @@ public class Workspace {
         }
     }
 
-    // samma sak åt andra hållet: kanalen måste bort från alla profiler som hade sparat den.
+    //same thing the other way: channel needs to be removed before profiles that had it saved
     public void removeChannel(Channel channel) {
         if (this.containsChannel(channel.getId())) {
             allChannels.remove(channel);
