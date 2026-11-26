@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
@@ -8,6 +9,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -25,27 +27,12 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class View extends StackPane {
-    // SHORTCUT means Cmd on macOS and Ctrl on Windows/Linux, so this is Cmd+, on a Mac.
-    private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
-            new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
-
-    Model model;
-    StackPane layout;
     WorkspaceView workspaceView = new WorkspaceView();
     ChannelView channelView = new ChannelView();
-    // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
-    // in the placeholder workspace, and it's shared by the chat and the profile settings.
-    Account account = new MainAccount("placeholder", "Placeholder name");
-    Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
-    Profile profile = joinPlaceholderWorkspace();
-    ChatWindow chatView = new ChatWindow(profile);
-    ProfileSettingsView profileSettingsView = new ProfileSettingsView();
-    Button profileSettingsButton = new Button("Profile settings");
-    // Created the first time the button is pressed, then reused so the window keeps its position.
-    private Stage profileSettingsStage;
+    ChatWindow chatView;
 
-    public View(Model model){
-        this.model = model;
+    public View(ChatLog log){
+        this.chatView = new ChatWindow(log);
 
         setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
@@ -128,4 +115,9 @@ public class View extends StackPane {
             profileSettingsView.showProfile(profile);
         });
     }
+
+    public TextWritingWindow getTextWritingWindow() {
+        return chatView.getTextWritingWindow();
+    }
+
 }

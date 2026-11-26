@@ -2,8 +2,6 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -15,7 +13,9 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 public class TextWritingWindow extends StackPane {
     private final ChatLog log;
     private final Profile sender;
+public class TextWritingWindow extends StackPane {
     private final TextArea textArea = new TextArea();
+    private final Button sendButton = new Button("Send");
 
     // The sender's name is read when each message is sent, so a name change applies to new messages.
     public TextWritingWindow(ChatLog chatLog, Profile sender) {
@@ -40,13 +40,12 @@ public class TextWritingWindow extends StackPane {
         this.getChildren().addAll(row);
     }
 
-    // Enter sends the message, Shift+Enter inserts a line break.
-    private void enterKeyPressed(KeyEvent event) {
-        if (event.getCode() != KeyCode.ENTER) return;
-        if (event.isShiftDown()) textArea.replaceSelection("\n");
-        else sendMessage();
+    public Button getSendButton() {
+        return sendButton;
+    }
 
-        event.consume();
+    public TextArea getTextArea() {
+        return textArea;
     }
 
     private void sendMessage() {
@@ -55,5 +54,16 @@ public class TextWritingWindow extends StackPane {
             log.addMessage(new Message(text, sender.getName(), sender.getTitles()));
             textArea.clear();
         }
+    public String getText() {
+        return textArea.getText().strip();
     }
+
+    public void clearText() {
+        textArea.clear();
+    }
+
+    public void insertLineBreak() {
+        textArea.replaceSelection("\n");
+    }
+
 }

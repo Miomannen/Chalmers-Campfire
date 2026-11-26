@@ -3,10 +3,10 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import javafx.geometry.Insets;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class ChatWindow extends VBox {
+    private final TextWritingWindow textWritingWindow = new TextWritingWindow();
 
     public ChatWindow(Profile sender){
         ChatLog log = new ChatLog();
@@ -20,20 +20,10 @@ public class ChatWindow extends VBox {
         ChatLogWindow chatLogWindow = new ChatLogWindow(log);
         StackPane messageWritingWindow = new TextWritingWindow(log, sender);
 
-        this.getChildren().addAll(chatLogWindow, messageWritingWindow);
+        this.getChildren().addAll(chatLogWindow, textWritingWindow);
     }
 
-
-    //@Override
-    //public void start(Stage stage) {
-
-    //    Scene scene = new Scene(new ChatLayoutBuilder().createLayout(), 640, 480);
-
-    //    stage.setScene(scene);
-    //    stage.show();
-    //}
-
-
-
-
+    public TextWritingWindow getTextWritingWindow() {
+        return textWritingWindow;
+    }
 }
