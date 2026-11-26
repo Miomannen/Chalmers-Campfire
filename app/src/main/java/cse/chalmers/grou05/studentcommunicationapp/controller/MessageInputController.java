@@ -21,6 +21,7 @@ public class MessageInputController {
 
     public void onKeyPressed(KeyEvent event) {
         if (event.getCode() != KeyCode.ENTER) return;
+        if (event.isShiftDown()) writingWindow.insertLineBreak();
         else sendMessage();
 
         event.consume();

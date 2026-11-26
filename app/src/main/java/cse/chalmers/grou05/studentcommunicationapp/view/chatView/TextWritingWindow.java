@@ -39,4 +39,8 @@ public class TextWritingWindow extends StackPane {
         textArea.clear();
     }
 
+    public void insertLineBreak() {
+        textArea.replaceSelection("\n");
+    }
+
 }
