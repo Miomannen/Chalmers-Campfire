@@ -5,16 +5,14 @@ import javafx.geometry.Insets;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+
+// Old version is at bottom
 public class ChatWindow extends VBox {
 
     public ChatWindow(){
         ChatLog log = new ChatLog();
-
-        Insets inset = new Insets(10);
-        int spacing = 20;
-
         this.setPadding(new Insets(10));
-        this.setSpacing(spacing);
+        this.setSpacing(20);
 
         ChatLogWindow chatLogWindow = new ChatLogWindow(log);
         StackPane messageWritingWindow = new TextWritingWindow(log);
@@ -23,14 +21,22 @@ public class ChatWindow extends VBox {
     }
 
 
-    //@Override
-    //public void start(Stage stage) {
+/*
+public class ChatWindow extends VBox {
 
-    //    Scene scene = new Scene(new ChatLayoutBuilder().createLayout(), 640, 480);
+    public ChatWindow(){
+        ChatLog log = new ChatLog();
+        this.setPadding(new Insets(10));
+        this.setSpacing(20);
 
-    //    stage.setScene(scene);
-    //    stage.show();
-    //}
+        ChatLogWindow chatLogWindow = new ChatLogWindow(log);
+        StackPane messageWritingWindow = new TextWritingWindow(log);
+
+        this.getChildren().addAll(chatLogWindow, messageWritingWindow);
+    }
+
+*/
+
 
 
 
