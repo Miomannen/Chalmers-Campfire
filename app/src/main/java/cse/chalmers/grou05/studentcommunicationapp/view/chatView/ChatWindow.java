@@ -2,37 +2,20 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import javafx.geometry.Insets;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class ChatWindow extends VBox {
+    private final TextWritingWindow textWritingWindow = new TextWritingWindow();
 
-    public ChatWindow(){
-        ChatLog log = new ChatLog();
-
-        Insets inset = new Insets(10);
-        int spacing = 20;
-
-        this.setPadding(new Insets(10));
-        this.setSpacing(spacing);
-
+    public ChatWindow(ChatLog log){
         ChatLogWindow chatLogWindow = new ChatLogWindow(log);
-        StackPane messageWritingWindow = new TextWritingWindow(log);
+        this.setPadding(new Insets(10));
+        this.setSpacing(20);
 
-        this.getChildren().addAll(chatLogWindow, messageWritingWindow);
+        this.getChildren().addAll(chatLogWindow, textWritingWindow);
     }
 
-
-    //@Override
-    //public void start(Stage stage) {
-
-    //    Scene scene = new Scene(new ChatLayoutBuilder().createLayout(), 640, 480);
-
-    //    stage.setScene(scene);
-    //    stage.show();
-    //}
-
-
-
-
+    public TextWritingWindow getTextWritingWindow() {
+        return textWritingWindow;
+    }
 }
