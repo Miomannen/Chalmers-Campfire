@@ -21,7 +21,7 @@ public class Main extends Application {
   public void start(Stage stage) throws Exception {
     ChatLog log = new ChatLog();
     View view = new View(log);
-    new MessageInputController(log, view.getTextWritingWindow());
+    new MessageInputController(log, view.getTextWritingWindow(), view.getProfile());
 
     stage.setScene(new Scene(view, 640, 480));
     stage.show();

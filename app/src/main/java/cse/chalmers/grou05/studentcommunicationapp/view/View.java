@@ -27,9 +27,22 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class View extends StackPane {
+    // SHORTCUT means Cmd on macOS and Ctrl on Windows/Linux, so this is Cmd+, on a Mac.
+    private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
+            new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
+
     WorkspaceView workspaceView = new WorkspaceView();
     ChannelView channelView = new ChannelView();
+    // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
+    // in the placeholder workspace, and it's shared by the chat and the profile settings.
+    Account account = new MainAccount("placeholder", "Placeholder name");
+    Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
+    Profile profile = joinPlaceholderWorkspace();
     ChatWindow chatView;
+    ProfileSettingsView profileSettingsView = new ProfileSettingsView();
+    Button profileSettingsButton = new Button("Profile settings");
+    // Created the first time the button is pressed, then reused so the window keeps its position.
+    private Stage profileSettingsStage;
 
     public View(ChatLog log){
         this.chatView = new ChatWindow(log);
@@ -118,6 +131,11 @@ public class View extends StackPane {
 
     public TextWritingWindow getTextWritingWindow() {
         return chatView.getTextWritingWindow();
+    }
+
+    // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
+    public Profile getProfile() {
+        return profile;
     }
 
 }

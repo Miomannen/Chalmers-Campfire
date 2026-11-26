@@ -6,31 +6,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
-import cse.chalmers.grou05.studentcommunicationapp.model.Message;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-
-public class TextWritingWindow extends StackPane {
-    private final ChatLog log;
-    private final Profile sender;
 public class TextWritingWindow extends StackPane {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
 
-    // The sender's name is read when each message is sent, so a name change applies to new messages.
-    public TextWritingWindow(ChatLog chatLog, Profile sender) {
-        log = chatLog;
-        this.sender = sender;
-
+    public TextWritingWindow() {
         this.setMaxHeight(Region.USE_PREF_SIZE);
         this.setPrefSize(500, 150);
 
         textArea.setPrefSize(500, 200);
         textArea.setWrapText(true);
-        textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::enterKeyPressed);
 
-        Button sendButton = new Button("Send");
-        sendButton.setOnAction(e -> sendMessage());
         // Never let the text area squeeze the button so small that "Send" turns into "...".
         sendButton.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -48,12 +34,6 @@ public class TextWritingWindow extends StackPane {
         return textArea;
     }
 
-    private void sendMessage() {
-        String text = textArea.getText().strip();
-        if (!text.isEmpty()) {
-            log.addMessage(new Message(text, sender.getName(), sender.getTitles()));
-            textArea.clear();
-        }
     public String getText() {
         return textArea.getText().strip();
     }
