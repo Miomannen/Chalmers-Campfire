@@ -77,7 +77,7 @@ public class ConnectionDialog extends Dialog<ConnectionDialog.Choice> {
         }
         nameField.setText(initial.name());
         addressField.setText(initial.address());
-        addressField.setPromptText("ws://192.168.x.x:8887 or wss://name.ts.net");
+        addressField.setPromptText("192.168.x.x  or  https://name.tailxxxx.ts.net");
         portField.setText(String.valueOf(initial.port()));
         hostJoinsBox.setSelected(initial.hostJoins());
         errorLabel.setStyle("-fx-text-fill: #c0392b;");

@@ -117,32 +117,50 @@ public class NetworkChatService implements ChatService {
 
     /**
      * Turns what the user typed into a WebSocket address.
-     * "192.168.1.5" → "ws://192.168.1.5:8887", "ws://host" → "ws://host:8887",
-     * "wss://pi.example.ts.net" stays as it is (port 443).
+     * <ul>
+     *   <li>"192.168.1.5" → "ws://192.168.1.5:8887", "ws://host" → "ws://host:8887"</li>
+     *   <li>"https://pi.xxx.ts.net/" (the link {@code tailscale funnel} prints) → "wss://pi.xxx.ts.net/"</li>
+     *   <li>"pi.xxx.ts.net" without a scheme → "wss://pi.xxx.ts.net", because Funnel only answers
+     *       on https (port 443)</li>
+     *   <li>"http://host" → "ws://host:8887"</li>
+     * </ul>
+     * http/https are accepted because a WebSocket connection starts as an ordinary HTTP request
+     * to the same server; only the scheme name differs.
      *
-     * @throws IllegalArgumentException if it isn't a usable ws:// or wss:// address
+     * @throws IllegalArgumentException if it isn't a usable address
      */
     static URI toUri(String address) {
         String text = address.strip();
         if (!text.contains("://")) {
-            text = "ws://" + text;
+            text = (isTailscaleName(text) ? "wss://" : "ws://") + text;
         }
         try {
             URI uri = new URI(text);
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+            scheme = switch (scheme) {
+                case "https" -> "wss";
+                case "http" -> "ws";
+                default -> scheme;
+            };
             if (!scheme.equals("ws") && !scheme.equals("wss")) {
-                throw new IllegalArgumentException("The address must start with ws:// or wss://");
+                throw new IllegalArgumentException("The address must start with ws://, wss://, http:// or https://");
             }
             if (uri.getHost() == null) {
                 throw new IllegalArgumentException("The address has no host name");
             }
-            if (scheme.equals("ws") && uri.getPort() == -1) {
-                uri = new URI(scheme, null, uri.getHost(), DEFAULT_PORT, uri.getPath(), null, null);
+            int port = uri.getPort();
+            if (scheme.equals("ws") && port == -1) {
+                port = DEFAULT_PORT;
             }
-            return uri;
+            return new URI(scheme, null, uri.getHost(), port, uri.getPath(), null, null);
         } catch (URISyntaxException e) {
             throw new IllegalArgumentException("Invalid address: " + address, e);
         }
+    }
+
+    private static boolean isTailscaleName(String text) {
+        String host = text.split("[:/]", 2)[0].toLowerCase();
+        return host.endsWith(".ts.net");
     }
 
     /** One connection, from join until leave or disconnect. */

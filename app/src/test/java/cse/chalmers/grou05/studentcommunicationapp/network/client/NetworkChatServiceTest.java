@@ -147,7 +147,7 @@ class NetworkChatServiceTest {
     @Test
     void invalidAddressGivesOnDisconnected() throws Exception {
         RecordingObserver observer = new RecordingObserver();
-        service("http://localhost").join("Anna", observer);
+        service("ftp://localhost").join("Anna", observer);
         assertTrue(observer.nextDisconnect().contains("Invalid server address"));
     }
 
@@ -182,7 +182,12 @@ class NetworkChatServiceTest {
         assertEquals(URI.create("ws://192.168.1.5:9000"), NetworkChatService.toUri(" 192.168.1.5:9000 "));
         assertEquals(URI.create("ws://localhost:8887"), NetworkChatService.toUri("ws://localhost"));
         assertEquals(URI.create("wss://pi.tail1234.ts.net"), NetworkChatService.toUri("wss://pi.tail1234.ts.net"));
-        assertThrows(IllegalArgumentException.class, () -> NetworkChatService.toUri("http://localhost"));
+        // The link that "tailscale funnel" prints, pasted as it is.
+        assertEquals(URI.create("wss://pi.tail1234.ts.net/"), NetworkChatService.toUri("https://pi.tail1234.ts.net/"));
+        // A bare Tailscale name means Funnel, which only answers on https/443.
+        assertEquals(URI.create("wss://pi.tail1234.ts.net"), NetworkChatService.toUri("pi.tail1234.ts.net"));
+        assertEquals(URI.create("ws://localhost:8887"), NetworkChatService.toUri("http://localhost"));
+        assertThrows(IllegalArgumentException.class, () -> NetworkChatService.toUri("ftp://localhost"));
         assertThrows(IllegalArgumentException.class, () -> NetworkChatService.toUri("ws://"));
     }
 
