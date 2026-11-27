@@ -83,6 +83,47 @@ class NetworkChatServiceTest {
     }
 
     @Test
+    void profileChangesReachTheOthers() throws Exception {
+        RecordingObserver anna = new RecordingObserver();
+        RecordingObserver bertil = new RecordingObserver();
+        NetworkChatService annaService = service(address);
+        annaService.join("Anna", anna);
+        anna.nextUsers();
+        service(address).join("Bertil", bertil);
+        bertil.nextUsers();
+        anna.nextUsers();
+
+        annaService.updateProfile("Anna B", List.of("TA"));
+        assertEquals(List.of("Anna B", "Bertil"), bertil.nextUsers());
+        annaService.send("hej");
+        Message message = bertil.nextMessage();
+        assertEquals("Anna B", message.getSender());
+        assertEquals(List.of("TA"), message.getSenderTitles());
+    }
+
+    @Test
+    void refusedRenameGivesOnErrorAndKeepsTheConnection() throws Exception {
+        RecordingObserver anna = new RecordingObserver();
+        RecordingObserver bertil = new RecordingObserver();
+        service(address).join("Anna", anna);
+        anna.nextUsers();
+        NetworkChatService bertilService = service(address);
+        bertilService.join("Bertil", bertil);
+        bertil.nextUsers();
+
+        bertilService.updateProfile("Anna", List.of());
+        assertTrue(bertil.nextError().contains("taken"));
+        bertilService.send("still here");
+        assertEquals("Bertil", bertil.nextMessage().getSender());
+    }
+
+    @Test
+    void updateProfileBeforeJoinThrowsIllegalState() {
+        NetworkChatService service = service(address);
+        assertThrows(IllegalStateException.class, () -> service.updateProfile("Anna", List.of()));
+    }
+
+    @Test
     void callbacksRunOnTheGivenExecutor() throws Exception {
         RecordingObserver anna = new RecordingObserver();
         service(address).join("Anna", anna);
@@ -206,6 +247,16 @@ class NetworkChatServiceTest {
 
         record Users(List<String> users) {}
         record Disconnected(String reason) {}
+        record Error(String message) {}
+
+        @Override
+        public void onError(String message) {
+            events.add(new Error(message));
+        }
+
+        String nextError() throws InterruptedException {
+            return assertInstanceOf(Error.class, next()).message();
+        }
 
         @Override
         public void onMessage(Message message) {

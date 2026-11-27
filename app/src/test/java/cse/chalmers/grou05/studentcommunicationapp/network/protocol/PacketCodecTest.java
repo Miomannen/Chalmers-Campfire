@@ -24,6 +24,8 @@ class PacketCodecTest {
                 Packet.join("Victor"),
                 Packet.message("Hej!"),
                 Packet.message("Victor", "Hej på dig, åäö 🙂 \"citat\"\nny rad"),
+                Packet.message("Victor", "Hej", List.of("TA", "Kursansvarig")),
+                Packet.profile("Victor B", List.of("TA")),
                 Packet.users(List.of("Anna", "Victor")),
                 Packet.users(List.of()),
                 Packet.error("Namnet är upptaget"));
@@ -35,7 +37,7 @@ class PacketCodecTest {
     @Test
     void jsonUsesTheTypeName() {
         String json = PacketCodec.toJson(Packet.join("Victor"));
-        assertEquals("{\"type\":\"JOIN\",\"name\":\"Victor\",\"users\":[]}", json);
+        assertEquals("{\"type\":\"JOIN\",\"name\":\"Victor\",\"users\":[],\"titles\":[]}", json);
     }
 
     @Test
@@ -59,6 +61,7 @@ class PacketCodecTest {
                 "{}",
                 "{\"type\":\"NOPE\"}",
                 "{\"type\":\"JOIN\"}",
+                "{\"type\":\"PROFILE\",\"titles\":[\"TA\"]}",
                 "{\"type\":\"MSG\",\"name\":\"Victor\"}",
                 "{\"type\":\"ERROR\"}");
         for (String json : bad) {

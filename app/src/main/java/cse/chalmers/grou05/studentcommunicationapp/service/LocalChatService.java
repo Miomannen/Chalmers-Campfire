@@ -51,6 +51,18 @@ public class LocalChatService implements ChatService {
         observer.onMessage(new Message(text, sender.getName(), sender.getTitles()));
     }
 
+    /**
+     * The profile has already been changed (this service reads it on every send), so this only
+     * reports the possibly new name as the user list, like the server would.
+     */
+    @Override
+    public void updateProfile(String userName, List<String> titles) {
+        if (observer == null) {
+            throw new IllegalStateException("Not in the chat, call join() first");
+        }
+        observer.onUsersChanged(List.of(sender.getName()));
+    }
+
     @Override
     public void leave() {
         observer = null;

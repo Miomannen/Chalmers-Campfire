@@ -32,6 +32,8 @@ import java.util.function.Consumer;
  *       joined clients get a new USERS list.</li>
  *   <li>MSG: sent to all joined clients, including the sender. The sender's name is taken from the
  *       server's own records, not from the packet, so nobody can write in someone else's name.</li>
+ *   <li>PROFILE: changes the user's name and/or titles (name checked like in JOIN). A new name
+ *       gives everyone a new USERS list; the titles are put on the user's future messages.</li>
  *   <li>When a connection closes, the user is removed and everyone gets a new USERS list.</li>
  * </ul>
  *
@@ -45,9 +47,15 @@ public class ChatServer extends WebSocketServer {
     public static final int DEFAULT_PORT = 8887;
     static final int MAX_NAME_LENGTH = 32;
     static final int MAX_TEXT_LENGTH = 10_000;
+    static final int MAX_TITLES = 10;
+    static final int MAX_TITLE_LENGTH = 32;
 
-    // Name → connection for everyone who has joined. Each connection's name is also stored
-    // in conn.setAttachment(name), so we can find it quickly in onClose.
+    /** What the server knows about one joined user. Replaced (not changed) on a profile update. */
+    private record ClientInfo(String name, List<String> titles) {
+    }
+
+    // Name → connection for everyone who has joined. Each connection's ClientInfo is also stored
+    // in conn.setAttachment(...), so we can find the name and titles quickly.
     private final Map<String, WebSocket> clientsByName = new ConcurrentHashMap<>();
     private final Object lock = new Object();
 
@@ -113,6 +121,7 @@ public class ChatServer extends WebSocketServer {
         switch (packet.type()) {
             case JOIN -> handleJoin(conn, packet.name());
             case MSG -> handleMessage(conn, packet.text());
+            case PROFILE -> handleProfile(conn, packet.name(), packet.titles());
             default -> sendTo(conn, Packet.error("Clients can't send " + packet.type()));
         }
     }
@@ -124,12 +133,9 @@ public class ChatServer extends WebSocketServer {
                 sendTo(conn, Packet.error("You have already joined"));
                 return;
             }
-            if (name.isEmpty()) {
-                sendTo(conn, Packet.error("The name can't be empty"));
-                return;
-            }
-            if (name.length() > MAX_NAME_LENGTH) {
-                sendTo(conn, Packet.error("The name can be at most " + MAX_NAME_LENGTH + " characters"));
+            String error = checkName(name);
+            if (error != null) {
+                sendTo(conn, Packet.error(error));
                 return;
             }
             // putIfAbsent is check and insert in one step, so the same name can't be taken twice.
@@ -137,7 +143,7 @@ public class ChatServer extends WebSocketServer {
                 sendTo(conn, Packet.error("The name \"" + name + "\" is already taken"));
                 return;
             }
-            conn.setAttachment(name);
+            conn.setAttachment(new ClientInfo(name, List.of()));
             log("Joined: " + name);
             broadcastUsers();
         }
@@ -149,22 +155,89 @@ public class ChatServer extends WebSocketServer {
             return;
         }
         synchronized (lock) {
-            String name = conn.getAttachment();
-            if (name == null) {
+            ClientInfo client = conn.getAttachment();
+            if (client == null) {
                 sendTo(conn, Packet.error("Send JOIN before sending messages"));
                 return;
             }
-            broadcast(PacketCodec.toJson(Packet.message(name, text)), clientsByName.values());
+            // Name and titles come from the server's records, not from the client.
+            broadcast(PacketCodec.toJson(Packet.message(client.name(), text, client.titles())),
+                    clientsByName.values());
         }
+    }
+
+    /**
+     * A new name and/or titles from the profile settings. All or nothing: if the name is not
+     * allowed, nothing is changed and the client gets an ERROR.
+     */
+    private void handleProfile(WebSocket conn, String requestedName, List<String> requestedTitles) {
+        String newName = requestedName.strip();
+        List<String> titles = cleanTitles(requestedTitles);
+        if (titles == null) {
+            sendTo(conn, Packet.error("At most " + MAX_TITLES + " titles of at most "
+                    + MAX_TITLE_LENGTH + " characters each"));
+            return;
+        }
+        synchronized (lock) {
+            ClientInfo client = conn.getAttachment();
+            if (client == null) {
+                sendTo(conn, Packet.error("Send JOIN before changing your profile"));
+                return;
+            }
+            boolean renamed = !newName.equals(client.name());
+            if (renamed) {
+                String error = checkName(newName);
+                if (error != null) {
+                    sendTo(conn, Packet.error("Could not change name: " + error));
+                    return;
+                }
+                if (clientsByName.putIfAbsent(newName, conn) != null) {
+                    sendTo(conn, Packet.error("Could not change name: \"" + newName + "\" is already taken"));
+                    return;
+                }
+                clientsByName.remove(client.name(), conn);
+                log("Renamed: " + client.name() + " -> " + newName);
+            }
+            conn.setAttachment(new ClientInfo(newName, titles));
+            if (renamed) {
+                broadcastUsers();
+            }
+        }
+    }
+
+    /** @return why the name isn't allowed, or null if it's fine (doesn't check if it's taken) */
+    private static String checkName(String name) {
+        if (name.isEmpty()) {
+            return "The name can't be empty";
+        }
+        if (name.length() > MAX_NAME_LENGTH) {
+            return "The name can be at most " + MAX_NAME_LENGTH + " characters";
+        }
+        return null;
+    }
+
+    /** Strips titles and drops empty ones and duplicates. Returns null if there are too many or too long. */
+    private static List<String> cleanTitles(List<String> titles) {
+        List<String> result = new ArrayList<>();
+        for (String title : titles) {
+            String t = title == null ? "" : title.strip();
+            if (t.length() > MAX_TITLE_LENGTH) {
+                return null;
+            }
+            if (!t.isEmpty() && !result.contains(t)) {
+                result.add(t);
+            }
+        }
+        return result.size() > MAX_TITLES ? null : List.copyOf(result);
     }
 
     @Override
     public void onClose(WebSocket conn, int code, String reason, boolean remote) {
         synchronized (lock) {
-            String name = conn.getAttachment();
+            ClientInfo client = conn.getAttachment();
             // remove(name, conn) only removes it if the name still belongs to this connection.
-            if (name != null && clientsByName.remove(name, conn)) {
-                log("Left: " + name);
+            if (client != null && clientsByName.remove(client.name(), conn)) {
+                log("Left: " + client.name());
                 broadcastUsers();
             }
         }

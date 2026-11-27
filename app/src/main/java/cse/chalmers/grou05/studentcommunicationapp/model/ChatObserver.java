@@ -27,5 +27,16 @@ public interface ChatObserver {
      * @param reasonForDisconnect
      */
     void onDisconnected(String reasonForDisconnect);
+
+    // AI-ÄNDRING (Claude Code) start
+    // Added so a refused request (for example changing to a name that is taken) can be reported
+    // without disconnecting. A default method, so existing observers don't have to implement it.
+    /**
+     * Something the user asked for was refused, but the connection is still open.
+     * @param message what went wrong, readable for the user
+     */
+    default void onError(String message) {
+    }
+    // AI-ÄNDRING (Claude Code) slut
 }
 

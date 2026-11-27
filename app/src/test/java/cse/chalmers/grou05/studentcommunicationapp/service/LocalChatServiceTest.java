@@ -57,6 +57,16 @@ class LocalChatServiceTest {
     }
 
     @Test
+    void updateProfileReportsTheNewName() {
+        Profile profile = new Profile("1", "Anna");
+        LocalChatService service = new LocalChatService(profile);
+        service.join("Anna", observer);
+        profile.setName("Anna B");
+        service.updateProfile("Anna B", List.of());
+        assertEquals(List.of(List.of("Anna"), List.of("Anna B")), userLists);
+    }
+
+    @Test
     void sendBeforeJoinOrAfterLeaveThrows() {
         LocalChatService service = new LocalChatService(new Profile("1", "Anna"));
         assertThrows(IllegalStateException.class, () -> service.send("hej"));

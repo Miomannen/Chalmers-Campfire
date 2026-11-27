@@ -105,6 +105,24 @@ public class NetworkChatService implements ChatService {
         current.enqueue(Packet.message(text));
     }
 
+    /**
+     * Sends a new name and titles to the server. A new name comes back as a USERS list
+     * ({@code onUsersChanged}); a refused name comes back as {@code onError}, and then the
+     * server keeps the old name and titles. Like {@link #send}, it's queued until connected,
+     * and dropped if the connection has been lost.
+     *
+     * @throws IllegalStateException if {@link #join} hasn't been called
+     */
+    @Override
+    public synchronized void updateProfile(String userName, List<String> titles) {
+        Objects.requireNonNull(userName, "userName");
+        Objects.requireNonNull(titles, "titles");
+        if (current == null) {
+            throw new IllegalStateException("Not in the chat, call join() first");
+        }
+        current.enqueue(Packet.profile(userName, titles));
+    }
+
     /** Leaves the chat. After this the observer gets no more calls, not even onDisconnected. */
     @Override
     public synchronized void leave() {
@@ -333,17 +351,19 @@ public class NetworkChatService implements ChatService {
                         // For example "name already taken". The contract says this ends with onDisconnected.
                         fail(packet.text());
                     } else {
-                        log("Error from server: " + packet.text());
+                        // For example a name change that was refused. The connection stays open.
+                        String text = packet.text();
+                        dispatch(() -> observer.onError(text));
                     }
                 }
-                case JOIN -> { /* never sent by the server */ }
+                case JOIN, PROFILE -> { /* never sent by the server */ }
             }
         }
     }
 
     /** Wire format → model. The time and id are set locally when the message arrives. */
     private static Message toMessage(Packet packet) {
-        return new Message(packet.text(), packet.name());
+        return new Message(packet.text(), packet.name(), packet.titles());
     }
 
     private static String describe(Throwable error) {

@@ -63,6 +63,8 @@ final class ChatSetup {
     private ChatServer server;        // non-null while this computer hosts
     private String statusText = "Not connected";
     private List<String> users = List.of();
+    // The name the server (or LocalChatService) has accepted for us, used to undo a refused rename.
+    private String confirmedName;
 
     private final ChatService forwarding = new ChatService() {
         @Override
@@ -80,6 +82,13 @@ final class ChatSetup {
         }
 
         @Override
+        public void updateProfile(String userName, List<String> titles) {
+            if (service != null) {
+                service.updateProfile(userName, titles);
+            }
+        }
+
+        @Override
         public void leave() {
             throw new UnsupportedOperationException("ChatSetup handles leave");
         }
@@ -92,6 +101,14 @@ final class ChatSetup {
         this.profile = view.getProfile();
         this.lastChoice = new Choice(Mode.JOIN, profile.getName(),
                 "ws://localhost:" + ChatServer.DEFAULT_PORT, ChatServer.DEFAULT_PORT, true);
+        // Changes made in the profile settings (name, titles) are sent to the others.
+        profile.addChangeListener(this::onProfileChanged);
+    }
+
+    private void onProfileChanged() {
+        if (service != null) {
+            service.updateProfile(profile.getName(), profile.getTitles());
+        }
     }
 
     /** The service the controller sends through. */
@@ -176,8 +193,11 @@ final class ChatSetup {
         session = new SessionObserver();
         statusText = status;
         users = List.of();
+        confirmedName = null;
         updateTitle();
         newService.join(userName, session);
+        // JOIN only carries the name, so send the titles the profile already has right after it.
+        newService.updateProfile(userName, profile.getTitles());
     }
 
     private void disconnect() {
@@ -258,19 +278,46 @@ final class ChatSetup {
             if (this != session) {
                 return;
             }
+            // The server strips spaces from names, so compare the stripped name.
+            String myName = profile.getName().strip();
+            if (allUsers.contains(myName)) {
+                confirmedName = myName;
+            }
             if (!receivedFirstUserList) {
                 receivedFirstUserList = true;
                 addSystemMessage(statusText + ". Online: " + String.join(", ", allUsers));
             } else {
-                for (String name : difference(allUsers, users)) {
-                    addSystemMessage(name + " joined");
-                }
-                for (String name : difference(users, allUsers)) {
-                    addSystemMessage(name + " left");
+                List<String> joined = difference(allUsers, users);
+                List<String> left = difference(users, allUsers);
+                if (joined.size() == 1 && left.size() == 1) {
+                    // One name out and one in at the same time: almost always a rename.
+                    addSystemMessage(left.get(0) + " is now called " + joined.get(0));
+                } else {
+                    for (String name : joined) {
+                        addSystemMessage(name + " joined");
+                    }
+                    for (String name : left) {
+                        addSystemMessage(name + " left");
+                    }
                 }
             }
             users = List.copyOf(allUsers);
             updateTitle();
+        }
+
+        @Override
+        public void onError(String message) {
+            if (this != session) {
+                return;
+            }
+            addSystemMessage(message);
+            // The server refused the change (for example a taken name) and kept the old name,
+            // so put the profile back to that name. This also re-sends the titles, which the
+            // server didn't apply either (it's all or nothing).
+            if (confirmedName != null && !confirmedName.equals(profile.getName().strip())) {
+                profile.setName(confirmedName);
+                addSystemMessage("Your name is still " + confirmedName);
+            }
         }
 
         @Override

@@ -1,5 +1,9 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+// AI-ÄNDRING (Claude Code) start
+import java.util.List;
+// AI-ÄNDRING (Claude Code) slut
+
 /**
  * This is the ChatService commands
  * All callbacks to the ChatObserver are on the 
@@ -27,6 +31,20 @@ public interface ChatService {
      * @param text
      */
     void send(String text);
+
+    // AI-ÄNDRING (Claude Code) start
+    // Added so that changes in the profile settings (name, titles) reach the others while chatting.
+    /**
+     * Changes the name and titles that others see. Messages sent after this carry the new name
+     * and titles; old messages keep the ones they were sent with.
+     * A name change shows up as a new user list through onUsersChanged. If the new name is not
+     * allowed (for example taken), onError is called and the old name and titles are kept.
+     * Throws IllegalStateException if they are not in the chat
+     * @param userName the new name (may be the same as before)
+     * @param titles   all titles the user has now
+     */
+    void updateProfile(String userName, List<String> titles);
+    // AI-ÄNDRING (Claude Code) slut
 
     /**
      * Leaves the chat, updates others with new userList in the chat

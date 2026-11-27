@@ -120,6 +120,65 @@ class ChatServerTest {
     }
 
     @Test
+    void profileUpdateChangesNameAndTitlesOnLaterMessages() throws Exception {
+        RawClient anna = connect();
+        anna.send(Packet.join("Anna"));
+        anna.next();
+        RawClient bertil = connect();
+        bertil.send(Packet.join("Bertil"));
+        bertil.next();
+        anna.next();
+
+        anna.send(Packet.profile(" Anna B ", List.of("TA", " ", "TA", "Admin")));
+        assertEquals(Packet.users(List.of("Anna B", "Bertil")), anna.next());
+        assertEquals(Packet.users(List.of("Anna B", "Bertil")), bertil.next());
+
+        anna.send(Packet.message("hej"));
+        // Blank and duplicate titles are dropped by the server.
+        assertEquals(Packet.message("Anna B", "hej", List.of("TA", "Admin")), bertil.next());
+
+        // The old name is free again.
+        RawClient anna2 = connect();
+        anna2.send(Packet.join("Anna"));
+        assertEquals(Packet.users(List.of("Anna", "Anna B", "Bertil")), anna2.next());
+    }
+
+    @Test
+    void titleOnlyChangeSendsNoNewUserList() throws Exception {
+        RawClient anna = connect();
+        anna.send(Packet.join("Anna"));
+        anna.next();
+        anna.send(Packet.profile("Anna", List.of("TA")));
+        anna.send(Packet.message("hej"));
+        assertEquals(Packet.message("Anna", "hej", List.of("TA")), anna.next());
+    }
+
+    @Test
+    void renameToTakenNameChangesNothing() throws Exception {
+        RawClient anna = connect();
+        anna.send(Packet.join("Anna"));
+        anna.next();
+        RawClient bertil = connect();
+        bertil.send(Packet.join("Bertil"));
+        bertil.next();
+        anna.next();
+
+        bertil.send(Packet.profile("Anna", List.of("TA")));
+        assertEquals(PacketType.ERROR, bertil.next().type());
+        bertil.send(Packet.message("hej"));
+        // Neither the name nor the titles were changed.
+        assertEquals(Packet.message("Bertil", "hej"), bertil.next());
+        assertEquals(List.of("Anna", "Bertil"), server.getUserNames());
+    }
+
+    @Test
+    void profileBeforeJoinIsRejected() throws Exception {
+        RawClient client = connect();
+        client.send(Packet.profile("Anna", List.of()));
+        assertEquals(PacketType.ERROR, client.next().type());
+    }
+
+    @Test
     void userListListenerHearsJoinsAndLeaves() throws Exception {
         BlockingQueue<List<String>> lists = new LinkedBlockingQueue<>();
         server.setUserListListener(lists::add);
