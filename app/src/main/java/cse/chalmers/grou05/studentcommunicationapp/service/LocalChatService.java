@@ -1,0 +1,58 @@
+// =====================================================================
+// AI-GENERERAD FIL – skriven av Claude Code (Anthropic).
+// Uppdragsgivare: Victor. Skapad: 2026-11-27.
+// Syfte: ChatService utan nätverk (gruppens reservplan) – beter sig som innan nätverket kopplades in.
+// =====================================================================
+package cse.chalmers.grou05.studentcommunicationapp.service;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatObserver;
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatService;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * A {@link ChatService} that runs entirely on this computer, without a server.
+ * Every message is echoed straight back to the observer, just like the server does.
+ *
+ * <p>Like the old controller, it reads the profile's name and titles on every send, so a name
+ * change in the profile settings applies to new messages. The {@code userName} given to
+ * {@link #join} is therefore not used.
+ *
+ * <p>Callbacks happen immediately, on the thread that called the method (the JavaFX thread in the app).
+ */
+public class LocalChatService implements ChatService {
+
+    private final Profile sender;
+    private ChatObserver observer;
+
+    public LocalChatService(Profile sender) {
+        this.sender = Objects.requireNonNull(sender);
+    }
+
+    @Override
+    public void join(String userName, ChatObserver observer) {
+        Objects.requireNonNull(observer, "observer");
+        if (this.observer != null) {
+            throw new IllegalStateException("Already joined, call leave() first");
+        }
+        this.observer = observer;
+        observer.onUsersChanged(List.of(sender.getName()));
+    }
+
+    @Override
+    public void send(String text) {
+        Objects.requireNonNull(text, "text");
+        if (observer == null) {
+            throw new IllegalStateException("Not in the chat, call join() first");
+        }
+        observer.onMessage(new Message(text, sender.getName(), sender.getTitles()));
+    }
+
+    @Override
+    public void leave() {
+        observer = null;
+    }
+}
