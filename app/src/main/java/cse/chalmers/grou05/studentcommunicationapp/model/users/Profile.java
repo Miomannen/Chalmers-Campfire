@@ -5,10 +5,11 @@ import java.util.ArrayList;
 
 public class Profile {
     private final String id;
+    // The display name in this workspace. The person's real name is in Account and can't be changed.
     private String name;
     private final List<String> titles;
 
-    // When the profile is created, the name is meant to default to the name from the User the profile belongs to.    
+    // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
     public Profile(String id, String name) {
         this.id = id;
         this.name = name;

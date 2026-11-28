@@ -1,5 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
+import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
@@ -17,11 +19,11 @@ public class Main extends Application {
 
   @Override
   public void start(Stage stage) throws Exception {
-    Model model = new Model();
-    View view = new View(model);
+    ChatLog log = new ChatLog();
+    View view = new View(log);
+    new MessageInputController(log, view.getTextWritingWindow(), view.getProfile());
 
-    Scene scene = new Scene(view, 640, 480);
-    stage.setScene(scene);
+    stage.setScene(new Scene(view, 640, 480));
     stage.show();
   }
 }
