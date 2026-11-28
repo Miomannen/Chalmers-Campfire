@@ -36,6 +36,10 @@ public class Workspace {
         return this.name;
     }
 
+    public List<Channel> getAllChannels() {
+        return List.copyOf(allChannels);
+    }
+
     public void setName(String newName) {
         this.name = newName;
     }

@@ -20,10 +20,10 @@ public class ChannelView extends VBox implements HasChannelViewListeners {
 
     private Channel wrongChannel = new Channel("0", "wrong", true);
 
-    public ChannelView(Channel c){
+    public ChannelView(List<Channel> workspaceChannels){
 
-        channels.add(c);
-        channels.add(wrongChannel);
+        channels.addAll(workspaceChannels);
+        //channels.add(wrongChannel);
         list.setItems(channels);
         this.getChildren().addAll(title, list);
         list.getSelectionModel().selectedItemProperty().addListener(

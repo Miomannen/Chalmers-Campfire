@@ -1,6 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -32,7 +31,9 @@ public class View extends StackPane {
     private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
             new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
 
-    WorkspaceView workspaceView = new WorkspaceView();
+    Model model;
+
+    WorkspaceView workspaceView;
     ChannelView channelView;
     // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
     // in the placeholder workspace, and it's shared by the chat and the profile settings.
@@ -45,9 +46,12 @@ public class View extends StackPane {
     // Created the first time the button is pressed, then reused so the window keeps its position.
     private Stage profileSettingsStage;
 
-    public View(Channel channel){
-        channelView = new ChannelView(channel);
-        this.chatView = new ChatWindow(channelView);
+    public View(Model model){
+        this.model = model;
+
+        //channelView = new ChannelView(channel);
+        workspaceView = new WorkspaceView(model.getWorkspaces());
+        this.chatView = new ChatWindow(workspaceView);
 
         setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());

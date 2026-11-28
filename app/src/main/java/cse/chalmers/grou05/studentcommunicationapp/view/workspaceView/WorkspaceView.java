@@ -1,45 +1,72 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-public class WorkspaceView extends VBox implements WorkspaceItemListener {
-    private Label title = new Label("Workspaces");
+import java.util.List;
+
+public class WorkspaceView extends HBox implements WorkspaceItemListener {
     ObservableList<WorkspaceItem> workspaces = FXCollections.observableArrayList();
     VBox list = new VBox();
     ScrollPane scrollPane = new ScrollPane(list);
+    VBox workspaceColumn;
+    ChannelView channelView;
+    String title = "Workspaces";
 
 
-    public WorkspaceView() {
-        list.getChildren().addAll(workspaces);
-        scrollPane.setHmin(480-40); //from window size in scene
-        scrollPane.setMinSize(100, 480-40);
-        this.getChildren().addAll(title, scrollPane);
-        placeHolderListMaker();
-        this.setMinSize(100, 480-40);
+    public WorkspaceView(List<Workspace> modelWorkspaces) {
+        createWorkspaceColumn();
+        this.channelView = new ChannelView(modelWorkspaces.getFirst().getAllChannels());
+        for(Workspace w: modelWorkspaces){
+            addWorkspace(w);
+        }
+        //placeHolderListMaker();
+
+        this.getChildren().addAll(workspaceColumn, this.channelView);
+
+        System.out.println("got here");
     }
 
     // Needs Channel-class and Controlls interface
     // private void addChannel(Channel channel)
 
     // this is a placeholder
-    private void addWorkspace(String workspace) {
+    private void addWorkspace(Workspace workspace) {
 
         list.getChildren().add(new WorkspaceItem(workspace, this));
     }
 
-    private void placeHolderListMaker(){
+    /*private void placeHolderListMaker(){
         for(int i = 0; i<2; i++){
             addWorkspace("workspace " + i);
         }
+    }*/
+
+    public ChannelView getChannelView(){
+        return channelView;
     }
 
-    //for test purposes, the same goes for this being a WOrkspaceItemListener
+    private void createWorkspaceColumn(){
+        workspaceColumn = new VBox();
+        list.getChildren().addAll(workspaces);
+        Label titleBox = new Label(title);
+        workspaceColumn.getChildren().addAll(titleBox, scrollPane);
+
+        scrollPane.setHmin(480-40); //from window size in scene
+        scrollPane.setMinSize(100, 480-40);
+
+        workspaceColumn.setMinSize(100, 480-40);
+    }
+
+
     @Override
-    public void update(String workspace) {
+    public void update(Workspace workspace) {
         addWorkspace(workspace);
     }
 }

@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
@@ -18,10 +19,10 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
     private final ScrollPane scrollPane = new ScrollPane(messageBox);
     private ChannelView channelView;
 
-    public ChatLogWindow(ChannelView cv) {
-        channelView = cv;
-        cv.addListener(this);
-        this.channel = cv.getCurrentChannel();
+    public ChatLogWindow(WorkspaceView wv) {
+        channelView = wv.getChannelView();
+        channelView.addListener(this);
+        this.channel = channelView.getCurrentChannel();
 
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);

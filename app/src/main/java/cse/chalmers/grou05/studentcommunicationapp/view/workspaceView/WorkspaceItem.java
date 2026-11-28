@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.view.StyleGuide;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -14,6 +15,8 @@ public class WorkspaceItem extends Button implements HasWorkspaceItemListeners {
     List<WorkspaceItemListener> listeners = new ArrayList<>();
     
     ///////////////////////////////////////////////
+
+    /*
     // remove once Workspace-class is implemented
     String workspace;
     //Remove the two placeholder instances once Workspace-class is implemented
@@ -49,18 +52,32 @@ public class WorkspaceItem extends Button implements HasWorkspaceItemListeners {
     }*/
     /////////////////////////////////////////////
 
-    /**
-    Add back when Workspace is implemented
+
+
     Workspace workspace;
 
     public WorkspaceItem(Workspace workspace){
         this.workspace = workspace;
         this.setText(workspace.getName());
+        this.setMinSize(StyleGuide.itemSizeX, StyleGuide.itemSizeY);
+        this.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                updateListeners();
+            }
+        });
 
     }
     public WorkspaceItem(Workspace workspace, WorkspaceItemListener listener){
         this.workspace = workspace;
         this.setText(workspace.getName());
+        this.setMinSize(StyleGuide.itemSizeX, StyleGuide.itemSizeY);
+        this.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                updateListeners();
+            }
+        });
         listeners.add(listener);
     }
 
@@ -70,12 +87,6 @@ public class WorkspaceItem extends Button implements HasWorkspaceItemListeners {
      public String getName(){
      return workspace.getName();
      }
-    */
-
-
-    public String getName(){
-        return workspace;
-    }
 
     public void addListener(WorkspaceItemListener listener){
         listeners.add(listener);
