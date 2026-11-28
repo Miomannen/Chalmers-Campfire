@@ -1,33 +1,75 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.VBox;
 
-public class ChannelView extends VBox {
-    private Label title = new Label("Channels");
-    ObservableList<String> channels = FXCollections.observableArrayList();
-    ListView<String> list = new ListView<>();
+import java.util.ArrayList;
+import java.util.List;
 
-    public ChannelView(){
+public class ChannelView extends VBox implements HasChannelViewListeners {
+    private Label title = new Label("Channels");
+    private List<ChannelViewListener> listeners = new ArrayList<>();
+    ObservableList<Channel> channels = FXCollections.observableArrayList();
+    ListView<Channel> list = new ListView<>();
+
+    private Channel wrongChannel = new Channel("0", "wrong", true);
+
+    public ChannelView(Channel c){
+
+        channels.add(c);
+        channels.add(wrongChannel);
         list.setItems(channels);
         this.getChildren().addAll(title, list);
-        placeHolderListMaker();
+        list.getSelectionModel().selectedItemProperty().addListener(
+                new ChangeListener<Channel>() {
+                    @Override
+                    public void changed(ObservableValue<? extends Channel> observableValue, Channel oldVal, Channel newVal) {
+                        updateListeners(newVal);
+                    }
+                });
+        list.getSelectionModel().select(0);
     }
 
-    // Needs Channel-class and Controlls interface
-    // private void addChannel(Channel channel)
-
     // this is a placeholder
-    private void addChannel(String channel){
+    private void addChannel(Channel channel){
         channels.add(channel);
     }
 
     private void placeHolderListMaker(){
         for(int i = 0; i<5; i++){
-            addChannel("channel " + i);
+            addChannel(new Channel(""+i, "channel " + i, true));
+        }
+    }
+
+    public Channel getCurrentChannel(){
+        if(list.getSelectionModel().getSelectedItem() == null){
+            return wrongChannel;
+        }
+
+        return list.getSelectionModel().getSelectedItem();
+    }
+
+    @Override
+    public void addListener(ChannelViewListener l) {
+        listeners.add(l);
+    }
+
+    @Override
+    public void removeListener(ChannelViewListener l) {
+        listeners.remove(l);
+    }
+
+    @Override
+    public void updateListeners(Channel c) {
+        for(ChannelViewListener l: listeners){
+            System.out.println("is here");
+            l.updateChannelChoice(c);
         }
     }
 }
