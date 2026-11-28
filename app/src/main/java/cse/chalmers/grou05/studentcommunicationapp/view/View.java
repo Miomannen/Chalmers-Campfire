@@ -47,7 +47,7 @@ public class View extends StackPane {
 
     public View(Channel channel){
         channelView = new ChannelView(channel);
-        this.chatView = new ChatWindow(channel);
+        this.chatView = new ChatWindow(channelView);
 
         setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
@@ -134,6 +134,8 @@ public class View extends StackPane {
     public TextWritingWindow getTextWritingWindow() {
         return chatView.getTextWritingWindow();
     }
+
+    public ChannelView getChannelView(){return  channelView;}
 
     // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
     public Profile getProfile() {

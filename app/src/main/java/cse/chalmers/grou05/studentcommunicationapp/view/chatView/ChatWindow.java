@@ -2,19 +2,20 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import javafx.geometry.Insets;
 import javafx.scene.layout.VBox;
 
 public class ChatWindow extends VBox {
     private final TextWritingWindow textWritingWindow = new TextWritingWindow();
 
-    public ChatWindow(Channel channel){
+    public ChatWindow(ChannelView cv){
         int spacing = 20;
 
         this.setPadding(new Insets(10));
         this.setSpacing(spacing);
 
-        ChatLogWindow chatLogWindow = new ChatLogWindow(channel);
+        ChatLogWindow chatLogWindow = new ChatLogWindow(cv);
 
         this.getChildren().addAll(chatLogWindow, textWritingWindow);
     }

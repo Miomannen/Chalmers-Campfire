@@ -20,7 +20,8 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
 
     public ChatLogWindow(ChannelView cv) {
         channelView = cv;
-        this.channel = channel;
+        cv.addListener(this);
+        this.channel = cv.getCurrentChannel();
 
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);
@@ -53,6 +54,11 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
 
     @Override
     public void updateChannelChoice(Channel channel) {
+        detach();
         this.channel = channel;
+        channel.getChatlog().addListener(this);
+        messageBox.getChildren().clear();
+        showExistingMessages();
+        System.out.println("chatLogWindow");
     }
 }

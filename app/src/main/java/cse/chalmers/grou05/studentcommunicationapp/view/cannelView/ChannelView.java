@@ -18,8 +18,12 @@ public class ChannelView extends VBox implements HasChannelViewListeners {
     ObservableList<Channel> channels = FXCollections.observableArrayList();
     ListView<Channel> list = new ListView<>();
 
+    private Channel wrongChannel = new Channel("0", "wrong", true);
+
     public ChannelView(Channel c){
+
         channels.add(c);
+        channels.add(wrongChannel);
         list.setItems(channels);
         this.getChildren().addAll(title, list);
         list.getSelectionModel().selectedItemProperty().addListener(
@@ -29,10 +33,8 @@ public class ChannelView extends VBox implements HasChannelViewListeners {
                         updateListeners(newVal);
                     }
                 });
+        list.getSelectionModel().select(0);
     }
-
-    // Needs Channel-class and Controlls interface
-    // private void addChannel(Channel channel)
 
     // this is a placeholder
     private void addChannel(Channel channel){
@@ -45,7 +47,13 @@ public class ChannelView extends VBox implements HasChannelViewListeners {
         }
     }
 
+    public Channel getCurrentChannel(){
+        if(list.getSelectionModel().getSelectedItem() == null){
+            return wrongChannel;
+        }
 
+        return list.getSelectionModel().getSelectedItem();
+    }
 
     @Override
     public void addListener(ChannelViewListener l) {
@@ -60,6 +68,7 @@ public class ChannelView extends VBox implements HasChannelViewListeners {
     @Override
     public void updateListeners(Channel c) {
         for(ChannelViewListener l: listeners){
+            System.out.println("is here");
             l.updateChannelChoice(c);
         }
     }
