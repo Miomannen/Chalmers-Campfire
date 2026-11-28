@@ -27,10 +27,7 @@ public class WorkspaceView extends HBox implements WorkspaceItemListener {
             addWorkspace(w);
         }
         //placeHolderListMaker();
-
         this.getChildren().addAll(workspaceColumn, this.channelView);
-
-        System.out.println("got here");
     }
 
     // Needs Channel-class and Controlls interface
@@ -67,6 +64,6 @@ public class WorkspaceView extends HBox implements WorkspaceItemListener {
 
     @Override
     public void update(Workspace workspace) {
-        addWorkspace(workspace);
+        System.out.println("item pressed (called from WorkspaceView");;
     }
 }

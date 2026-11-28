@@ -74,7 +74,7 @@ public class View extends StackPane {
 
         HBox mainLayout = new HBox();
         mainLayout.setSpacing(10);
-        mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
+        mainLayout.getChildren().addAll(workspaceView, chatView);
 
         VBox root = new VBox(10, topBar, mainLayout);
         root.setPadding(new Insets(10));
@@ -140,6 +140,8 @@ public class View extends StackPane {
     }
 
     public ChannelView getChannelView(){return  channelView;}
+
+    public WorkspaceView getWorkspaceView(){return workspaceView;}
 
     // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
     public Profile getProfile() {

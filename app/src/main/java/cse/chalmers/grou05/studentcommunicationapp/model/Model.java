@@ -9,7 +9,6 @@ import java.util.List;
 public class Model{
     List<Workspace> workspaces = new ArrayList<>();
 
-
     public Model(){
         createPlaceHolderModel();
     }
@@ -18,14 +17,13 @@ public class Model{
       return workspaces;
     }
 
-
     public void createPlaceHolderModel(){
         createPlaceHolderWorkspaces(5);
     }
 
     public void createPlaceHolderWorkspaces(int amount){
       for (int i = 0; i < amount; i++) {
-          workspaces.add(getPlaceHolderWorkspace("" + i, "workspace " + 1, i));
+          workspaces.add(getPlaceHolderWorkspace("" + i, "workspace " + i, 5- i));
       }
     }
 
@@ -36,8 +34,6 @@ public class Model{
       }
       return workspace;
     }
-
-
 }
 
 

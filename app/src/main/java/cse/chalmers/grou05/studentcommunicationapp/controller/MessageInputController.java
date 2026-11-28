@@ -7,6 +7,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
@@ -17,10 +18,10 @@ public class MessageInputController implements ChannelViewListener {
     private Profile sender;
     private ChannelView channelView;
 
-    public MessageInputController(ChannelView cv, TextWritingWindow writingWindow, Profile sender) {
-        channelView = cv;
-        cv.addListener(this);
-        this.channel = cv.getCurrentChannel();
+    public MessageInputController(WorkspaceView wv, TextWritingWindow writingWindow, Profile sender) {
+        channelView = wv.getChannelView();
+        channelView.addListener(this);
+        this.channel = channelView.getCurrentChannel();
         this.sender = sender;
         this.writingWindow = writingWindow;
 
