@@ -6,11 +6,13 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -49,9 +51,13 @@ public class View extends StackPane {
     public View(Model model){
         this.model = model;
 
-        //channelView = new ChannelView(channel);
+
         workspaceView = new WorkspaceView(model.getWorkspaces());
-        this.chatView = new ChatWindow(workspaceView);
+        channelView = new ChannelView(model.getWorkspaces().getFirst().getAllChannels());
+        chatView = new ChatWindow(workspaceView);
+
+        workspaceView.addListener(channelView);
+        channelView.addListener(chatView.getChatLogWindow());
 
         setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
@@ -74,7 +80,7 @@ public class View extends StackPane {
 
         HBox mainLayout = new HBox();
         mainLayout.setSpacing(10);
-        mainLayout.getChildren().addAll(workspaceView, chatView);
+        mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
 
         VBox root = new VBox(10, topBar, mainLayout);
         root.setPadding(new Insets(10));
@@ -148,4 +154,10 @@ public class View extends StackPane {
         return profile;
     }
 
+    public void addWorkspaceViewListener(WorkspaceViewListener listener){
+        workspaceView.addListener(listener);
+    }
+    public void addChannelViewListener(ChannelViewListener listener){
+        channelView.addListener(listener);
+    }
 }

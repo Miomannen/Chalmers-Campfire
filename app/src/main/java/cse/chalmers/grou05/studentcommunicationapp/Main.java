@@ -24,7 +24,8 @@ public class Main extends Application {
     Model model = new Model();
     //Channel channel = new Channel("1", "name1", true);
     View view = new View(model);
-    new MessageInputController(view.getWorkspaceView(), view.getTextWritingWindow(), view.getProfile());
+    MessageInputController controller = new MessageInputController(view.getTextWritingWindow(), view.getProfile());
+    view.addChannelViewListener(controller);
 
     stage.setScene(new Scene(view, 640, 480));
     stage.show();

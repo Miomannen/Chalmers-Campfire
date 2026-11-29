@@ -9,7 +9,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
@@ -20,9 +19,9 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
     private ChannelView channelView;
 
     public ChatLogWindow(WorkspaceView wv) {
-        channelView = wv.getChannelView();
+        /*channelView = wv.getChannelView();
         channelView.addListener(this);
-        this.channel = channelView.getCurrentChannel();
+        this.channel = channelView.getCurrentChannel();*/
 
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);
@@ -33,8 +32,8 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
         setPrefSize(200, 200);
         getChildren().add(scrollPane);
 
-        showExistingMessages();
-        channel.getChatlog().addListener(this);
+        //showExistingMessages();
+        //channel.getChatlog().addListener(this);
 
     }
 
@@ -44,6 +43,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
     }
 
     public void detach() {
+        if(channel == null){return;}
         channel.getChatlog().removeListener(this);
     }
 

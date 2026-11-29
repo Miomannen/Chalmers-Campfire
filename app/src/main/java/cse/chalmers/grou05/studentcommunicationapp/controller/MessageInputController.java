@@ -1,7 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
@@ -18,10 +17,10 @@ public class MessageInputController implements ChannelViewListener {
     private Profile sender;
     private ChannelView channelView;
 
-    public MessageInputController(WorkspaceView wv, TextWritingWindow writingWindow, Profile sender) {
-        channelView = wv.getChannelView();
+    public MessageInputController(TextWritingWindow writingWindow, Profile sender) {
+        /*channelView = wv.getChannelView();
         channelView.addListener(this);
-        this.channel = channelView.getCurrentChannel();
+        this.channel = channelView.getCurrentChannel();*/
         this.sender = sender;
         this.writingWindow = writingWindow;
 

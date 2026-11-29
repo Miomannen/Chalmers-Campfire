@@ -172,4 +172,8 @@ public class Workspace {
             channels.remove(channel);
         }
     }
+    @Override
+    public String toString(){
+        return name;
+    }
 }

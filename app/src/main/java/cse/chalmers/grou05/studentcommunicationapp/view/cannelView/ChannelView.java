@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceItemListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -14,28 +15,27 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelView extends VBox implements HasChannelViewListeners, WorkspaceItemListener {
-    private Label title = new Label("Channels");
-    private List<ChannelViewListener> listeners = new ArrayList<>();
+public class ChannelView extends VBox implements HasChannelViewListeners, WorkspaceViewListener, WorkspaceItemListener {
     ObservableList<Channel> channels = FXCollections.observableArrayList();
-    ListView<Channel> list = new ListView<>();
+    private final List<ChannelViewListener> listeners = new ArrayList<>();
 
-    private Channel wrongChannel = new Channel("0", "wrong", true);
+    ListView<Channel> listView = new ListView<>();
+
+    String viewTitle = "Channels";
 
     public ChannelView(List<Channel> workspaceChannels){
-
         channels.addAll(workspaceChannels);
-        channels.add(wrongChannel);
-        list.setItems(channels);
-        this.getChildren().addAll(title, list);
-        list.getSelectionModel().selectedItemProperty().addListener(
+        listView.setItems(channels);
+        Label title = new Label(viewTitle);
+        this.getChildren().addAll(title, listView);
+        listView.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Channel>() {
                     @Override
                     public void changed(ObservableValue<? extends Channel> observableValue, Channel oldVal, Channel newVal) {
                         updateListeners(newVal);
                     }
                 });
-        list.getSelectionModel().select(0);
+        listView.getSelectionModel().select(0);
     }
 
     // this is a placeholder
@@ -50,28 +50,25 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
     }
 
     public Channel getCurrentChannel(){
-        if(list.getSelectionModel().getSelectedItem() == null){
-            return wrongChannel;
-        }
-
-        return list.getSelectionModel().getSelectedItem();
+        return listView.getSelectionModel().getSelectedItem();
     }
 
     @Override
-    public void addListener(ChannelViewListener l) {
-        listeners.add(l);
+    public void addListener(ChannelViewListener listener) {
+        listeners.add(listener);
+        listener.updateChannelChoice(listView.getSelectionModel().getSelectedItem());
     }
 
     @Override
-    public void removeListener(ChannelViewListener l) {
-        listeners.remove(l);
+    public void removeListener(ChannelViewListener listener) {
+        listeners.remove(listener);
     }
 
     @Override
-    public void updateListeners(Channel c) {
+    public void updateListeners(Channel channel) {
         for(ChannelViewListener l: listeners){
             System.out.println("is here");
-            l.updateChannelChoice(c);
+            l.updateChannelChoice(channel);
         }
     }
 
@@ -79,6 +76,14 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
     public void update(Workspace workspace) {
         channels.clear();
         channels.addAll(workspace.getAllChannels());
-        list.getSelectionModel().select(0);
+        listView.getSelectionModel().select(0);
+    }
+
+    @Override
+    public void updateWorkspaceChoice(Workspace workspace) {
+        channels.clear();
+        channels.addAll(workspace.getAllChannels());
+        listView.getSelectionModel().select(0);
+        updateListeners(listView.getSelectionModel().getSelectedItem());
     }
 }
