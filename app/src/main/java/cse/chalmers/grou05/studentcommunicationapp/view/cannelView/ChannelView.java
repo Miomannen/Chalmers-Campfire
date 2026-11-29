@@ -2,7 +2,6 @@ package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceItemListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -15,7 +14,7 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelView extends VBox implements HasChannelViewListeners, WorkspaceViewListener, WorkspaceItemListener {
+public class ChannelView extends VBox implements HasChannelViewListeners, WorkspaceViewListener{
     ObservableList<Channel> channels = FXCollections.observableArrayList();
     private final List<ChannelViewListener> listeners = new ArrayList<>();
 
@@ -36,17 +35,6 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
                     }
                 });
         listView.getSelectionModel().select(0);
-    }
-
-    // this is a placeholder
-    private void addChannel(Channel channel){
-        channels.add(channel);
-    }
-
-    private void placeHolderListMaker(){
-        for(int i = 0; i<5; i++){
-            addChannel(new Channel(""+i, "channel " + i, true));
-        }
     }
 
     public Channel getCurrentChannel(){
@@ -70,13 +58,6 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
             System.out.println("is here");
             l.updateChannelChoice(channel);
         }
-    }
-
-    @Override
-    public void update(Workspace workspace) {
-        channels.clear();
-        channels.addAll(workspace.getAllChannels());
-        listView.getSelectionModel().select(0);
     }
 
     @Override
