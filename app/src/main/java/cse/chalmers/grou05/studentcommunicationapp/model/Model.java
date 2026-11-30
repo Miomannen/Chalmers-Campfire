@@ -2,20 +2,46 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Model{
     List<Workspace> workspaces = new ArrayList<>();
+    List<Account> accounts = new ArrayList<>();
+    Account activeAccount;
+    Workspace activeWorkspace;
+    Channel activeChannel;
+
 
     public Model(){
         createPlaceHolderModel();
     }
 
     public List<Workspace> getWorkspaces(){
-      return workspaces;
+      return List.copyOf(workspaces);
     }
+
+    public List<Account> getAccounts(){
+        return List.copyOf(accounts);
+    }
+
+    public Account getActiveAccount(){
+        return activeAccount;
+    }
+
+    public Workspace getActiveWorkspace(){
+        return activeWorkspace;
+    }
+
+    public Channel getActiveChannel(){
+        return activeChannel;
+    }
+
+
+
 
     public void createPlaceHolderModel(){
         createPlaceHolderWorkspaces(5);
@@ -35,61 +61,3 @@ public class Model{
       return workspace;
     }
 }
-
-
-
-/*
-
-Old implementation:
-
-
-public class Model {
-   In pixels, measured from the top-left corner of the window.
-  public record Position(float x, float y) {
-    public Position moveBy(Velocity velocity, float dt) {
-      return new Position(x + velocity.x() * dt, y + velocity.y() * dt);
-    }
-  }
-
-  /** In pixels per second.
-  public record Velocity(float x, float y) {}
-
-  /** In pixels.
-  public record Size(int width, int height) {}
-
-  private Position position;
-  private Velocity velocity;
-  private final Size size;
-
-  public Model() {
-    this(new Position(100, 100), new Velocity(0, 0), new Size(200, 150));
-  }
-
-  public Model(Position position, Velocity velocity, Size size) {
-    this.position = position;
-    this.velocity = velocity;
-    this.size = size;
-  }
-
-  /** Advances the simulation by {@code dt} seconds.
-  public void update(float dt) {
-    position = position.moveBy(velocity, dt);
-  }
-
-  public void setVelocity(Velocity velocity) {
-    this.velocity = velocity;
-  }
-
-  public Position getPosition() {
-    return position;
-  }
-
-  public Velocity getVelocity() {
-    return velocity;
-  }
-
-  public Size getSize() {
-    return size;
-  }
-}
-*/
