@@ -10,6 +10,11 @@ import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceV
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+/**
+        * Controller for sending messages from the text input to the chat.
+ * Registers a send handler on the {@link TextWritingWindow}.
+        * @author Alfred
+ */
 
 public class MessageInputController implements ChannelViewListener {
     private Channel channel;
@@ -18,19 +23,13 @@ public class MessageInputController implements ChannelViewListener {
     private ChannelView channelView;
 
     public MessageInputController(TextWritingWindow writingWindow, Profile sender) {
-        /*channelView = wv.getChannelView();
-        channelView.addListener(this);
-        this.channel = channelView.getCurrentChannel();*/
+        this.writingWindow = writingWindow;
         this.sender = sender;
         writingWindow.setOnSend(this::sendMessage);
     }
 
-    private void sendMessage() {
-        String text = writingWindow.getText();
-        if (!text.isEmpty()) {
-            channel.getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
-            writingWindow.clearText();
-        }
+    private void sendMessage(String text) {
+        channel.getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
     }
 
     @Override

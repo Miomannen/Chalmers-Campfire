@@ -31,10 +31,11 @@ public class Main extends Application {
     account.addWorkspace(workspace);
     Profile profile = account.getProfile(workspace);
 
-    ChatLog log = new ChatLog();
-    View view = new View(log, account, profile);
-    new MessageInputController(log, view.getTextWritingWindow(), profile);
+    Model model = new Model();
+    View view = new View(model);
+    MessageInputController controller = new MessageInputController(view.getTextWritingWindow(), profile);
     new ProfileSettingsController(account, profile, view.getProfileSettingsView());
+    view.addChannelViewListener(controller);
 
     stage.setScene(new Scene(view, 640, 480));
     stage.show();
