@@ -22,18 +22,7 @@ public class MessageInputController implements ChannelViewListener {
         channelView.addListener(this);
         this.channel = channelView.getCurrentChannel();*/
         this.sender = sender;
-        this.writingWindow = writingWindow;
-
-        writingWindow.getSendButton().setOnAction(e -> sendMessage());
-        writingWindow.getTextArea().addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
-    }
-
-    public void onKeyPressed(KeyEvent event) {
-        if (event.getCode() != KeyCode.ENTER) return;
-        if (event.isShiftDown()) writingWindow.insertLineBreak();
-        else sendMessage();
-
-        event.consume();
+        writingWindow.setOnSend(this::sendMessage);
     }
 
     private void sendMessage() {
