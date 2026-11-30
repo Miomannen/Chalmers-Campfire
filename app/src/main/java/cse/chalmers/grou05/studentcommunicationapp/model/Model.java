@@ -1,17 +1,60 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Model{
+    List<Workspace> workspaces = new ArrayList<>();
+
+    public Model(){
+        createPlaceHolderModel();
+    }
+
+    public List<Workspace> getWorkspaces(){
+      return workspaces;
+    }
+
+    public void createPlaceHolderModel(){
+        createPlaceHolderWorkspaces(5);
+    }
+
+    public void createPlaceHolderWorkspaces(int amount){
+      for (int i = 0; i < amount; i++) {
+          workspaces.add(getPlaceHolderWorkspace("" + i, "workspace " + i, 5- i));
+      }
+    }
+
+    public Workspace getPlaceHolderWorkspace(String id, String name, int channelAmount){
+      Workspace workspace = new Workspace(id, name);
+      for (int i = 0; i < channelAmount; i++) {
+        workspace.addChannel( new Channel("" + i, workspace.getId() + ": Channel " + i, true));
+      }
+      return workspace;
+    }
+}
+
+
+
+/*
+
+Old implementation:
+
+
 public class Model {
-  /** In pixels, measured from the top-left corner of the window. */
+   In pixels, measured from the top-left corner of the window.
   public record Position(float x, float y) {
     public Position moveBy(Velocity velocity, float dt) {
       return new Position(x + velocity.x() * dt, y + velocity.y() * dt);
     }
   }
 
-  /** In pixels per second. */
+  /** In pixels per second.
   public record Velocity(float x, float y) {}
 
-  /** In pixels. */
+  /** In pixels.
   public record Size(int width, int height) {}
 
   private Position position;
@@ -28,7 +71,7 @@ public class Model {
     this.size = size;
   }
 
-  /** Advances the simulation by {@code dt} seconds. */
+  /** Advances the simulation by {@code dt} seconds.
   public void update(float dt) {
     position = position.moveBy(velocity, dt);
   }
@@ -49,3 +92,4 @@ public class Model {
     return size;
   }
 }
+*/

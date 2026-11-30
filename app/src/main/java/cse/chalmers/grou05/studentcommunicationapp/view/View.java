@@ -1,16 +1,18 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -31,8 +33,10 @@ public class View extends StackPane {
     private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
             new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
 
-    WorkspaceView workspaceView = new WorkspaceView();
-    ChannelView channelView = new ChannelView();
+    Model model;
+
+    WorkspaceView workspaceView;
+    ChannelView channelView;
     // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
     // in the placeholder workspace, and it's shared by the chat and the profile settings.
     //Account account = new MainAccount("placeholder", "Placeholder name");
@@ -46,10 +50,16 @@ public class View extends StackPane {
     // Created the first time the button is pressed, then reused so the window keeps its position.
     private Stage profileSettingsStage;
 
-    public View(ChatLog log, Account account, Profile profile){
-        this.account = account;
-        this.profile = profile;
-        this.chatView = new ChatWindow(log);
+    public View(Model model){
+        this.model = model;
+
+
+        workspaceView = new WorkspaceView(model.getWorkspaces());
+        channelView = new ChannelView(model.getWorkspaces().getFirst().getAllChannels());
+        chatView = new ChatWindow(workspaceView);
+
+        workspaceView.addListener(channelView);
+        channelView.addListener(chatView.getChatLogWindow());
 
         //setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
@@ -141,9 +151,19 @@ public class View extends StackPane {
         return chatView.getTextWritingWindow();
     }
 
+    public ChannelView getChannelView(){return  channelView;}
+
+    public WorkspaceView getWorkspaceView(){return workspaceView;}
+
     // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
     public Profile getProfile() {
         return profile;
     }
 
+    public void addWorkspaceViewListener(WorkspaceViewListener listener){
+        workspaceView.addListener(listener);
+    }
+    public void addChannelViewListener(ChannelViewListener listener){
+        channelView.addListener(listener);
+    }
 }
