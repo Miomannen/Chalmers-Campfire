@@ -36,6 +36,10 @@ public class Workspace {
         return this.name;
     }
 
+    public List<Channel> getAllChannels() {
+        return List.copyOf(allChannels);
+    }
+
     public void setName(String newName) {
         this.name = newName;
     }
@@ -167,5 +171,9 @@ public class Workspace {
         if (channels != null) {
             channels.remove(channel);
         }
+    }
+    @Override
+    public String toString(){
+        return name;
     }
 }

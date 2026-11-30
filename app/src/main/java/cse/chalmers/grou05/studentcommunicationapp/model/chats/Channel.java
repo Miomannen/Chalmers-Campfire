@@ -56,4 +56,9 @@ public class Channel {
         }
         throw new NoSuchElementException("No message with id: " + messageId);
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }
