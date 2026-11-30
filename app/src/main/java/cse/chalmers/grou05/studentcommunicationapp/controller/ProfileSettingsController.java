@@ -9,6 +9,12 @@ public class ProfileSettingsController {
     private final Profile profile;
     private final ProfileSettingsView view;
 
+    /**
+     * Controller for the profile settings window.
+     * Registers handlers on the {@link ProfileSettingsView} and applies the user's
+     * changes to the {@link Account} and {@link Profile}.
+     * @author Alfred
+     */
     public ProfileSettingsController(Account account, Profile profile, ProfileSettingsView view) {
         this.account = account;
         this.profile = profile;
