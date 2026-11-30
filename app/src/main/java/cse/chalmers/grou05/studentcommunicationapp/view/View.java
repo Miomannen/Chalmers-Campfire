@@ -50,8 +50,11 @@ public class View extends StackPane {
     // Created the first time the button is pressed, then reused so the window keeps its position.
     private Stage profileSettingsStage;
 
-    public View(Model model){
+    public View(Model model, Account account, Profile profile){
         this.model = model;
+
+        this.account = account;
+        this.profile = profile;
 
 
         workspaceView = new WorkspaceView(model.getWorkspaces());

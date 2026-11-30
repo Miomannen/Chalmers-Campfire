@@ -32,10 +32,10 @@ public class Main extends Application {
     Profile profile = account.getProfile(workspace);
 
     Model model = new Model();
-    View view = new View(model);
-    MessageInputController controller = new MessageInputController(view.getTextWritingWindow(), profile);
-    new ProfileSettingsController(account, profile, view.getProfileSettingsView());
-    view.addChannelViewListener(controller);
+    View view = new View(model, account, profile);
+    MessageInputController messageInputController = new MessageInputController(view.getTextWritingWindow(), profile);
+    ProfileSettingsController profileSettingsController = new ProfileSettingsController(account, profile, view.getProfileSettingsView());
+    view.addChannelViewListener(messageInputController);
 
     stage.setScene(new Scene(view, 640, 480));
     stage.show();
