@@ -39,9 +39,11 @@ public class View extends StackPane {
     ChannelView channelView;
     // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
     // in the placeholder workspace, and it's shared by the chat and the profile settings.
-    Account account = new MainAccount("placeholder", "Placeholder name");
-    Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
-    Profile profile = joinPlaceholderWorkspace();
+    //Account account = new MainAccount("placeholder", "Placeholder name");
+    //Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
+    //Profile profile = joinPlaceholderWorkspace();
+    Account account;
+    Profile profile;
     ChatWindow chatView;
     ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     Button profileSettingsButton = new Button("Profile settings");
@@ -59,7 +61,7 @@ public class View extends StackPane {
         workspaceView.addListener(channelView);
         channelView.addListener(chatView.getChatLogWindow());
 
-        setUpPlaceholderProfile();
+        //setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
         profileSettingsButton.setTooltip(new Tooltip("Profile settings (" + OPEN_SETTINGS_SHORTCUT.getDisplayText() + ")"));
 
@@ -87,6 +89,10 @@ public class View extends StackPane {
         this.getChildren().addAll(root);
     }
 
+    public ProfileSettingsView getProfileSettingsView() {
+        return profileSettingsView;
+    }
+
     // Shows the profile settings in their own window. The window is modal, so the main window
     // can't be used until it's closed, which is how settings dialogs usually behave.
     private void openProfileSettings() {
@@ -104,10 +110,10 @@ public class View extends StackPane {
         profileSettingsStage.toFront();
     }
 
-    private Profile joinPlaceholderWorkspace() {
+    /*private Profile joinPlaceholderWorkspace() {
         account.addWorkspace(workspace);
         return account.getProfile(workspace);
-    }
+    }*/
 
     // This is a placeholder until there is a controller and a logged-in account (issue #23).
     // The wiring below should then move to the controller.
