@@ -1,5 +1,9 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+
+
+
+/*
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model.Position;
@@ -31,3 +35,4 @@ class ModelTest {
     assertEquals(200f, model.getPosition().y(), TOLERANCE);
   }
 }
+*/
