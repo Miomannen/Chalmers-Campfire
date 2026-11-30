@@ -60,6 +60,5 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
         channel.getChatlog().addListener(this);
         messageBox.getChildren().clear();
         showExistingMessages();
-        System.out.println("chatLogWindow");
     }
 }
