@@ -3,15 +3,10 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 
 import java.util.*;
 
-import static java.util.Collections.list;
-
 public class Model{
-    private List<Workspace> workspaces = new ArrayList<>();
-    private List<Account> accounts = new ArrayList<>();
     private Account activeAccount;
     private Workspace activeWorkspace;
     private Channel activeChannel;
@@ -30,22 +25,20 @@ public class Model{
     public Workspace getActiveWorkspace(){
         return activeWorkspace;
     }
-    public void selectWorkspace(Workspace workspace) throws IllegalAccessException {
+
+    public void selectWorkspace(Workspace workspace) throws IllegalArgumentException {
         if(Objects.equals(activeWorkspace.getId(), workspace.getId())){
             return;
-        } else if (activeAccount.hasWorkspace(workspace.getId())){
+        } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){  /// note: this will fail if we ever check against a copy of the object
             activeWorkspace = workspace;
             activeChannel = null;
         } else {
-            throw new IllegalAccessException("Account " + activeAccount.getId() + " isn't member of workspace " + workspace.getId());
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of workspace " + workspace.getId());
         }
     }
-    public void addWorkspace(Workspace workspace){
-        workspaces.add(workspace);
-    }
 
-    public List<Account> getAccounts(){
-        return List.copyOf(accounts);
+    public void addWorkspace(Workspace workspace){
+        activeAccount.addWorkspace(workspace);
     }
 
     public Account getActiveAccount(){
@@ -60,17 +53,13 @@ public class Model{
         return List.copyOf(activeWorkspace.getAllChannels());
     }
 
-    public void selectChannel(Channel channel) throws IllegalAccessException {
+    public void selectChannel(Channel channel) throws IllegalArgumentException {
         if(
-                channel.isPublic() || activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
         ){
             activeChannel = channel;
         } else {
-            throw new IllegalAccessException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
         }
-    }
-
-    public void addAccount(Account account){
-        accounts.add(account);
     }
 }
