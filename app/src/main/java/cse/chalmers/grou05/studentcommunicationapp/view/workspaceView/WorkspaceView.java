@@ -4,6 +4,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class WorkspaceView extends VBox {
@@ -13,6 +14,10 @@ public class WorkspaceView extends VBox {
 
     public WorkspaceView() {
         list.setItems(workspaces);
+        VBox.setVgrow(list, Priority.ALWAYS);
+        this.setMaxWidth(75);
+        this.setMinWidth(75);
+        this.setMaxHeight(Double.MAX_VALUE);
         this.getChildren().addAll(title, list);
         placeHolderListMaker();
     }

@@ -4,6 +4,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class ChannelView extends VBox {
@@ -13,6 +14,11 @@ public class ChannelView extends VBox {
 
     public ChannelView(){
         list.setItems(channels);
+        VBox.setVgrow(list, Priority.ALWAYS);
+        this.setMaxWidth(500);
+        this.setMinWidth(150);
+        this.setPrefHeight(450);
+        this.setMaxHeight(Double.MAX_VALUE);
         this.getChildren().addAll(title, list);
         placeHolderListMaker();
     }
