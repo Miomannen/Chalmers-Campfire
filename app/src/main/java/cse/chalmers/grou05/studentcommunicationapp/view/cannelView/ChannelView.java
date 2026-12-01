@@ -1,6 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.beans.value.ChangeListener;

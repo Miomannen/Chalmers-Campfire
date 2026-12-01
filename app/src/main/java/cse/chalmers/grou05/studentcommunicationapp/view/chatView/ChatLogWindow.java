@@ -1,6 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
@@ -9,7 +9,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
+import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLogListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
 public class ChatLogWindow extends StackPane implements ChatLogListener, ChannelViewListener {

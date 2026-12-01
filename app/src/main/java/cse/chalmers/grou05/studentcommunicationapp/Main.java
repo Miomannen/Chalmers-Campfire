@@ -2,13 +2,11 @@ package cse.chalmers.grou05.studentcommunicationapp;
 
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
 import javafx.scene.Scene;

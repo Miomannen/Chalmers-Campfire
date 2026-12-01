@@ -1,10 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;

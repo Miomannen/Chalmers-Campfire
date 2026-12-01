@@ -1,6 +1,6 @@
-package cse.chalmers.grou05.studentcommunicationapp.model.chats;
+package cse.chalmers.grou05.studentcommunicationapp.model.chats.channel;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
+import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
 import java.util.NoSuchElementException;

@@ -1,4 +1,6 @@
-package cse.chalmers.grou05.studentcommunicationapp.model;
+package cse.chalmers.grou05.studentcommunicationapp.model.chatLog;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
 import java.util.ArrayList;
 import java.util.List;
