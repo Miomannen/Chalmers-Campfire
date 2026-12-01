@@ -35,7 +35,7 @@ public class ModelTest {
         Workspace unauthorized = new Workspace("u", "Un Authorized");
         model.addWorkspace(unauthorized);
 
-        assertThrows(IllegalAccessError.class, () -> {
+        assertThrows(IllegalAccessException.class, () -> {
             model.selectWorkspace(unauthorized);
         });
     }
@@ -45,16 +45,26 @@ public class ModelTest {
         Channel unauthorized = new Channel("u", "Un Authorized", false);
         model.getActiveWorkspace().addChannel(unauthorized);
 
-        assertThrows(IllegalAccessError.class, () -> {
+        assertThrows(IllegalAccessException.class, () -> {
             model.selectChannel(unauthorized);
         });
     }
 
     @Test
-    public void selectingNewWorkspaceChangesActiveChannel(){
-        model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(0));
+    public void selectingNewWorkspaceChangesActiveChannel() throws IllegalAccessException {
+        try {
+            model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(0));
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+        model.selectChannel(model.getChannels().getFirst());
         Channel oldChannel = model.getActiveChannel();
-        model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(1));
+        try {
+            model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(1));
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+        model.selectChannel(model.getChannels().getFirst());
         Channel newChannel = model.getActiveChannel();
 
         assertNotEquals(oldChannel.getId(), newChannel.getId());

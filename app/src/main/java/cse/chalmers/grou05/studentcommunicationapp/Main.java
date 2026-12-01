@@ -15,6 +15,8 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class Main extends Application {
@@ -26,12 +28,13 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
+    Account placeHolderAccount = getPlaceHolderAccount();
     Account account = new MainAccount("placeholder", "Placeholder name");
     Workspace workspace = new Workspace("placeholder", "placeholder workspace");
     account.addWorkspace(workspace);
     Profile profile = account.getProfile(workspace);
 
-    Model model = new Model();
+    Model model = new Model(placeHolderAccount);
     View view = new View(model, account, profile);
     MessageInputController messageInputController = new MessageInputController(view.getTextWritingWindow(), profile);
     ProfileSettingsController profileSettingsController = new ProfileSettingsController(account, profile, view.getProfileSettingsView());
@@ -40,4 +43,36 @@ public class Main extends Application {
     stage.setScene(new Scene(view, 640, 480));
     stage.show();
   }
+
+
+  ///////////////////////////////////////////////////
+  /**
+   * These are all placeholders
+   */
+  private static Account getPlaceHolderAccount(){
+    Account account = new MainAccount("1", "Account 1");
+    for(Workspace w : generatePlaceholderWorkspaces(5)){
+      account.addWorkspace(w);
+    }
+    return account;
+  }
+
+  public static List<Workspace> generatePlaceholderWorkspaces(int amount){
+    List<Workspace> workspaces = new ArrayList<>();
+    for (int i = 0; i < amount; i++) {
+      workspaces.add(generatePlaceholderWorkspace("" + i, "workspace " + i, 5- i));
+    }
+    return workspaces;
+  }
+
+  public static Workspace generatePlaceholderWorkspace(String id, String name, int channelAmount){
+    Workspace workspace = new Workspace(id, name);
+    for (int i = 0; i < channelAmount; i++) {
+      Channel channel = new Channel(id + i, workspace.getId() + ": Channel " + i, true);
+      workspace.addChannel(channel);
+    }
+    return workspace;
+  }
+  /////////////////////////////////////////////////////////
+
 }
