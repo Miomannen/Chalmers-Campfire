@@ -66,7 +66,9 @@ public class Model{
     // but I've decided not to for now, in case we want a person
     // to be able to access a channel from outside the workspace
     public void selectChannel(Channel channel){
-        if(channel.isPublic()){
+        if(
+                channel.isPublic() || activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+        ){
             activeChannel = channel;
         } else {
             throw new IllegalAccessError("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
