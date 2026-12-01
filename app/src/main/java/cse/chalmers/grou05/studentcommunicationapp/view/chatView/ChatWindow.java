@@ -1,6 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;

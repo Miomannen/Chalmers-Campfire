@@ -62,4 +62,3 @@ public class Message implements MessageMethods {
     }
 
 }
-    

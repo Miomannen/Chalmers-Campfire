@@ -11,9 +11,11 @@ import javafx.scene.layout.VBox;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
 public class ChatLogWindow extends StackPane implements ChatLogListener, ChannelViewListener {
-    private Channel channel;
+    // Needs to both read messages and listen for new ones.
+    private ObservableConversation conversation;
     private final VBox messageBox = new VBox(15);
     private final ScrollPane scrollPane = new ScrollPane(messageBox);
     private ChannelView channelView;
@@ -43,12 +45,12 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
     }
 
     public void detach() {
-        if(channel == null){return;}
-        channel.getChatlog().removeListener(this);
+        if(conversation == null){return;}
+        conversation.removeListener(this);
     }
 
     private void showExistingMessages() {
-        for (Message message : channel.getChatlog().getMessages()) {
+        for (Message message : conversation.getMessages()) {
             messageBox.getChildren().add(new MessageView(message));
         }
     }
@@ -56,8 +58,8 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
     @Override
     public void updateChannelChoice(Channel channel) {
         detach();
-        this.channel = channel;
-        channel.getChatlog().addListener(this);
+        this.conversation = channel.getChatlog();
+        conversation.addListener(this);
         messageBox.getChildren().clear();
         showExistingMessages();
         System.out.println("chatLogWindow");

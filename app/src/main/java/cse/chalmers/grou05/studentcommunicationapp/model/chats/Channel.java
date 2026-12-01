@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
 import java.util.NoSuchElementException;
 
@@ -9,7 +10,8 @@ public class Channel {
     private final String id;
     private String name;
     private final boolean isPublic;
-    private final ChatLog chatlog;
+    // Stored as the interface so the rest of the app never sees the concrete ChatLog (DIP).
+    private final ObservableConversation chatlog;
 
     // kanalen skapar sin egen ChatLog, så att två kanaler aldrig råkar dela samma logg.
     public Channel(String id, String name, boolean isPublic) {
@@ -35,7 +37,7 @@ public class Channel {
         return this.isPublic;
     }
 
-    public ChatLog getChatlog() {
+    public ObservableConversation getChatlog() {
         return this.chatlog;
     }
 
