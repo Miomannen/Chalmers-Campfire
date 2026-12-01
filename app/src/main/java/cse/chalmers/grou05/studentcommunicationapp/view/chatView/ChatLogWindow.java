@@ -58,10 +58,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
 
     @Override
     public void updateChannelChoice(Channel channel) {
-        detach();
-        this.channel = channel;
-        channel.getChatlog().addListener(this);
-        messageBox.getChildren().clear();
-        showExistingMessages();
+        // The channel list is briefly empty (null) when switching workspace.
+        showConversation(channel == null ? null : channel.getChatlog());
     }
 }

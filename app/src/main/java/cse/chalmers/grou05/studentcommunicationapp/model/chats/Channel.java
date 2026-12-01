@@ -13,7 +13,7 @@ public class Channel {
     // Stored as the interface so the rest of the app never sees the concrete ChatLog (DIP).
     private final ObservableConversation chatlog;
 
-    // kanalen skapar sin egen ChatLog, så att två kanaler aldrig råkar dela samma logg.
+    // The channel creates its own ChatLog, to make sure two channels never share the same log.
     public Channel(String id, String name, boolean isPublic) {
         this.id = id;
         this.name = name;
