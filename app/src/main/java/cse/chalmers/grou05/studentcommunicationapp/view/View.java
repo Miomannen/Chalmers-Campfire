@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
@@ -49,10 +50,8 @@ public class View extends StackPane {
 
     public View(Model model, Account account, Profile profile){
         this.model = model;
-
         this.account = account;
         this.profile = profile;
-
 
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getWorkspaces().getFirst().getAllChannels());
@@ -119,11 +118,6 @@ public class View extends StackPane {
         profileSettingsStage.toFront();
     }
 
-    /*private Profile joinPlaceholderWorkspace() {
-        account.addWorkspace(workspace);
-        return account.getProfile(workspace);
-    }*/
-
     // This is a placeholder until there is a controller and a logged-in account (issue #23).
     // The wiring below should then move to the controller.
     private void setUpPlaceholderProfile() {
@@ -160,18 +154,6 @@ public class View extends StackPane {
         return chatView.getTextWritingWindow();
     }
 
-    public ChannelView getChannelView(){return  channelView;}
-
-    public WorkspaceView getWorkspaceView(){return workspaceView;}
-
-    // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
-    public Profile getProfile() {
-        return profile;
-    }
-
-    public void addWorkspaceViewListener(WorkspaceViewListener listener){
-        workspaceView.addListener(listener);
-    }
     public void addChannelViewListener(ChannelViewListener listener){
         channelView.addListener(listener);
     }
