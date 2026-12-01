@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -25,6 +26,26 @@ public class ChatLog implements ObservableConversation {
     public void addMessage(Message message) {
         this.messages.add(Objects.requireNonNull(message));
         notifyMessageAdded(message);
+    }
+
+    @Override
+    public boolean containsMessage(String messageId) {
+        for (Message message : messages) {
+            if (message.getId().equals(messageId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public Message getMessage(String messageId) {
+        for (Message message : messages) {
+            if (message.getId().equals(messageId)) {
+                return message;
+            }
+        }
+        throw new NoSuchElementException("No message with id: " + messageId);
     }
 
     @Override

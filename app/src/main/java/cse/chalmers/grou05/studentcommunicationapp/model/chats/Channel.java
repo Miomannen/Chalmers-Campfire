@@ -4,8 +4,6 @@ import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
-import java.util.NoSuchElementException;
-
 public class Channel {
     private final String id;
     private String name;
@@ -41,22 +39,13 @@ public class Channel {
         return this.chatlog;
     }
 
+    // The ChatLog owns the messages, so it does the lookup
     public boolean containsMessage(String messageId) {
-        for (Message message : chatlog.getMessages()) {
-            if (message.getId().equals(messageId)) {
-                return true;
-            }
-        }
-        return false;
+        return chatlog.containsMessage(messageId);
     }
 
     public Message getMessage(String messageId) {
-        for (Message message : chatlog.getMessages()) {
-            if (message.getId().equals(messageId)) {
-                return message;
-            }
-        }
-        throw new NoSuchElementException("No message with id: " + messageId);
+        return chatlog.getMessage(messageId);
     }
 
     @Override

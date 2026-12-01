@@ -7,4 +7,7 @@ import java.util.List;
 public interface Conversations {
     List<Message> getMessages();
     void addMessage(Message message);
+    boolean containsMessage(String messageId);
+    // Throws NoSuchElementException if no message has the given id.
+    Message getMessage(String messageId);
 }
