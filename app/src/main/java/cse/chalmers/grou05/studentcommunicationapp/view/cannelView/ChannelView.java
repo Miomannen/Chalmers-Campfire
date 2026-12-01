@@ -55,7 +55,6 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
     @Override
     public void updateListeners(Channel channel) {
         for(ChannelViewListener l: listeners){
-            System.out.println("is here");
             l.updateChannelChoice(channel);
         }
     }
