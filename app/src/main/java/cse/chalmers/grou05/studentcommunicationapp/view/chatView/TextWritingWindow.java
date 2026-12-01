@@ -22,7 +22,7 @@ public class TextWritingWindow extends StackPane {
     public TextWritingWindow() {
         this.setMaxHeight(Region.USE_PREF_SIZE);
         textArea.setMinWidth(0);
-        textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::enterKeyPressed);
+        textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
 
         textArea.setPrefRowCount(1);
         textArea.setWrapText(true);

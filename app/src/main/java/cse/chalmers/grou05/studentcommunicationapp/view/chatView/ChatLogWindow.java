@@ -28,7 +28,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);
 
-        setPrefSize(200, 200);
+        //setPrefSize(200, 200);
         getChildren().add(scrollPane);
 
         //showExistingMessages();
