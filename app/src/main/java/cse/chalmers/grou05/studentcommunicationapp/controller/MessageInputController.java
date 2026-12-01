@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.Conversations;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -17,7 +18,8 @@ import javafx.scene.input.KeyEvent;
  */
 
 public class MessageInputController implements ChannelViewListener {
-    private Channel channel;
+    // Only needs to add messages, so it depends on the smallest interface that allows that.
+    private Conversations conversation;
     private final TextWritingWindow writingWindow;
     private Profile sender;
     private ChannelView channelView;
@@ -29,11 +31,12 @@ public class MessageInputController implements ChannelViewListener {
     }
 
     private void sendMessage(String text) {
-        channel.getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
+        conversation.addMessage(new Message(text, sender.getName(), sender.getTitles()));
     }
 
     @Override
     public void updateChannelChoice(Channel channel) {
-        this.channel = channel;
+        // The channel list is briefly empty (null) when switching workspace.
+        this.conversation = (channel == null) ? null : channel.getChatlog();
     }
 }
