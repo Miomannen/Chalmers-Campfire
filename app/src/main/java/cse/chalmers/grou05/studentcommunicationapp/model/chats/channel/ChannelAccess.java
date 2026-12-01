@@ -18,17 +18,17 @@ public class ChannelAccess implements HandlesChannelAccess{
     }
 
     @Override
-    public boolean hasAccess(Profile profile) {
-        return profiles.contains(profile);
+    public boolean hasAccess(Channel channel, Profile profile) {
+        return channelToProfiles.get(channel).contains(profile);
     }
 
     @Override
-    public void grant(Profile profile) {
-        profiles.add(profile);
+    public void grant(Channel channel, Profile profile) {
+        channelToProfiles.get(channel).add(profile);
     }
 
     @Override
-    public void revoke(Profile profile) {
-        profiles.remove(profile);
+    public void revoke(Channel channel, Profile profile) {
+        channelToProfiles.get(channel).remove(profile);
     }
 }

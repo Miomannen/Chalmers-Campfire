@@ -6,9 +6,9 @@ import java.util.List;
 
 public interface HandlesChannelAccess {
     public List<Channel> getChannels();
-    public List<Profile> getProfiles();
-    public boolean hasAccess(Profile profile);
-    public void grant(Profile profile);
-    public void revoke(Profile profile);
+    public List<Profile> getProfiles(Channel channel);
+    public boolean hasAccess(Channel channel, Profile profile);
+    public void grant(Channel channel, Profile profile);
+    public void revoke(Channel channel, Profile profile);
 
 }

@@ -1,6 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.HandlesChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.ArrayList;
@@ -22,6 +24,7 @@ public class Workspace {
     //it is a Set and not one lone Channel, otherwise every new Channel would overwrite the older. 
     //all public Channels are in allChannels, so searching is there and not here
 
+    private final HandlesChannelAccess channelAccess = new ChannelAccess();
     private final Map<Profile, Set<Channel>> access = new HashMap<>();
 
     public Workspace(String id, String name) {
