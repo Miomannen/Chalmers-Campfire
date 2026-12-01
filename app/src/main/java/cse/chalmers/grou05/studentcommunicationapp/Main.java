@@ -29,15 +29,14 @@ public class Main extends Application {
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
     Account placeHolderAccount = getPlaceHolderAccount();
-    Account account = new MainAccount("placeholder", "Placeholder name");
     Workspace workspace = new Workspace("placeholder", "placeholder workspace");
-    account.addWorkspace(workspace);
-    Profile profile = account.getProfile(workspace);
+    placeHolderAccount.addWorkspace(workspace);
+    Profile profile = placeHolderAccount.getProfile(workspace);
 
     Model model = new Model(placeHolderAccount);
-    View view = new View(model, account, profile);
+    View view = new View(model, placeHolderAccount, profile);
     MessageInputController messageInputController = new MessageInputController(view.getTextWritingWindow(), profile);
-    ProfileSettingsController profileSettingsController = new ProfileSettingsController(account, profile, view.getProfileSettingsView());
+    ProfileSettingsController profileSettingsController = new ProfileSettingsController(placeHolderAccount, profile, view.getProfileSettingsView());
     view.addChannelViewListener(messageInputController);
 
     stage.setScene(new Scene(view, 640, 480));
