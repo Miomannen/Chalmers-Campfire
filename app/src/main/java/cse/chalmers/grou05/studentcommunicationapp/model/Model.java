@@ -26,7 +26,7 @@ public class Model{
         return activeWorkspace;
     }
 
-    public void selectWorkspace(Workspace workspace) throws IllegalArgumentException {
+    public void selectWorkspace(Workspace workspace){
         if(Objects.equals(activeWorkspace.getId(), workspace.getId())){
             return;
         } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){  /// note: this will fail if we ever check against a copy of the object
@@ -53,13 +53,13 @@ public class Model{
         return List.copyOf(activeWorkspace.getAllChannels());
     }
 
-    public void selectChannel(Channel channel) throws IllegalArgumentException {
+    public void selectChannel(Channel channel) {
         if(
                 activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
         ){
             activeChannel = channel;
         } else {
-            throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
+            throw new NullPointerException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
         }
     }
 }
