@@ -160,7 +160,7 @@ public class Workspace implements HandlesChannelAccess {
     //private-channels: someone who already has access invites another profile
     //works for public-channels aswell, it is not dangerous to invite someone there
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) {
-        if (!hasProfileAccess(inviter, channel)) {
+        if (!hasAccess(channel, inviter)) {
             throw new IllegalArgumentException("Only profiles with access to the channel can invite others");
         }
         addProfileAccess(invitee, channel);
