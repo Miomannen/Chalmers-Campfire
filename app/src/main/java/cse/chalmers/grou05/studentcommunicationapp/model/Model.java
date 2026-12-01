@@ -64,7 +64,7 @@ public class Model{
     // to be able to access a channel from outside the workspace
     public void selectChannel(Channel channel){
         if(
-                channel.isPublic() || activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+                channel.isPublic() || activeWorkspace.hasAccess(channel, activeAccount.getProfile(activeWorkspace))
         ){
             activeChannel = channel;
         } else {

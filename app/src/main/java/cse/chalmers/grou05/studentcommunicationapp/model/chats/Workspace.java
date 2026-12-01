@@ -13,7 +13,7 @@ import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
-public class Workspace {
+public class Workspace implements HandlesChannelAccess {
     private final String id;
     private String name;
 
@@ -129,10 +129,6 @@ public class Workspace {
         }
     }
 
-    public boolean hasProfileAccess(Profile profile, Channel channel) {
-        return access.getOrDefault(profile, Set.of()).contains(channel);
-    }
-
     //getOrDfault so that we get an empty list instead of null if the profile has a few channels.
     //List.copOf so that no one can change acess through the list they receive
     public List<Channel> getProfileAccess(Profile profile) {
@@ -170,14 +166,34 @@ public class Workspace {
         addProfileAccess(invitee, channel);
     }
 
-    public void removeProfileAccess(Profile profile, Channel channel) {
-        Set<Channel> channels = access.get(profile);
-        if (channels != null) {
-            channels.remove(channel);
-        }
-    }
+
     @Override
     public String toString(){
         return name;
+    }
+
+    @Override
+    public List<Channel> getChannels() {
+        return channelAccess.getChannels();
+    }
+
+    @Override
+    public List<Profile> getProfiles(Channel channel) {
+        return channelAccess.getProfiles(channel);
+    }
+
+    @Override
+    public boolean hasAccess(Channel channel, Profile profile) {
+        return channelAccess.hasAccess(channel, profile);
+    }
+
+    @Override
+    public void grant(Channel channel, Profile profile) {
+        channelAccess.grant(channel, profile);
+    }
+
+    @Override
+    public void revoke(Channel channel, Profile profile) {
+        channelAccess.revoke(channel, profile);
     }
 }
