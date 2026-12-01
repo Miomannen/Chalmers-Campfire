@@ -1,22 +1,28 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 
-public class ChatLogWindow extends StackPane implements ChatLogListener {
-    private final ChatLog log;
+public class ChatLogWindow extends StackPane implements ChatLogListener, ChannelViewListener {
+    private Channel channel;
     private final VBox messageBox = new VBox(15);
     private final ScrollPane scrollPane = new ScrollPane(messageBox);
+    private ChannelView channelView;
 
-    public ChatLogWindow(ChatLog chatLog) {
-        log = chatLog;
+    public ChatLogWindow(WorkspaceView wv) {
+        /*channelView = wv.getChannelView();
+        channelView.addListener(this);
+        this.channel = channelView.getCurrentChannel();*/
 
         this.setMaxHeight(Double.MAX_VALUE);
         messageBox.setPadding(new Insets(5));
@@ -25,9 +31,10 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         setPrefSize(200, 200);
         getChildren().add(scrollPane);
 
-        showExistingMessages();
-        log.addListener(this);
+        //showExistingMessages();
+        //channel.getChatlog().addListener(this);
         scrollToBottom();
+
     }
 
     @Override
@@ -37,13 +44,23 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     }
 
     public void detach() {
-        log.removeListener(this);
+        if(channel == null){return;}
+        channel.getChatlog().removeListener(this);
     }
 
     private void showExistingMessages() {
-        for (Message message : log.getMessages()) {
+        for (Message message : channel.getChatlog().getMessages()) {
             messageBox.getChildren().add(new MessageView(message));
         }
+    }
+
+    @Override
+    public void updateChannelChoice(Channel channel) {
+        detach();
+        this.channel = channel;
+        channel.getChatlog().addListener(this);
+        messageBox.getChildren().clear();
+        showExistingMessages();
     }
 
     private void scrollToBottom() {
