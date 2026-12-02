@@ -1,15 +1,16 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
@@ -58,12 +59,9 @@ public class View extends StackPane {
 
 
         workspaceView = new WorkspaceView(model.getWorkspaces());
-        channelView = new ChannelView(model.getWorkspaces().getFirst().getAllChannels());
-        Channel startChannel = channelView.getCurrentChannel();
-        chatView = new ChatWindow(startChannel == null ? null : startChannel.getChatlog());
-
-        workspaceView.addListener(channelView);
-        channelView.addListener(chatView.getChatLogWindow());
+        channelView = new ChannelView(model.getAccessibleChannels());
+        // Empty until ChannelController opens the selected channel.
+        chatView = new ChatWindow();
 
         //setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
@@ -155,9 +153,10 @@ public class View extends StackPane {
         return chatView.getTextWritingWindow();
     }
 
-    public ChannelView getChannelView(){return  channelView;}
+    // Returned as small interfaces, so the controllers don't depend on the whole views.
+    public ConversationDisplay getConversationDisplay(){return chatView;}
 
-    public WorkspaceView getWorkspaceView(){return workspaceView;}
+    public ChannelListDisplay getChannelListDisplay(){return channelView;}
 
     // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
     public Profile getProfile() {

@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
 
@@ -10,6 +11,8 @@ public class Model{
     private Account activeAccount;
     private Workspace activeWorkspace;
     private Channel activeChannel;
+    // The channel that was last open in each workspace, so switching back returns to it.
+    private final Map<Workspace, Channel> lastChannels = new HashMap<>();
 
     public Model(Account account){
         activeAccount = account;
@@ -53,13 +56,28 @@ public class Model{
         return List.copyOf(activeWorkspace.getAllChannels());
     }
 
+    // Only the channels the active profile has joined or been invited to, in the workspace's order.
+    public List<Channel> getAccessibleChannels(){
+        Profile profile = activeAccount.getProfile(activeWorkspace);
+        return activeWorkspace.getAllChannels().stream()
+                .filter(channel -> activeWorkspace.hasProfileAccess(profile, channel))
+                .toList();
+    }
+
+    // The last open channel in the active workspace. Empty if none has been open or the access is gone.
+    public Optional<Channel> getLastChannel(){
+        return Optional.ofNullable(lastChannels.get(activeWorkspace))
+                .filter(channel -> getAccessibleChannels().contains(channel));
+    }
+
     public void selectChannel(Channel channel) {
         if(
                 activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
         ){
             activeChannel = channel;
+            lastChannels.put(activeWorkspace, channel);
         } else {
-            throw new NullPointerException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
         }
     }
 }

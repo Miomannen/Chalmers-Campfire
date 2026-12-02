@@ -1,0 +1,11 @@
+package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+
+import java.util.List;
+
+// The only thing WorkspaceController needs from the channel list.
+public interface ChannelListDisplay {
+    // Shows the channels and selects the given one, or the first one if selected is null.
+    void showChannels(List<Channel> channels, Channel selected);
+}
