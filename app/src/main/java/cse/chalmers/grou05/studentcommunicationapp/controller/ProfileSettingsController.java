@@ -12,7 +12,7 @@ public class ProfileSettingsController {
     /**
      * Controller for the profile settings window.
      * Registers handlers on the {@link ProfileSettingsView} and applies the user's
-     * changes to the {@link Account} and {@link Profile}.
+     * changes to the {@link Account} and {@link profile}.
      * @author Alfred
      */
     public ProfileSettingsController(Account account, Profile profile, ProfileSettingsView view) {

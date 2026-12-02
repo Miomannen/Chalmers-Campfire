@@ -1,7 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 
 import java.util.*;
@@ -55,7 +56,7 @@ public class Model{
 
     public void selectChannel(Channel channel) {
         if(
-                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+                activeWorkspace.hasAccessToChannel(activeAccount.getProfile(activeWorkspace), channel)
         ){
             activeChannel = channel;
         } else {

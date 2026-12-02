@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chatLog;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
 import java.util.ArrayList;
 import java.util.List;

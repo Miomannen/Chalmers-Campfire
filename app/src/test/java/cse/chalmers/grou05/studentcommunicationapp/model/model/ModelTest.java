@@ -43,7 +43,7 @@ public class ModelTest {
     @Test
     public void selectingUnauthorizedChannelThrowsError (){
         Channel unauthorized = new Channel("u", "Un Authorized", false);
-        model.getActiveWorkspace().addProfile(unauthorized);
+        model.getActiveWorkspace().addChannel(unauthorized);
 
         assertThrows(IllegalArgumentException.class, () -> {
             model.selectChannel(unauthorized);
@@ -133,7 +133,7 @@ public class ModelTest {
         Workspace workspace = new Workspace(id, name);
         for (int i = 0; i < channelAmount; i++) {
             Channel channel = new Channel(id + i, workspace.getId() + ": Channel " + i, true);
-            workspace.addProfile(channel);
+            workspace.addChannel(channel);
         }
         return workspace;
     }
