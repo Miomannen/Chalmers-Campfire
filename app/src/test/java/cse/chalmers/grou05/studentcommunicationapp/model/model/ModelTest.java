@@ -114,6 +114,34 @@ public class ModelTest {
 
 
 
+    @Test
+    public void accessibleChannelsAreOnlyTheJoinedOnes(){
+        Workspace workspace = model.getActiveWorkspace();
+        Channel joined = new Channel("j", "joined", true);
+        Channel notJoined = new Channel("n", "not joined", true);
+        Channel privateChannel = new Channel("p", "private", false);
+        workspace.addChannel(joined);
+        workspace.addChannel(notJoined);
+        workspace.addChannel(privateChannel);
+
+        workspace.joinChannel(account.getProfile(workspace), joined);
+
+        assertEquals(List.of(joined), model.getAccessibleChannels());
+    }
+
+    @Test
+    public void accessibleChannelsFollowTheActiveWorkspace(){
+        Workspace first = model.getActiveWorkspace();
+        first.joinChannel(account.getProfile(first), first.getAllChannels().getFirst());
+        Workspace other = model.getWorkspaces().get(1);
+        Channel otherChannel = other.getAllChannels().getFirst();
+        other.joinChannel(account.getProfile(other), otherChannel);
+
+        model.selectWorkspace(other);
+
+        assertEquals(List.of(otherChannel), model.getAccessibleChannels());
+    }
+
     ////////////////////////////////////////////
 
     private void createAccount(){

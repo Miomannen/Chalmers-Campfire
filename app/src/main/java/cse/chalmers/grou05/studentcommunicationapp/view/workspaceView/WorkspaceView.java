@@ -24,6 +24,7 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners {
     public WorkspaceView(List<Workspace> modelWorkspaces) {
         workspaces.addAll(modelWorkspaces);
         listView.setItems(workspaces);
+        listView.setPlaceholder(new Label("No workspaces"));
         Label title = new Label(viewTitle);
         VBox.setVgrow(listView, Priority.ALWAYS);
         this.setMaxWidth(75);
@@ -48,11 +49,10 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners {
 
     @Override
     public void removeListener(WorkspaceViewListener listener) {
-
+        listeners.remove(listener);
     }
 
-    @Override
-    public void updateListeners(Workspace workspace) {
+    private void updateListeners(Workspace workspace) {
         for (WorkspaceViewListener l : listeners){
             l.updateWorkspaceChoice(workspace);
         }

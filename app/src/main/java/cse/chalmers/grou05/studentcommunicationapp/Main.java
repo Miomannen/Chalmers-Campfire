@@ -1,7 +1,10 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
+import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
+import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -37,6 +40,8 @@ public class Main extends Application {
     MessageInputController messageInputController = new MessageInputController(view.getTextWritingWindow(), profile);
     ProfileSettingsController profileSettingsController = new ProfileSettingsController(placeHolderAccount, profile, view.getProfileSettingsView());
     view.addChannelViewListener(messageInputController);
+    view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
+    view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay()));
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);
@@ -55,6 +60,10 @@ public class Main extends Application {
     Account account = new MainAccount("1", "Account 1");
     for(Workspace w : generatePlaceholderWorkspaces(5)){
       account.addWorkspace(w);
+      // Being public doesn't give access, so the placeholder profile has to join the channels.
+      for(Channel c : w.getAllChannels()){
+        w.joinChannel(account.getProfile(w), c);
+      }
     }
     return account;
   }

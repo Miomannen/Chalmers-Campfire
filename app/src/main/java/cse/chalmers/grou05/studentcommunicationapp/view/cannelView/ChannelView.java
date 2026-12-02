@@ -1,8 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -15,7 +13,7 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelView extends VBox implements HasChannelViewListeners, WorkspaceViewListener{
+public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay {
     ObservableList<Channel> channels = FXCollections.observableArrayList();
     private final List<ChannelViewListener> listeners = new ArrayList<>();
 
@@ -26,6 +24,7 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
     public ChannelView(List<Channel> workspaceChannels){
         channels.addAll(workspaceChannels);
         listView.setItems(channels);
+        listView.setPlaceholder(new Label("No joined channels"));
         Label title = new Label(viewTitle);
         VBox.setVgrow(listView, Priority.ALWAYS);
         this.setMaxWidth(500);
@@ -58,18 +57,22 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
         listeners.remove(listener);
     }
 
-    @Override
-    public void updateListeners(Channel channel) {
+    private void updateListeners(Channel channel) {
         for(ChannelViewListener l: listeners){
             l.updateChannelChoice(channel);
         }
     }
 
+    // The selection listener tells the listeners,
+    // first with null (nothing selected) and then with the new channel, if there is one.
     @Override
-    public void updateWorkspaceChoice(Workspace workspace) {
-        channels.clear();
-        channels.addAll(workspace.getAllChannels());
-        listView.getSelectionModel().select(0);
-        updateListeners(listView.getSelectionModel().getSelectedItem());
+    public void showChannels(List<Channel> newChannels, Channel selected) {
+        listView.getSelectionModel().clearSelection();
+        channels.setAll(newChannels);
+        if (selected == null) {
+            listView.getSelectionModel().selectFirst();
+        } else {
+            listView.getSelectionModel().select(selected);
+        }
     }
 }
