@@ -1,15 +1,14 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
-import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.geometry.Insets;
@@ -36,30 +35,20 @@ public class View extends StackPane {
 
     WorkspaceView workspaceView;
     ChannelView channelView;
-    // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
-    // in the placeholder workspace, and it's shared by the chat and the profile settings.
-    //Account account = new MainAccount("placeholder", "Placeholder name");
-    //Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
-    //Profile profile = joinPlaceholderWorkspace();
-    Account account;
-    Profile profile;
     ChatWindow chatView;
     ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     Button profileSettingsButton = new Button("Profile settings");
     // Created the first time the button is pressed, then reused so the window keeps its position.
     private Stage profileSettingsStage;
 
-    public View(Model model, Account account, Profile profile){
+    public View(Model model){
         this.model = model;
-        this.account = account;
-        this.profile = profile;
 
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getAccessibleChannels());
         // Empty until ChannelController opens the selected channel.
         chatView = new ChatWindow();
 
-        //setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
         profileSettingsButton.setTooltip(new Tooltip("Profile settings (" + OPEN_SETTINGS_SHORTCUT.getDisplayText() + ")"));
 
@@ -95,7 +84,7 @@ public class View extends StackPane {
         this.getChildren().addAll(root);
     }
 
-    public ProfileSettingsView getProfileSettingsView() {
+    public ProfileSettingsDisplay getProfileSettingsDisplay() {
         return profileSettingsView;
     }
 
@@ -110,57 +99,18 @@ public class View extends StackPane {
             profileSettingsStage.setScene(new Scene(profileSettingsView, 340, 520));
         }
         profileSettingsView.clearError();
-        profileSettingsView.showProfile(profile);
-        profileSettingsView.showAccount(account);
+        profileSettingsView.showProfile(model.getActiveProfile());
+        profileSettingsView.showAccount(model.getActiveAccount());
         profileSettingsStage.show();
         profileSettingsStage.toFront();
     }
 
-    // This is a placeholder until there is a controller and a logged-in account (issue #23).
-    // The wiring below should then move to the controller.
-    private void setUpPlaceholderProfile() {
-        profileSettingsView.showProfile(profile);
-        profileSettingsView.showAccount(account);
-
-        // The profile's name is the display name in this workspace. The account's real name can't be changed.
-        profileSettingsView.setOnSaveDisplayName(displayName -> {
-            profile.setName(displayName);
-            profileSettingsView.showProfile(profile);
-        });
-        // The model rejects invalid emails, so show the reason instead of crashing.
-        profileSettingsView.setOnSaveEmail(email -> {
-            try {
-                account.setEmail(email);
-            } catch (IllegalArgumentException ex) {
-                profileSettingsView.showError(ex.getMessage());
-            }
-            profileSettingsView.showAccount(account);
-        });
-        profileSettingsView.setOnAddTitle(newTitle -> {
-            if (!profile.getTitles().contains(newTitle)) {
-                profile.addTitle(newTitle);
-            }
-            profileSettingsView.showProfile(profile);
-        });
-        profileSettingsView.setOnRemoveTitle(removedTitle -> {
-            profile.removeTitle(removedTitle);
-            profileSettingsView.showProfile(profile);
-        });
-    }
-
-    public TextWritingWindow getTextWritingWindow() {
-        return chatView.getTextWritingWindow();
-    }
-
     // Returned as small interfaces, so the controllers don't depend on the whole views.
+    public MessageInput getMessageInput(){return chatView.getTextWritingWindow();}
+
     public ConversationDisplay getConversationDisplay(){return chatView;}
 
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
-
-    // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
-    public Profile getProfile() {
-        return profile;
-    }
 
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);
