@@ -97,6 +97,7 @@ public class Workspace implements HandlesChannelAccess {
             throw new IllegalArgumentException("Profile is already in this workspace");
         }
         allProfiles.add(profile);
+        channelAccess.addProfile(profile);
     }
 
     public void addChannel(Channel channel) {
@@ -111,7 +112,7 @@ public class Workspace implements HandlesChannelAccess {
     public void removeProfile(Profile profile) {
         if (this.containsProfile(profile.getId())) {
             allProfiles.remove(profile);
-            access.remove(profile);
+            remove(profile);
         } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");
         }
@@ -160,40 +161,42 @@ public class Workspace implements HandlesChannelAccess {
     //private-channels: someone who already has access invites another profile
     //works for public-channels aswell, it is not dangerous to invite someone there
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) {
-        if (!hasAccess(channel, inviter)) {
+        if (!hasAccessToChannel(inviter, channel)) {
             throw new IllegalArgumentException("Only profiles with access to the channel can invite others");
         }
         addProfileAccess(invitee, channel);
     }
 
 
+
+
+    @Override
+    public List<Channel> getAccessibleChannels(Profile profile) {
+        return channelAccess.getAccessibleChannels();
+    }
+
+    @Override
+    public List<Profile> getPermittedProfiles(Channel channel) {
+        return channelAccess.getPermittedProfiles(channel);
+    }
+
+    @Override
+    public boolean hasAccessToChannel(Profile profile, Channel channel) {
+        return channelAccess.hasAccessToChannel(profile, channel);
+    }
+
+    @Override
+    public void grantAccess(Profile profile, Channel channel) {
+        channelAccess.grantAccess(profile, channel);
+    }
+
+    @Override
+    public void revokeAccess(Profile profile, Channel channel) {
+        channelAccess.revokeAccess(profile, channel);
+    }
+
     @Override
     public String toString(){
         return name;
-    }
-
-    @Override
-    public List<Channel> getChannels() {
-        return channelAccess.getChannels();
-    }
-
-    @Override
-    public List<Profile> getProfiles(Channel channel) {
-        return channelAccess.getProfiles(channel);
-    }
-
-    @Override
-    public boolean hasAccess(Channel channel, Profile profile) {
-        return channelAccess.hasAccess(channel, profile);
-    }
-
-    @Override
-    public void grant(Channel channel, Profile profile) {
-        channelAccess.grant(channel, profile);
-    }
-
-    @Override
-    public void revoke(Channel channel, Profile profile) {
-        channelAccess.revoke(channel, profile);
     }
 }

@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
+
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
