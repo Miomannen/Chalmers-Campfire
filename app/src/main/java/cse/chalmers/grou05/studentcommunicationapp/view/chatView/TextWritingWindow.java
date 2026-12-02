@@ -12,7 +12,7 @@ import javafx.scene.layout.StackPane;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class TextWritingWindow extends StackPane {
+public class TextWritingWindow extends StackPane implements MessageInput {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
 
@@ -42,6 +42,7 @@ public class TextWritingWindow extends StackPane {
         this.getChildren().addAll(row);
     }
     // The handler is called with the trimmed text whenever the user sends a non-empty message
+    @Override
     public void setOnSend(Consumer<String> handler) {
         this.onSend = Objects.requireNonNull(handler);
     }
