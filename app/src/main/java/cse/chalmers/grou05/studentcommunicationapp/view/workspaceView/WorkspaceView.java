@@ -1,17 +1,13 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -30,6 +26,10 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners {
         listView.setItems(workspaces);
         listView.setPlaceholder(new Label("No workspaces"));
         Label title = new Label(viewTitle);
+        VBox.setVgrow(listView, Priority.ALWAYS);
+        this.setMaxWidth(75);
+        this.setMinWidth(75);
+        this.setMaxHeight(Double.MAX_VALUE);
         this.getChildren().addAll(title, listView);
         listView.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Workspace>() {

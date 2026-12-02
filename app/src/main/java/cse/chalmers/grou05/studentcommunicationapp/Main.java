@@ -38,7 +38,11 @@ public class Main extends Application {
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay()));
 
-    stage.setScene(new Scene(view, 640, 480));
+    Scene scene = new Scene(view, 1280, 720); //Set standard size
+    stage.setMinWidth(680);
+    stage.setMinHeight(405);
+
+    stage.setScene(scene);
     stage.show();
   }
 

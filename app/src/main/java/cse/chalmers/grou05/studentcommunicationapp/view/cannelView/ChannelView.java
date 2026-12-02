@@ -7,6 +7,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -25,6 +26,11 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         listView.setItems(channels);
         listView.setPlaceholder(new Label("No joined channels"));
         Label title = new Label(viewTitle);
+        VBox.setVgrow(listView, Priority.ALWAYS);
+        this.setMaxWidth(500);
+        this.setMinWidth(150);
+        this.setPrefHeight(450);
+        this.setMaxHeight(Double.MAX_VALUE);
         this.getChildren().addAll(title, listView);
         listView.getSelectionModel().selectedItemProperty().addListener(
                 new ChangeListener<Channel>() {

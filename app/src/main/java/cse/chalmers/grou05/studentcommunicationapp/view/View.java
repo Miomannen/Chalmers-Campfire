@@ -68,10 +68,18 @@ public class View extends StackPane {
         HBox topBar = new HBox(spacer, profileSettingsButton);
 
         HBox mainLayout = new HBox();
+        mainLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        mainLayout.setPadding(new Insets(10));
         mainLayout.setSpacing(10);
+        chatView.setMaxWidth(Double.MAX_VALUE);
+        chatView.setMaxHeight(Double.MAX_VALUE);
+        HBox.setHgrow(chatView, Priority.ALWAYS);
+
         mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
 
         VBox root = new VBox(10, topBar, mainLayout);
+        VBox.setVgrow(mainLayout, Priority.ALWAYS);
+
         root.setPadding(new Insets(10));
         this.getChildren().addAll(root);
     }
