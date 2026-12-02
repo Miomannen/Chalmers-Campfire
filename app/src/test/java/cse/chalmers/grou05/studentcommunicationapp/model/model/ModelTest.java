@@ -5,6 +5,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -33,9 +34,8 @@ public class ModelTest {
     @Test
     public void selectingUnauthorizedWorkspaceThrowsError (){
         Workspace unauthorized = new Workspace("u", "Un Authorized");
-        model.addWorkspace(unauthorized);
 
-        assertThrows(IllegalAccessError.class, () -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             model.selectWorkspace(unauthorized);
         });
     }
@@ -45,20 +45,76 @@ public class ModelTest {
         Channel unauthorized = new Channel("u", "Un Authorized", false);
         model.getActiveWorkspace().addProfile(unauthorized);
 
-        assertThrows(IllegalAccessError.class, () -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             model.selectChannel(unauthorized);
         });
     }
 
     @Test
-    public void selectingNewWorkspaceChangesActiveChannel(){
-        model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(0));
-        Channel oldChannel = model.getActiveChannel();
-        model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(1));
-        Channel newChannel = model.getActiveChannel();
+    public void selectingNewWorkspaceChangesActiveChannelToNull() throws IllegalArgumentException {
+        try {
+            model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(0));
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException(e);
+        }
+        model.getActiveWorkspace().joinChannel(account.getProfile(model.getActiveWorkspace()),model.getChannels().getFirst());
+        model.selectChannel(model.getChannels().getFirst());
+        try {
+            model.selectWorkspace((new ArrayList<Workspace>(account.getAllWorkspaces().keySet())).get(1));
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException(e);
+        }
 
-        assertNotEquals(oldChannel.getId(), newChannel.getId());
+        assertNull(model.getActiveChannel());
     }
+
+    @Test
+    public void canSelectJoinedChannel(){
+        Channel c = new Channel("t", "test", true);
+        model.getActiveWorkspace().addChannel(c);
+
+        model.getActiveWorkspace().joinChannel(account.getProfile(model.getActiveWorkspace()), c);
+        model.selectChannel(c);
+
+        assertNotNull(model.getActiveChannel());
+    }
+
+    @Test
+    public void canSelectPrivateChannelIfHasAccess(){
+        Channel c = new Channel("t", "test", false);
+        Account inviter = new MainAccount("i", "Inviter");
+        inviter.addWorkspace(model.getActiveWorkspace());
+
+        model.getActiveWorkspace().addChannel(c);
+
+        model.getActiveWorkspace().addProfileAccess(inviter.getProfile(model.getActiveWorkspace()), c);
+
+        model.getActiveWorkspace().inviteToChannel(inviter.getProfile(
+                model.getActiveWorkspace()),
+                account.getProfile(model.getActiveWorkspace()),
+                c
+        );
+        model.selectChannel(c);
+
+        assertNotNull(model.getActiveChannel());
+    }
+
+    @Test
+    public void canNotSelectPublicChannelNotJoined(){
+        Channel c = new Channel("t", "test", true);
+        model.getActiveWorkspace().addChannel(c);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            model.selectChannel(c);;
+        });
+
+
+
+    }
+
+
+
+    ////////////////////////////////////////////
 
     private void createAccount(){
         account = new MainAccount("1", "Account 1");

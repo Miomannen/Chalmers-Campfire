@@ -1,10 +1,8 @@
-package cse.chalmers.grou05.studentcommunicationapp.model.chatLog;
+package cse.chalmers.grou05.studentcommunicationapp.model;
 
-
-import cse.chalmers.grou05.studentcommunicationapp.model.Message;
-
+// Only add/remove are part of the interface. Notifying listeners stays private in the
+// implementing class, so no other class can fire fake "message added" events.
 public interface HasChatLogListeners {
-    public void addListener(ChatLogListener listener);
-    public void removeListener(ChatLogListener listener);
-    public void notifyMessageAdded(Message message);
+    void addListener(ChatLogListener listener);
+    void removeListener(ChatLogListener listener);
 }

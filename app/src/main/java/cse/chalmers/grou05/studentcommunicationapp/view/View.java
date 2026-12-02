@@ -56,7 +56,8 @@ public class View extends StackPane {
 
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getWorkspaces().getFirst().getAllChannels());
-        chatView = new ChatWindow(workspaceView);
+        Channel startChannel = channelView.getCurrentChannel();
+        chatView = new ChatWindow(startChannel == null ? null : startChannel.getChatlog());
 
         workspaceView.addListener(channelView);
         channelView.addListener(chatView.getChatLogWindow());
