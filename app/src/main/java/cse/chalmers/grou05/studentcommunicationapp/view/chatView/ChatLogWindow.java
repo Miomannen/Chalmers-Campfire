@@ -1,7 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
@@ -11,7 +9,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
-public class ChatLogWindow extends StackPane implements ChatLogListener, ChannelViewListener {
+public class ChatLogWindow extends StackPane implements ChatLogListener {
     // Needs to both read messages and listen for new ones.
     private ObservableConversation conversation;
     private final VBox messageBox = new VBox(15);
@@ -54,11 +52,5 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
         for (Message message : conversation.getMessages()) {
             messageBox.getChildren().add(new MessageView(message));
         }
-    }
-
-    @Override
-    public void updateChannelChoice(Channel channel) {
-        // The channel list is briefly empty (null) when switching workspace.
-        showConversation(channel == null ? null : channel.getChatlog());
     }
 }
