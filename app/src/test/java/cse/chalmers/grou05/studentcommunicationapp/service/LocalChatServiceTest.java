@@ -23,7 +23,7 @@ class LocalChatServiceTest {
     private final List<List<String>> userLists = new ArrayList<>();
     private final ChatObserver observer = new ChatObserver() {
         @Override
-        public void onMessage(Message message) {
+        public void onMessage(String channelId, Message message) {
             messages.add(message);
         }
 
@@ -46,9 +46,9 @@ class LocalChatServiceTest {
         service.join("ignored", observer);
         assertEquals(List.of(List.of("Anna")), userLists);
 
-        service.send("hej");
+        service.send("00", "hej");
         profile.setName("Anna B");
-        service.send("igen");
+        service.send("00", "igen");
 
         assertEquals("hej", messages.get(0).getText());
         assertEquals("Anna", messages.get(0).getSender());
@@ -69,10 +69,10 @@ class LocalChatServiceTest {
     @Test
     void sendBeforeJoinOrAfterLeaveThrows() {
         LocalChatService service = new LocalChatService(new Profile("1", "Anna"));
-        assertThrows(IllegalStateException.class, () -> service.send("hej"));
+        assertThrows(IllegalStateException.class, () -> service.send("00", "hej"));
         service.join("Anna", observer);
         service.leave();
-        assertThrows(IllegalStateException.class, () -> service.send("hej"));
+        assertThrows(IllegalStateException.class, () -> service.send("00", "hej"));
         assertTrue(messages.isEmpty());
     }
 }

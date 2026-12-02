@@ -28,9 +28,11 @@ public interface ChatService {
      * The message is not "sent" to the sender, but echoes back
      * through onMessage in the ChatObserver so they still receive it
      * Throws IllegalStateException if they have are not in the chat
+     * @param channelId AI-ÄNDRING (Claude Code): which channel the message is for (Channel.getId()),
+     *                  added when main got several workspaces/channels, each with its own ChatLog
      * @param text
      */
-    void send(String text);
+    void send(String channelId, String text); // AI-ÄNDRING (Claude Code): was send(String text)
 
     // AI-ÄNDRING (Claude Code) start
     // Added so that changes in the profile settings (name, titles) reach the others while chatting.

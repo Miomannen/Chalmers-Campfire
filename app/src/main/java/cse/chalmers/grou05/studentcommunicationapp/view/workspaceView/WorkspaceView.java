@@ -1,33 +1,60 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-public class WorkspaceView extends VBox {
-    private Label title = new Label("Workspaces");
-    ObservableList<String> workspaces = FXCollections.observableArrayList();
-    ListView<String> list = new ListView<>();
+import java.util.ArrayList;
+import java.util.List;
 
-    public WorkspaceView() {
-        list.setItems(workspaces);
-        this.getChildren().addAll(title, list);
-        placeHolderListMaker();
+public class WorkspaceView extends VBox implements HasWorkspaceViewListeners {
+    ObservableList<Workspace> workspaces = FXCollections.observableArrayList();
+    List<WorkspaceViewListener> listeners = new ArrayList<>();
+
+    ListView<Workspace> listView = new ListView<>();
+
+    String viewTitle = "Workspaces";
+
+    public WorkspaceView(List<Workspace> modelWorkspaces) {
+        workspaces.addAll(modelWorkspaces);
+        listView.setItems(workspaces);
+        listView.setPlaceholder(new Label("No workspaces"));
+        Label title = new Label(viewTitle);
+        this.getChildren().addAll(title, listView);
+        listView.getSelectionModel().selectedItemProperty().addListener(
+                new ChangeListener<Workspace>() {
+                    @Override
+                    public void changed(ObservableValue<? extends Workspace> observableValue, Workspace oldVal, Workspace newVal) {
+                        updateListeners(newVal);
+                    }
+                });
+        listView.getSelectionModel().select(0);
     }
 
-    // Needs Channel-class and Controlls interface
-    // private void addChannel(Channel channel)
-
-    // this is a placeholder
-    private void addWorkspace(String workspace) {
-        workspaces.add(workspace);
+    @Override
+    public void addListener(WorkspaceViewListener listener) {
+        listeners.add(listener);
+        listener.updateWorkspaceChoice(listView.getSelectionModel().getSelectedItem());
     }
 
-    private void placeHolderListMaker(){
-        for(int i = 0; i<5; i++){
-            addWorkspace("workspace " + i);
+    @Override
+    public void removeListener(WorkspaceViewListener listener) {
+        listeners.remove(listener);
+    }
+
+    private void updateListeners(Workspace workspace) {
+        for (WorkspaceViewListener l : listeners){
+            l.updateWorkspaceChoice(workspace);
         }
     }
 }

@@ -1,51 +1,83 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
-public class Model {
-  /** In pixels, measured from the top-left corner of the window. */
-  public record Position(float x, float y) {
-    public Position moveBy(Velocity velocity, float dt) {
-      return new Position(x + velocity.x() * dt, y + velocity.y() * dt);
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+
+import java.util.*;
+
+public class Model{
+    private Account activeAccount;
+    private Workspace activeWorkspace;
+    private Channel activeChannel;
+    // The channel that was last open in each workspace, so switching back returns to it.
+    private final Map<Workspace, Channel> lastChannels = new HashMap<>();
+
+    public Model(Account account){
+        activeAccount = account;
+
+        // getAllWorkspaces() is Map, needs a, probably unknown, existing Workspace
+        activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
+        activeChannel = null;
     }
-  }
 
-  /** In pixels per second. */
-  public record Velocity(float x, float y) {}
+    public List<Workspace> getWorkspaces(){
+      return List.copyOf(activeAccount.getAllWorkspaces().keySet());
+    }
+    public Workspace getActiveWorkspace(){
+        return activeWorkspace;
+    }
 
-  /** In pixels. */
-  public record Size(int width, int height) {}
+    public void selectWorkspace(Workspace workspace){
+        if(Objects.equals(activeWorkspace.getId(), workspace.getId())){
+            return;
+        } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){  /// note: this will fail if we ever check against a copy of the object
+            activeWorkspace = workspace;
+            activeChannel = null;
+        } else {
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of workspace " + workspace.getId());
+        }
+    }
 
-  private Position position;
-  private Velocity velocity;
-  private final Size size;
+    public void addWorkspace(Workspace workspace){
+        activeAccount.addWorkspace(workspace);
+    }
 
-  public Model() {
-    this(new Position(100, 100), new Velocity(0, 0), new Size(200, 150));
-  }
+    public Account getActiveAccount(){
+        return activeAccount;
+    }
 
-  public Model(Position position, Velocity velocity, Size size) {
-    this.position = position;
-    this.velocity = velocity;
-    this.size = size;
-  }
+    public Channel getActiveChannel(){
+        return activeChannel;
+    }
 
-  /** Advances the simulation by {@code dt} seconds. */
-  public void update(float dt) {
-    position = position.moveBy(velocity, dt);
-  }
+    public List<Channel> getChannels(){
+        return List.copyOf(activeWorkspace.getAllChannels());
+    }
 
-  public void setVelocity(Velocity velocity) {
-    this.velocity = velocity;
-  }
+    // Only the channels the active profile has joined or been invited to, in the workspace's order.
+    public List<Channel> getAccessibleChannels(){
+        Profile profile = activeAccount.getProfile(activeWorkspace);
+        return activeWorkspace.getAllChannels().stream()
+                .filter(channel -> activeWorkspace.hasProfileAccess(profile, channel))
+                .toList();
+    }
 
-  public Position getPosition() {
-    return position;
-  }
+    // The last open channel in the active workspace. Empty if none has been open or the access is gone.
+    public Optional<Channel> getLastChannel(){
+        return Optional.ofNullable(lastChannels.get(activeWorkspace))
+                .filter(channel -> getAccessibleChannels().contains(channel));
+    }
 
-  public Velocity getVelocity() {
-    return velocity;
-  }
-
-  public Size getSize() {
-    return size;
-  }
+    public void selectChannel(Channel channel) {
+        if(
+                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+        ){
+            activeChannel = channel;
+            lastChannels.put(activeWorkspace, channel);
+        } else {
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
+        }
+    }
 }

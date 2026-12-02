@@ -1,16 +1,19 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -31,23 +34,36 @@ public class View extends StackPane {
     private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
             new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
 
-    WorkspaceView workspaceView = new WorkspaceView();
-    ChannelView channelView = new ChannelView();
+    Model model;
+
+    WorkspaceView workspaceView;
+    ChannelView channelView;
     // Placeholders until there is a logged-in account (issue #23). The profile is the account's profile
     // in the placeholder workspace, and it's shared by the chat and the profile settings.
-    Account account = new MainAccount("placeholder", "Placeholder name");
-    Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
-    Profile profile = joinPlaceholderWorkspace();
+    //Account account = new MainAccount("placeholder", "Placeholder name");
+    //Workspace workspace = new Workspace("placeholder", "Placeholder workspace");
+    //Profile profile = joinPlaceholderWorkspace();
+    Account account;
+    Profile profile;
     ChatWindow chatView;
     ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     Button profileSettingsButton = new Button("Profile settings");
     // Created the first time the button is pressed, then reused so the window keeps its position.
     private Stage profileSettingsStage;
 
-    public View(ChatLog log){
-        this.chatView = new ChatWindow(log);
+    public View(Model model, Account account, Profile profile){
+        this.model = model;
 
-        setUpPlaceholderProfile();
+        this.account = account;
+        this.profile = profile;
+
+
+        workspaceView = new WorkspaceView(model.getWorkspaces());
+        channelView = new ChannelView(model.getAccessibleChannels());
+        // Empty until ChannelController opens the selected channel.
+        chatView = new ChatWindow();
+
+        //setUpPlaceholderProfile();
         profileSettingsButton.setOnAction(e -> openProfileSettings());
         profileSettingsButton.setTooltip(new Tooltip("Profile settings (" + OPEN_SETTINGS_SHORTCUT.getDisplayText() + ")"));
 
@@ -75,6 +91,10 @@ public class View extends StackPane {
         this.getChildren().addAll(root);
     }
 
+    public ProfileSettingsView getProfileSettingsView() {
+        return profileSettingsView;
+    }
+
     // Shows the profile settings in their own window. The window is modal, so the main window
     // can't be used until it's closed, which is how settings dialogs usually behave.
     private void openProfileSettings() {
@@ -92,10 +112,10 @@ public class View extends StackPane {
         profileSettingsStage.toFront();
     }
 
-    private Profile joinPlaceholderWorkspace() {
+    /*private Profile joinPlaceholderWorkspace() {
         account.addWorkspace(workspace);
         return account.getProfile(workspace);
-    }
+    }*/
 
     // This is a placeholder until there is a controller and a logged-in account (issue #23).
     // The wiring below should then move to the controller.
@@ -133,9 +153,20 @@ public class View extends StackPane {
         return chatView.getTextWritingWindow();
     }
 
+    // Returned as small interfaces, so the controllers don't depend on the whole views.
+    public ConversationDisplay getConversationDisplay(){return chatView;}
+
+    public ChannelListDisplay getChannelListDisplay(){return channelView;}
+
     // The profile that sends messages in the chat. Read on each send, so a name change applies to new messages.
     public Profile getProfile() {
         return profile;
     }
 
+    public void addWorkspaceViewListener(WorkspaceViewListener listener){
+        workspaceView.addListener(listener);
+    }
+    public void addChannelViewListener(ChannelViewListener listener){
+        channelView.addListener(listener);
+    }
 }

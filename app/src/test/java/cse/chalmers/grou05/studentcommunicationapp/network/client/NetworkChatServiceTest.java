@@ -69,7 +69,7 @@ class NetworkChatServiceTest {
         assertEquals(List.of("Anna", "Bertil"), bertil.nextUsers());
         assertEquals(List.of("Anna", "Bertil"), anna.nextUsers());
 
-        annaService.send("Hej Bertil!");
+        annaService.send("00", "Hej Bertil!");
         Message toAnna = anna.nextMessage();
         Message toBertil = bertil.nextMessage();
         assertEquals("Hej Bertil!", toAnna.getText());
@@ -80,6 +80,24 @@ class NetworkChatServiceTest {
         bertilService.leave();
         assertEquals(List.of("Anna"), anna.nextUsers());
         assertNull(bertil.events.poll(300, TimeUnit.MILLISECONDS), "no callbacks after leave");
+    }
+
+    @Test
+    void messagesKeepTheirChannel() throws Exception {
+        RecordingObserver anna = new RecordingObserver();
+        RecordingObserver bertil = new RecordingObserver();
+        NetworkChatService annaService = service(address);
+        annaService.join("Anna", anna);
+        anna.nextUsers();
+        service(address).join("Bertil", bertil);
+        bertil.nextUsers();
+
+        annaService.send("21", "in channel 21");
+        assertEquals("in channel 21", bertil.nextMessage().getText());
+        assertEquals("21", bertil.lastChannelId);
+        annaService.send("03", "in channel 03");
+        assertEquals("in channel 03", bertil.nextMessage().getText());
+        assertEquals("03", bertil.lastChannelId);
     }
 
     @Test
@@ -95,7 +113,7 @@ class NetworkChatServiceTest {
 
         annaService.updateProfile("Anna B", List.of("TA"));
         assertEquals(List.of("Anna B", "Bertil"), bertil.nextUsers());
-        annaService.send("hej");
+        annaService.send("00", "hej");
         Message message = bertil.nextMessage();
         assertEquals("Anna B", message.getSender());
         assertEquals(List.of("TA"), message.getSenderTitles());
@@ -113,7 +131,7 @@ class NetworkChatServiceTest {
 
         bertilService.updateProfile("Anna", List.of());
         assertTrue(bertil.nextError().contains("taken"));
-        bertilService.send("still here");
+        bertilService.send("00", "still here");
         assertEquals("Bertil", bertil.nextMessage().getSender());
     }
 
@@ -136,8 +154,8 @@ class NetworkChatServiceTest {
         RecordingObserver anna = new RecordingObserver();
         NetworkChatService service = service(address);
         service.join("Anna", anna);
-        service.send("first");
-        service.send("second");
+        service.send("00", "first");
+        service.send("00", "second");
         assertEquals(List.of("Anna"), anna.nextUsers());
         assertEquals("first", anna.nextMessage().getText());
         assertEquals("second", anna.nextMessage().getText());
@@ -150,7 +168,7 @@ class NetworkChatServiceTest {
         service.join("Anna", anna);
         anna.nextUsers();
         String longText = "x".repeat(9_000) + "åäö";
-        service.send(longText);
+        service.send("00", longText);
         assertEquals(longText, anna.nextMessage().getText());
     }
 
@@ -179,10 +197,10 @@ class NetworkChatServiceTest {
         NetworkChatService service = service("ws://localhost:" + unusedPort);
         assertDoesNotThrow(() -> {
             service.join("Anna", observer);
-            service.send("nobody hears this");
+            service.send("00", "nobody hears this");
         });
         assertNotNull(observer.nextDisconnect());
-        assertDoesNotThrow(() -> service.send("still no exception"));
+        assertDoesNotThrow(() -> service.send("00", "still no exception"));
     }
 
     @Test
@@ -206,7 +224,7 @@ class NetworkChatServiceTest {
     @Test
     void sendBeforeJoinThrowsIllegalState() {
         NetworkChatService service = service(address);
-        assertThrows(IllegalStateException.class, () -> service.send("hej"));
+        assertThrows(IllegalStateException.class, () -> service.send("00", "hej"));
     }
 
     @Test
@@ -244,6 +262,7 @@ class NetworkChatServiceTest {
     private static final class RecordingObserver implements ChatObserver {
         final BlockingQueue<Object> events = new LinkedBlockingQueue<>();
         volatile String threadName = "";
+        volatile String lastChannelId;
 
         record Users(List<String> users) {}
         record Disconnected(String reason) {}
@@ -259,8 +278,9 @@ class NetworkChatServiceTest {
         }
 
         @Override
-        public void onMessage(Message message) {
+        public void onMessage(String channelId, Message message) {
             threadName = Thread.currentThread().getName();
+            lastChannelId = channelId;
             events.add(message);
         }
 

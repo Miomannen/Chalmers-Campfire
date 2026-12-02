@@ -97,12 +97,13 @@ public class NetworkChatService implements ChatService {
      * @throws IllegalStateException if {@link #join} hasn't been called
      */
     @Override
-    public synchronized void send(String text) {
+    public synchronized void send(String channelId, String text) {
+        Objects.requireNonNull(channelId, "channelId");
         Objects.requireNonNull(text, "text");
         if (current == null) {
             throw new IllegalStateException("Not in the chat, call join() first");
         }
-        current.enqueue(Packet.message(text));
+        current.enqueue(Packet.chat(channelId, text));
     }
 
     /**
@@ -336,7 +337,8 @@ public class NetworkChatService implements ChatService {
                 case MSG -> {
                     if (packet.name() != null) {
                         Message message = toMessage(packet);
-                        dispatch(() -> observer.onMessage(message));
+                        String channelId = packet.channel();
+                        dispatch(() -> observer.onMessage(channelId, message));
                     }
                 }
                 case USERS -> {

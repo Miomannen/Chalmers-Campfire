@@ -22,9 +22,9 @@ class PacketCodecTest {
     void everyPacketTypeSurvivesARoundTrip() {
         List<Packet> packets = List.of(
                 Packet.join("Victor"),
-                Packet.message("Hej!"),
-                Packet.message("Victor", "Hej på dig, åäö 🙂 \"citat\"\nny rad"),
-                Packet.message("Victor", "Hej", List.of("TA", "Kursansvarig")),
+                Packet.chat("00", "Hej!"),
+                Packet.message("Victor", "00", "Hej på dig, åäö 🙂 \"citat\"\nny rad", List.of()),
+                Packet.message("Victor", "00", "Hej", List.of("TA", "Kursansvarig")),
                 Packet.profile("Victor B", List.of("TA")),
                 Packet.users(List.of("Anna", "Victor")),
                 Packet.users(List.of()),
@@ -62,7 +62,7 @@ class PacketCodecTest {
                 "{\"type\":\"NOPE\"}",
                 "{\"type\":\"JOIN\"}",
                 "{\"type\":\"PROFILE\",\"titles\":[\"TA\"]}",
-                "{\"type\":\"MSG\",\"name\":\"Victor\"}",
+                "{\"type\":\"MSG\",\"name\":\"Victor\",\"text\":\"hej\"}",
                 "{\"type\":\"ERROR\"}");
         for (String json : bad) {
             assertThrows(IllegalArgumentException.class, () -> PacketCodec.fromJson(json), json);

@@ -1,0 +1,74 @@
+package cse.chalmers.grou05.studentcommunicationapp.controller;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ChannelControllerTest {
+    private final Account account = new MainAccount("1", "Account");
+    private final Workspace workspace = new Workspace("w", "Workspace");
+    private final Channel channel = new Channel("c", "Channel", true);
+    private final FakeDisplay display = new FakeDisplay();
+    private final Model model;
+    private final ChannelController controller;
+
+    public ChannelControllerTest() {
+        workspace.addChannel(channel);
+        account.addWorkspace(workspace);
+        model = new Model(account);
+        controller = new ChannelController(model, display);
+    }
+
+    @Test
+    public void choosingChannelSelectsAndShowsIt() {
+        workspace.joinChannel(account.getProfile(workspace), channel);
+
+        controller.updateChannelChoice(channel);
+
+        assertSame(channel, model.getActiveChannel());
+        assertSame(channel.getChatlog(), display.conversation);
+        assertEquals("Workspace / Channel", display.title);
+    }
+
+    @Test
+    public void noChoiceShowsNoConversation() {
+        workspace.joinChannel(account.getProfile(workspace), channel);
+        controller.updateChannelChoice(channel);
+
+        controller.updateChannelChoice(null);
+
+        assertNull(display.conversation);
+    }
+
+    @Test
+    public void channelWithoutAccessIsNotShown() {
+        assertThrows(IllegalArgumentException.class, () -> controller.updateChannelChoice(channel));
+
+        assertNull(display.conversation);
+        assertNull(model.getActiveChannel());
+    }
+
+    private static class FakeDisplay implements ConversationDisplay {
+        String title;
+        ObservableConversation conversation;
+
+        @Override
+        public void showConversation(String title, ObservableConversation conversation) {
+            this.title = title;
+            this.conversation = conversation;
+        }
+
+        @Override
+        public void showNoConversation() {
+            title = null;
+            conversation = null;
+        }
+    }
+}

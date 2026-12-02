@@ -57,10 +57,10 @@ class ChatServerTest {
         assertEquals(Packet.users(List.of("Anna", "Bertil")), bertil.next());
         assertEquals(Packet.users(List.of("Anna", "Bertil")), anna.next());
 
-        anna.send(Packet.message("Hej Bertil!"));
+        anna.send(Packet.chat("00", "Hej Bertil!"));
         // Both get it, including the sender, and the server fills in the sender's name.
-        assertEquals(Packet.message("Anna", "Hej Bertil!"), anna.next());
-        assertEquals(Packet.message("Anna", "Hej Bertil!"), bertil.next());
+        assertEquals(Packet.message("Anna", "00", "Hej Bertil!", List.of()), anna.next());
+        assertEquals(Packet.message("Anna", "00", "Hej Bertil!", List.of()), bertil.next());
     }
 
     @Test
@@ -68,8 +68,8 @@ class ChatServerTest {
         RawClient anna = connect();
         anna.send(Packet.join("Anna"));
         anna.next();
-        anna.send(Packet.message("Någon annan", "hej"));
-        assertEquals(Packet.message("Anna", "hej"), anna.next());
+        anna.send(new Packet(PacketType.MSG, "Någon annan", "00", "hej", null, null));
+        assertEquals(Packet.message("Anna", "00", "hej", List.of()), anna.next());
     }
 
     @Test
@@ -86,9 +86,20 @@ class ChatServerTest {
     }
 
     @Test
+    void channelIsPassedOnAndBlankChannelIsRejected() throws Exception {
+        RawClient anna = connect();
+        anna.send(Packet.join("Anna"));
+        anna.next();
+        anna.send(Packet.chat("13", "hej"));
+        assertEquals(Packet.message("Anna", "13", "hej", List.of()), anna.next());
+        anna.send(Packet.chat(" ", "hej"));
+        assertEquals(PacketType.ERROR, anna.next().type());
+    }
+
+    @Test
     void messageBeforeJoinIsRejected() throws Exception {
         RawClient client = connect();
-        client.send(Packet.message("hej"));
+        client.send(Packet.chat("00", "hej"));
         assertEquals(PacketType.ERROR, client.next().type());
     }
 
@@ -133,9 +144,9 @@ class ChatServerTest {
         assertEquals(Packet.users(List.of("Anna B", "Bertil")), anna.next());
         assertEquals(Packet.users(List.of("Anna B", "Bertil")), bertil.next());
 
-        anna.send(Packet.message("hej"));
+        anna.send(Packet.chat("00", "hej"));
         // Blank and duplicate titles are dropped by the server.
-        assertEquals(Packet.message("Anna B", "hej", List.of("TA", "Admin")), bertil.next());
+        assertEquals(Packet.message("Anna B", "00", "hej", List.of("TA", "Admin")), bertil.next());
 
         // The old name is free again.
         RawClient anna2 = connect();
@@ -149,8 +160,8 @@ class ChatServerTest {
         anna.send(Packet.join("Anna"));
         anna.next();
         anna.send(Packet.profile("Anna", List.of("TA")));
-        anna.send(Packet.message("hej"));
-        assertEquals(Packet.message("Anna", "hej", List.of("TA")), anna.next());
+        anna.send(Packet.chat("00", "hej"));
+        assertEquals(Packet.message("Anna", "00", "hej", List.of("TA")), anna.next());
     }
 
     @Test
@@ -165,9 +176,9 @@ class ChatServerTest {
 
         bertil.send(Packet.profile("Anna", List.of("TA")));
         assertEquals(PacketType.ERROR, bertil.next().type());
-        bertil.send(Packet.message("hej"));
+        bertil.send(Packet.chat("00", "hej"));
         // Neither the name nor the titles were changed.
-        assertEquals(Packet.message("Bertil", "hej"), bertil.next());
+        assertEquals(Packet.message("Bertil", "00", "hej", List.of()), bertil.next());
         assertEquals(List.of("Anna", "Bertil"), server.getUserNames());
     }
 
@@ -209,7 +220,7 @@ class ChatServerTest {
         // Everyone sends at the same time.
         for (int m = 0; m < messagesEach; m++) {
             for (RawClient client : all) {
-                client.send(Packet.message("msg" + m));
+                client.send(Packet.chat("00", "msg" + m));
             }
         }
         List<Packet> firstClientOrder = null;

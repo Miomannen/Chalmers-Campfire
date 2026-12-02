@@ -5,18 +5,17 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
 public class ChatLogWindow extends StackPane implements ChatLogListener {
-    private final ChatLog log;
+    // Needs to both read messages and listen for new ones.
+    private ObservableConversation conversation;
     private final VBox messageBox = new VBox(15);
     private final ScrollPane scrollPane = new ScrollPane(messageBox);
 
-    public ChatLogWindow(ChatLog chatLog) {
-        log = chatLog;
-
+    public ChatLogWindow(ObservableConversation conversation) {
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);
 
@@ -26,8 +25,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         setPrefSize(200, 200);
         getChildren().add(scrollPane);
 
-        showExistingMessages();
-        log.addListener(this);
+        showConversation(conversation);
     }
 
     @Override
@@ -36,11 +34,22 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     }
 
     public void detach() {
-        log.removeListener(this);
+        if(conversation == null){return;}
+        conversation.removeListener(this);
+    }
+
+    // Stops listening to the old conversation and shows the new one (null shows nothing).
+    public void showConversation(ObservableConversation conversation) {
+        detach();
+        this.conversation = conversation;
+        messageBox.getChildren().clear();
+        if (conversation == null) {return;}
+        conversation.addListener(this);
+        showExistingMessages();
     }
 
     private void showExistingMessages() {
-        for (Message message : log.getMessages()) {
+        for (Message message : conversation.getMessages()) {
             messageBox.getChildren().add(new MessageView(message));
         }
     }

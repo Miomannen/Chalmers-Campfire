@@ -5,12 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-interface Conversations {
-    List<Message> getMessages();
-    void addMessage(Message message);
-}
-
-public class ChatLog implements Conversations {
+public class ChatLog implements ObservableConversation {
 
     private final List<Message> messages;
 
@@ -32,10 +27,12 @@ public class ChatLog implements Conversations {
         notifyMessageAdded(message);
     }
 
+    @Override
     public void addListener(ChatLogListener listener) {
         listeners.add(Objects.requireNonNull(listener));
     }
 
+    @Override
     public void removeListener(ChatLogListener listener) {
         listeners.remove(listener);
     }

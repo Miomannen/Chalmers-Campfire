@@ -13,13 +13,13 @@ interface MessageMethods {
     LocalDateTime getTime();
 }
 
-public class Message implements MessageMethods {
+public final class Message implements MessageMethods {
 
     private final String id;
-    String message;
-    String sender;
+    private final String message;
+    private final String sender;
     private final List<String> senderTitles;
-    LocalDateTime time;
+    private final LocalDateTime time;
 
     public Message(String message, String sender) {
         this(message, sender, List.of());
@@ -62,4 +62,3 @@ public class Message implements MessageMethods {
     }
 
 }
-    

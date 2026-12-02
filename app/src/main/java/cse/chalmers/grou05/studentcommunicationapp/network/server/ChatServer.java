@@ -47,6 +47,7 @@ public class ChatServer extends WebSocketServer {
     public static final int DEFAULT_PORT = 8887;
     static final int MAX_NAME_LENGTH = 32;
     static final int MAX_TEXT_LENGTH = 10_000;
+    static final int MAX_CHANNEL_LENGTH = 64;
     static final int MAX_TITLES = 10;
     static final int MAX_TITLE_LENGTH = 32;
 
@@ -120,7 +121,7 @@ public class ChatServer extends WebSocketServer {
         }
         switch (packet.type()) {
             case JOIN -> handleJoin(conn, packet.name());
-            case MSG -> handleMessage(conn, packet.text());
+            case MSG -> handleMessage(conn, packet.channel(), packet.text());
             case PROFILE -> handleProfile(conn, packet.name(), packet.titles());
             default -> sendTo(conn, Packet.error("Clients can't send " + packet.type()));
         }
@@ -149,9 +150,13 @@ public class ChatServer extends WebSocketServer {
         }
     }
 
-    private void handleMessage(WebSocket conn, String text) {
+    private void handleMessage(WebSocket conn, String channel, String text) {
         if (text.length() > MAX_TEXT_LENGTH) {
             sendTo(conn, Packet.error("The message is too long"));
+            return;
+        }
+        if (channel.isBlank() || channel.length() > MAX_CHANNEL_LENGTH) {
+            sendTo(conn, Packet.error("Invalid channel"));
             return;
         }
         synchronized (lock) {
@@ -161,7 +166,8 @@ public class ChatServer extends WebSocketServer {
                 return;
             }
             // Name and titles come from the server's records, not from the client.
-            broadcast(PacketCodec.toJson(Packet.message(client.name(), text, client.titles())),
+            // The channel is only passed on; each client puts the message in that channel.
+            broadcast(PacketCodec.toJson(Packet.message(client.name(), channel, text, client.titles())),
                     clientsByName.values());
         }
     }

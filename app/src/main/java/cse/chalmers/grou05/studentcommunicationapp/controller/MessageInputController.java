@@ -1,51 +1,49 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 // AI-ÄNDRING (Claude Code) start
-// Imports of Message, ChatLog and Profile removed: the controller no longer builds the Message itself.
+// Imports of Conversations, Message and Profile removed: the controller no longer builds the Message itself.
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatService;
 // AI-ÄNDRING (Claude Code) slut
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 
+/**
+        * Controller for sending messages from the text input to the chat.
+ * Registers a send handler on the {@link TextWritingWindow}.
+        * @author Alfred
+ */
 
-public class MessageInputController {
+public class MessageInputController implements ChannelViewListener {
     // AI-ÄNDRING (Claude Code) start
-    // Before: the controller wrote straight into ChatLog (log.addMessage(new Message(...))).
-    // Now it hands the text to a ChatService instead. Why: then the same controller works both
-    // offline (LocalChatService) and over the network (NetworkChatService). The message reaches
-    // ChatLog when the service gives it back through ChatObserver.onMessage (see ChatSetup), so
-    // everyone, the sender included, sees the messages in the order the server decides.
-    // The sender's name and titles are now handled by the service, which is why the Profile
-    // parameter is gone.
+    // Before: the controller wrote straight into the channel's conversation
+    // (conversation.addMessage(new Message(text, sender.getName(), sender.getTitles()))).
+    // Now it hands the text and the channel's id to a ChatService instead. Why: then the same
+    // controller works both offline (LocalChatService) and over the network (NetworkChatService).
+    // The message reaches the channel's ChatLog when the service gives it back through
+    // ChatObserver.onMessage (see ChatSetup), so everyone, the sender included, sees the messages
+    // in the order the server decides. The sender's name and titles are handled by the service,
+    // which is why the Profile parameter is gone.
     private final ChatService chat;
-    private final TextWritingWindow writingWindow;
+    private Channel channel;
 
-    public MessageInputController(ChatService chat, TextWritingWindow writingWindow) {
+    public MessageInputController(TextWritingWindow writingWindow, ChatService chat) {
         this.chat = chat;
-        this.writingWindow = writingWindow;
-        // AI-ÄNDRING (Claude Code) slut
-
-        writingWindow.getSendButton().setOnAction(e -> sendMessage());
-        writingWindow.getTextArea().addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
+        writingWindow.setOnSend(this::sendMessage);
     }
 
-    public void onKeyPressed(KeyEvent event) {
-        if (event.getCode() != KeyCode.ENTER) return;
-        if (event.isShiftDown()) writingWindow.insertLineBreak();
-        else sendMessage();
-
-        event.consume();
-    }
-
-    private void sendMessage() {
-        String text = writingWindow.getText();
-        if (!text.isEmpty()) {
-            // AI-ÄNDRING (Claude Code) start: was log.addMessage(new Message(text, sender.getName(), sender.getTitles()))
-            chat.send(text);
-            // AI-ÄNDRING (Claude Code) slut
-            writingWindow.clearText();
+    private void sendMessage(String text) {
+        // The input is disabled when no channel is open, but check anyway.
+        if (channel == null) {
+            return;
         }
+        chat.send(channel.getId(), text);
     }
+    // AI-ÄNDRING (Claude Code) slut
 
+    @Override
+    public void updateChannelChoice(Channel channel) {
+        // The channel list is briefly empty (null) when switching workspace.
+        this.channel = channel; // AI-ÄNDRING (Claude Code): keeps the Channel (for its id) instead of its chat log
+    }
 }

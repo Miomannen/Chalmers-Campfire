@@ -43,12 +43,13 @@ public class LocalChatService implements ChatService {
     }
 
     @Override
-    public void send(String text) {
+    public void send(String channelId, String text) {
+        Objects.requireNonNull(channelId, "channelId");
         Objects.requireNonNull(text, "text");
         if (observer == null) {
             throw new IllegalStateException("Not in the chat, call join() first");
         }
-        observer.onMessage(new Message(text, sender.getName(), sender.getTitles()));
+        observer.onMessage(channelId, new Message(text, sender.getName(), sender.getTitles()));
     }
 
     /**

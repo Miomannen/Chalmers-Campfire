@@ -11,10 +11,12 @@ import java.util.List;
 public interface ChatObserver {
 
     /**
-     * 
+     *
+     * @param channelId AI-ÄNDRING (Claude Code): which channel the message belongs to (Channel.getId()),
+     *                  added when main got several workspaces/channels, each with its own ChatLog
      * @param message
      */
-    void onMessage(Message message);
+    void onMessage(String channelId, Message message); // AI-ÄNDRING (Claude Code): was onMessage(Message message)
 
     /**
      *

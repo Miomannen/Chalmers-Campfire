@@ -5,10 +5,12 @@
 // =====================================================================
 package cse.chalmers.grou05.studentcommunicationapp;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatObserver;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatService;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.network.client.NetworkChatService;
 import cse.chalmers.grou05.studentcommunicationapp.network.server.ChatServer;
@@ -41,8 +43,11 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>The controller gets {@link #chatService()}, which forwards to whatever connection is active.
  * That way the connection can be replaced (for example after the Pi went down) without creating a
- * new controller. Events from the service ({@link ChatObserver}) are written into ChatLog, which
- * the chat view already listens to.
+ * new controller. Messages from the service ({@link ChatObserver}) are written into the ChatLog of
+ * the channel with the same id (searched in all the account's workspaces), which the chat view
+ * already listens to. This works because every client creates the same placeholder workspaces and
+ * channels, with the same ids. System notices (joined/left/errors) go into the channel that is
+ * open right now; the connection status and who is online are shown in the window title.
  *
  * <p>Everything here runs on the JavaFX thread (NetworkChatService gets Platform::runLater).
  *
@@ -53,7 +58,7 @@ final class ChatSetup {
     private static final String SYSTEM_SENDER = "System";
 
     private final Stage stage;
-    private final ChatLog log;
+    private final Model model;
     private final View view;
     private final Profile profile;
 
@@ -73,9 +78,9 @@ final class ChatSetup {
         }
 
         @Override
-        public void send(String text) {
+        public void send(String channelId, String text) {
             if (service != null) {
-                service.send(text);
+                service.send(channelId, text);
             } else {
                 addSystemMessage("Not connected, the message was not sent.");
             }
@@ -94,11 +99,15 @@ final class ChatSetup {
         }
     };
 
-    ChatSetup(Stage stage, ChatLog log, View view) {
+    /**
+     * @param profile the profile that chats: its name and titles are sent, and changes to it
+     *                (from the profile settings) are sent to the others
+     */
+    ChatSetup(Stage stage, Model model, View view, Profile profile) {
         this.stage = stage;
-        this.log = log;
+        this.model = model;
         this.view = view;
-        this.profile = view.getProfile();
+        this.profile = profile;
         this.lastChoice = new Choice(Mode.JOIN, profile.getName(),
                 "ws://localhost:" + ChatServer.DEFAULT_PORT, ChatServer.DEFAULT_PORT, true);
         // Changes made in the profile settings (name, titles) are sent to the others.
@@ -175,11 +184,13 @@ final class ChatSetup {
                 if (choice.hostJoins()) {
                     showChat();
                     profile.setName(choice.name());
-                    startSession(new NetworkChatService("ws://localhost:" + choice.port(), Platform::runLater),
-                            choice.name(), "Hosting on port " + choice.port());
+                    // The addresses also go in the window title, since the open channel (where
+                    // system notices are shown) may change or not exist yet.
                     List<String> addresses = LocalAddresses.webSocketAddresses(choice.port());
-                    addSystemMessage("You are hosting. Others can join with: "
-                            + (addresses.isEmpty() ? "(no network found)" : String.join("  or  ", addresses)));
+                    String joinWith = addresses.isEmpty() ? "(no network found)" : String.join("  or  ", addresses);
+                    startSession(new NetworkChatService("ws://localhost:" + choice.port(), Platform::runLater),
+                            choice.name(), "Hosting, others join with " + joinWith);
+                    addSystemMessage("You are hosting. Others can join with: " + joinWith);
                 } else {
                     showHostStatus(choice.port());
                 }
@@ -255,8 +266,26 @@ final class ChatSetup {
         stage.setTitle("Chat – " + statusText + online);
     }
 
+    /** Shows a notice in the channel that is open right now (not sent to anyone else). */
     private void addSystemMessage(String text) {
-        log.addMessage(new Message(text, SYSTEM_SENDER));
+        Channel open = model.getActiveChannel();
+        if (open != null) {
+            open.getChatlog().addMessage(new Message(text, SYSTEM_SENDER));
+        } else {
+            System.err.println("[chat] " + text);
+        }
+    }
+
+    /** The channel with this id in any of the account's workspaces, or null. */
+    private Channel findChannel(String channelId) {
+        for (Workspace workspace : model.getWorkspaces()) {
+            for (Channel channel : workspace.getAllChannels()) {
+                if (channel.getId().equals(channelId)) {
+                    return channel;
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -267,9 +296,16 @@ final class ChatSetup {
         private boolean receivedFirstUserList;
 
         @Override
-        public void onMessage(Message message) {
-            if (this == session) {
-                log.addMessage(message);
+        public void onMessage(String channelId, Message message) {
+            if (this != session) {
+                return;
+            }
+            Channel channel = findChannel(channelId);
+            if (channel != null) {
+                channel.getChatlog().addMessage(message);
+            } else {
+                // Someone else has a channel we don't have; nowhere to show it.
+                System.err.println("[chat] Message for unknown channel " + channelId + " ignored");
             }
         }
 
