@@ -2,7 +2,6 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.layout.Priority;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
