@@ -14,7 +14,7 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelView extends VBox implements HasChannelViewListeners, WorkspaceViewListener{
+public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay{
     ObservableList<Channel> channels = FXCollections.observableArrayList();
     private final List<ChannelViewListener> listeners = new ArrayList<>();
 
@@ -59,11 +59,22 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Worksp
         }
     }
 
-    @Override
+
     public void updateWorkspaceChoice(Workspace workspace) {
         channels.clear();
         channels.addAll(workspace.getAllChannels());
         listView.getSelectionModel().select(0);
         updateListeners(listView.getSelectionModel().getSelectedItem());
+    }
+
+    @Override
+    public void showChannels(List<Channel> newChannels, Channel selected) {
+        listView.getSelectionModel().clearSelection();
+        this.channels.setAll(newChannels);
+        if (selected == null) {
+            listView.getSelectionModel().selectFirst();
+        } else {
+            listView.getSelectionModel().select(selected);
+        }
     }
 }
