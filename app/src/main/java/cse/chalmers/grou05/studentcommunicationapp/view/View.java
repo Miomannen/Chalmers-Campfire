@@ -1,9 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
@@ -53,10 +51,8 @@ public class View extends StackPane {
 
     public View(Model model, Account account, Profile profile){
         this.model = model;
-
         this.account = account;
         this.profile = profile;
-
 
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getAccessibleChannels());
@@ -83,10 +79,18 @@ public class View extends StackPane {
         HBox topBar = new HBox(spacer, profileSettingsButton);
 
         HBox mainLayout = new HBox();
+        mainLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        mainLayout.setPadding(new Insets(10));
         mainLayout.setSpacing(10);
+        chatView.setMaxWidth(Double.MAX_VALUE);
+        chatView.setMaxHeight(Double.MAX_VALUE);
+        HBox.setHgrow(chatView, Priority.ALWAYS);
+
         mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
 
         VBox root = new VBox(10, topBar, mainLayout);
+        VBox.setVgrow(mainLayout, Priority.ALWAYS);
+
         root.setPadding(new Insets(10));
         this.getChildren().addAll(root);
     }
@@ -111,11 +115,6 @@ public class View extends StackPane {
         profileSettingsStage.show();
         profileSettingsStage.toFront();
     }
-
-    /*private Profile joinPlaceholderWorkspace() {
-        account.addWorkspace(workspace);
-        return account.getProfile(workspace);
-    }*/
 
     // This is a placeholder until there is a controller and a logged-in account (issue #23).
     // The wiring below should then move to the controller.
