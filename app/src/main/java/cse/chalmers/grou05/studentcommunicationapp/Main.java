@@ -4,6 +4,7 @@ import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceOrderController;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -42,6 +43,7 @@ public class Main extends Application {
     view.addChannelViewListener(messageInputController);
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay()));
+    new WorkspaceOrderController(model, view.getWorkspaceListDisplay());
 
     stage.setScene(new Scene(view, 640, 480));
     stage.show();
