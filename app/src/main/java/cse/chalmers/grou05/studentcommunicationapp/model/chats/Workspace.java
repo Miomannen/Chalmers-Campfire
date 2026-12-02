@@ -8,11 +8,6 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractH
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.NoSuchElementException;
-import java.util.Set;
 
 public class Workspace extends AbstractHandlesProfiles implements HandlesChannelAccess {
     private final String id;
@@ -64,7 +59,16 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return false;
     }
 
-    public void addChannel(Channel channel) {
+    public Channel getChannel(String channelId) throws IllegalArgumentException{
+        for (Channel channel : allChannels) {
+            if (channel.getId().equals(channelId)) {
+                return channel;
+            }
+        }
+        throw new IllegalArgumentException("No channel with id: " + channelId);
+    }
+
+    public void addChannel(Channel channel) throws IllegalArgumentException{
         if (containsChannel(channel.getId())) {
             throw new IllegalArgumentException("Channel is already in this workspace");
         }
@@ -77,7 +81,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         channelAccess.addProfile(profile);
     }
 
-    //when removing a profile you have to remove the access aswell,
+    //when removing a profile you have to remove the access as well,
     //otherwise the saved Channels are stuck under a profile that does not exist
     @Override
     public void removeProfile(Profile profile) {
@@ -86,7 +90,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     //same thing the other way: channel needs to be removed before profiles that had it saved
-    public void removeChannel(Channel channel) {
+    public void removeChannel(Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId())) {
             allChannels.remove(channel);
             channelAccess.removeChannel(channel);
@@ -101,10 +105,9 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     //Both profile and the Channel must be in the current workspace
-        ///
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
     @Override
-    public void addProfileAccess(Profile profile, Channel channel) {
+    public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
         } else if (!containsProfile(profile.getId())) {
@@ -115,7 +118,10 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     @Override
-    public void joinChannel(Profile profile, Channel channel) {
+    public void joinChannel(Profile profile, Channel channel) throws IllegalArgumentException {
+        if (!containsChannel(channel.getId()) && containsProfile(profile.getId())) {
+            throw new IllegalArgumentException("Channel does not exist in this Workspace");
+        }
         channelAccess.joinChannel(profile, channel);
     }
 
@@ -130,8 +136,11 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     @Override
-    public boolean hasAccessToChannel(Profile profile, Channel channel) {
-        return channelAccess.hasAccessToChannel(profile, channel);
+    public boolean hasProfileAccess(Profile profile, Channel channel) {
+        if(!profiles.contains(profile)){
+            return false;
+        }
+        return channelAccess.hasProfileAccess(profile, channel);
     }
 
     @Override

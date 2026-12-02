@@ -8,7 +8,7 @@ import java.util.List;
 public interface HandlesChannelAccess extends HandlesProfiles {
     public void removeChannel(Channel channel);
     public List<Profile> getPermittedProfiles(Channel channel);
-    public boolean hasAccessToChannel(Profile profile, Channel channel);
+    public boolean hasProfileAccess(Profile profile, Channel channel);
     public void grantAccess(Profile profile, Channel channel);
     public void revokeAccess(Profile profile, Channel channel);
     public List<Channel> getProfileAccess(Profile profile);

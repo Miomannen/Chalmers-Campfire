@@ -39,9 +39,8 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
         return profiles;
     }
 
-    @Override
-    public boolean hasAccessToChannel(Profile profile, Channel channel) {
-        return profileTOChannels.get(channel).contains(profile);
+    public boolean hasProfileAccess(Profile profile, Channel channel) {
+        return profileTOChannels.get(profile).contains(channel);
     }
 
     @Override
@@ -67,7 +66,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //computeIfAbsent creates the profiles Set the first time you get a new Channek, then adds Channels only
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
     @Override
-    public void addProfileAccess(Profile profile, Channel channel) {
+    public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (!profiles.contains(profile)) {
             throw new IllegalArgumentException("ChannelAccess doesn't recognize profile");
         }
@@ -77,7 +76,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //public-channels: you search the channel and join yourself
     //private-channels: can not join by yourself, you have to have been invited
     @Override
-    public void joinChannel(Profile profile, Channel channel) {
+    public void joinChannel(Profile profile, Channel channel) throws IllegalArgumentException {
         if (!channel.isPublic()) {
             throw new IllegalArgumentException("Private channels require an invite");
         }
@@ -87,8 +86,8 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //private-channels: someone who already has access invites another profile
     //works for public-channels aswell, it is not dangerous to invite someone there
     @Override
-    public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) {
-        if (!hasAccessToChannel(inviter, channel)) {
+    public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) throws IllegalArgumentException {
+        if (!hasProfileAccess(inviter, channel)) {
             throw new IllegalArgumentException("Only profiles with access to the channel can invite others");
         }
         addProfileAccess(invitee, channel);

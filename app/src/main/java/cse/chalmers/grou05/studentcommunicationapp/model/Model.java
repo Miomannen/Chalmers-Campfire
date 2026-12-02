@@ -56,7 +56,7 @@ public class Model{
 
     public void selectChannel(Channel channel) {
         if(
-                activeWorkspace.hasAccessToChannel(activeAccount.getProfile(activeWorkspace), channel)
+                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
         ){
             activeChannel = channel;
         } else {
