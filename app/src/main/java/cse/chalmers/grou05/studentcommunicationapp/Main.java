@@ -9,7 +9,6 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
@@ -31,15 +30,11 @@ public class Main extends Application {
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
     Account placeHolderAccount = getPlaceHolderAccount();
-    Workspace workspace = new Workspace("placeholder", "placeholder workspace");
-    placeHolderAccount.addWorkspace(workspace);
-    Profile profile = placeHolderAccount.getProfile(workspace);
 
     Model model = new Model(placeHolderAccount);
-    View view = new View(model, placeHolderAccount, profile);
-    MessageInputController messageInputController = new MessageInputController(view.getTextWritingWindow(), profile);
-    ProfileSettingsController profileSettingsController = new ProfileSettingsController(placeHolderAccount, profile, view.getProfileSettingsView());
-    view.addChannelViewListener(messageInputController);
+    View view = new View(model);
+    new MessageInputController(model, view.getMessageInput());
+    new ProfileSettingsController(model, view.getProfileSettingsDisplay());
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay()));
 

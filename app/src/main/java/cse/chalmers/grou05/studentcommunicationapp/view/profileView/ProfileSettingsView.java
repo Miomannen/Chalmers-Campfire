@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 // The real name comes from the Account and is only shown, it can't be changed.
 // The view only shows data and reports what the user does through the setOn... methods,
 // so that a controller can decide what happens (see issue #23).
-public class ProfileSettingsView extends VBox {
+public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay {
     private final Label title = new Label("Profile settings");
 
     private final Label realNameLabel = new Label();
@@ -66,17 +66,20 @@ public class ProfileSettingsView extends VBox {
 
     // Shows the current state of the profile. Call again after the profile has changed.
     // The profile's name is the display name in this workspace.
+    @Override
     public void showProfile(Profile profile) {
         displayNameField.setText(profile.getName());
         titles.setAll(profile.getTitles());
     }
 
     // Shows the account-wide settings (the real name and email are the same in every workspace).
+    @Override
     public void showAccount(Account account) {
         realNameLabel.setText(account.getName());
         emailField.setText(account.getEmail());
     }
 
+    @Override
     public void showError(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
@@ -89,14 +92,17 @@ public class ProfileSettingsView extends VBox {
         errorLabel.setManaged(false);
     }
 
+    @Override
     public void setOnSaveDisplayName(Consumer<String> handler) {
         onSave(saveDisplayNameButton, displayNameField, handler);
     }
 
+    @Override
     public void setOnSaveEmail(Consumer<String> handler) {
         onSave(saveEmailButton, emailField, handler);
     }
 
+    @Override
     public void setOnAddTitle(Consumer<String> handler) {
         addTitleButton.setOnAction(e -> {
             String newTitle = titleField.getText().trim();
@@ -108,6 +114,7 @@ public class ProfileSettingsView extends VBox {
         });
     }
 
+    @Override
     public void setOnRemoveTitle(Consumer<String> handler) {
         removeTitleButton.setOnAction(e -> {
             String selected = titleList.getSelectionModel().getSelectedItem();
