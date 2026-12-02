@@ -49,6 +49,12 @@ public class Model{
         return activeAccount;
     }
 
+    // The account's profile in the active workspace. Read it when it's needed instead of storing it,
+    // since it changes when the workspace does.
+    public Profile getActiveProfile(){
+        return activeAccount.getProfile(activeWorkspace);
+    }
+
     public Channel getActiveChannel(){
         return activeChannel;
     }
@@ -59,7 +65,7 @@ public class Model{
 
     // Only the channels the active profile has joined or been invited to, in the workspace's order.
     public List<Channel> getAccessibleChannels(){
-        Profile profile = activeAccount.getProfile(activeWorkspace);
+        Profile profile = getActiveProfile();
         return activeWorkspace.getAllChannels().stream()
                 .filter(channel -> activeWorkspace.hasProfileAccess(profile, channel))
                 .toList();
@@ -73,7 +79,7 @@ public class Model{
 
     public void selectChannel(Channel channel) {
         if(
-                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+                activeWorkspace.hasProfileAccess(getActiveProfile(), channel)
         ){
             activeChannel = channel;
             lastChannels.put(activeWorkspace, channel);
