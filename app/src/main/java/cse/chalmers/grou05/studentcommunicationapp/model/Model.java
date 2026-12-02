@@ -2,94 +2,64 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class Model{
-    List<Workspace> workspaces = new ArrayList<>();
+    private Account activeAccount;
+    private Workspace activeWorkspace;
+    private Channel activeChannel;
 
-    public Model(){
-        createPlaceHolderModel();
+    public Model(Account account){
+        activeAccount = account;
+
+        // getAllWorkspaces() is Map, needs a, probably unknown, existing Workspace
+        activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
+        activeChannel = null;
     }
 
     public List<Workspace> getWorkspaces(){
-      return workspaces;
+      return List.copyOf(activeAccount.getAllWorkspaces().keySet());
+    }
+    public Workspace getActiveWorkspace(){
+        return activeWorkspace;
     }
 
-    public void createPlaceHolderModel(){
-        createPlaceHolderWorkspaces(5);
+    public void selectWorkspace(Workspace workspace){
+        if(Objects.equals(activeWorkspace.getId(), workspace.getId())){
+            return;
+        } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){  /// note: this will fail if we ever check against a copy of the object
+            activeWorkspace = workspace;
+            activeChannel = null;
+        } else {
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of workspace " + workspace.getId());
+        }
     }
 
-    public void createPlaceHolderWorkspaces(int amount){
-      for (int i = 0; i < amount; i++) {
-          workspaces.add(getPlaceHolderWorkspace("" + i, "workspace " + i, 5- i));
-      }
+    public void addWorkspace(Workspace workspace){
+        activeAccount.addWorkspace(workspace);
     }
 
-    public Workspace getPlaceHolderWorkspace(String id, String name, int channelAmount){
-      Workspace workspace = new Workspace(id, name);
-      for (int i = 0; i < channelAmount; i++) {
-        workspace.addChannel( new Channel("" + i, workspace.getId() + ": Channel " + i, true));
-      }
-      return workspace;
+    public Account getActiveAccount(){
+        return activeAccount;
+    }
+
+    public Channel getActiveChannel(){
+        return activeChannel;
+    }
+
+    public List<Channel> getChannels(){
+        return List.copyOf(activeWorkspace.getAllChannels());
+    }
+
+    public void selectChannel(Channel channel) {
+        if(
+                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+        ){
+            activeChannel = channel;
+        } else {
+            throw new NullPointerException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
+        }
     }
 }
-
-
-
-/*
-
-Old implementation:
-
-
-public class Model {
-   In pixels, measured from the top-left corner of the window.
-  public record Position(float x, float y) {
-    public Position moveBy(Velocity velocity, float dt) {
-      return new Position(x + velocity.x() * dt, y + velocity.y() * dt);
-    }
-  }
-
-  /** In pixels per second.
-  public record Velocity(float x, float y) {}
-
-  /** In pixels.
-  public record Size(int width, int height) {}
-
-  private Position position;
-  private Velocity velocity;
-  private final Size size;
-
-  public Model() {
-    this(new Position(100, 100), new Velocity(0, 0), new Size(200, 150));
-  }
-
-  public Model(Position position, Velocity velocity, Size size) {
-    this.position = position;
-    this.velocity = velocity;
-    this.size = size;
-  }
-
-  /** Advances the simulation by {@code dt} seconds.
-  public void update(float dt) {
-    position = position.moveBy(velocity, dt);
-  }
-
-  public void setVelocity(Velocity velocity) {
-    this.velocity = velocity;
-  }
-
-  public Position getPosition() {
-    return position;
-  }
-
-  public Velocity getVelocity() {
-    return velocity;
-  }
-
-  public Size getSize() {
-    return size;
-  }
-}
-*/
