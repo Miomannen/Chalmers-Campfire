@@ -54,6 +54,10 @@ public class Main extends Application {
     Account account = new MainAccount("1", "Account 1");
     for(Workspace w : generatePlaceholderWorkspaces(5)){
       account.addWorkspace(w);
+      // Being public doesn't give access, so the placeholder profile has to join the channels.
+      for(Channel c : w.getAllChannels()){
+        w.joinChannel(account.getProfile(w), c);
+      }
     }
     return account;
   }

@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
@@ -12,7 +13,7 @@ import javafx.scene.layout.StackPane;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class TextWritingWindow extends StackPane {
+public class TextWritingWindow extends StackPane  {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
 

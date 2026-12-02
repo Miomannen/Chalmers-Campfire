@@ -60,17 +60,17 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
     }
 
 
-    public void updateWorkspaceChoice(Workspace workspace) {
+    /*public void updateWorkspaceChoice(Workspace workspace) {
         channels.clear();
         channels.addAll(workspace.getAllChannels());
         listView.getSelectionModel().select(0);
         updateListeners(listView.getSelectionModel().getSelectedItem());
-    }
+    }*/
 
     @Override
     public void showChannels(List<Channel> newChannels, Channel selected) {
         listView.getSelectionModel().clearSelection();
-        this.channels.setAll(newChannels);
+        channels.setAll(newChannels);
         if (selected == null) {
             listView.getSelectionModel().selectFirst();
         } else {
