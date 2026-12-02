@@ -16,7 +16,6 @@ public class ChatWindow extends VBox {
 
         this.setPadding(new Insets(20)); // padding ontop of chat-window
         this.setSpacing(spacing);
-        this.setAlignment(Pos.BOTTOM_RIGHT);
         this.setMaxHeight(Double.MAX_VALUE);
 
         chatLogWindow = new ChatLogWindow(conversation);
