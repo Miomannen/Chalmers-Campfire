@@ -5,6 +5,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
@@ -20,11 +21,14 @@ public class TextWritingWindow extends StackPane {
 
     public TextWritingWindow() {
         this.setMaxHeight(Region.USE_PREF_SIZE);
-        this.setPrefSize(500, 150);
+        textArea.setMinWidth(0);
 
-        textArea.setPrefSize(500, 200);
+        textArea.setPrefRowCount(1);
         textArea.setWrapText(true);
-
+        textArea.textProperty().addListener((obs, oldText, newText) -> {
+            int lines = Math.max(1, newText.split("\\R", -1).length);
+            textArea.setPrefRowCount(Math.min(lines, 15)); // cap growth; extra text can scroll
+        });
         // Never let the text area squeeze the button so small that "Send" turns into "...".
         sendButton.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -33,6 +37,7 @@ public class TextWritingWindow extends StackPane {
 
         HBox row = new HBox(textArea, sendButton);
         row.setSpacing(10);
+        HBox.setHgrow(textArea, Priority.ALWAYS);
 
         this.getChildren().addAll(row);
     }
