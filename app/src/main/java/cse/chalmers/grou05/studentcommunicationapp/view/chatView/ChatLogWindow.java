@@ -13,20 +13,19 @@ import javafx.scene.layout.VBox;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
-public class ChatLogWindow extends StackPane implements ChatLogListener, ChannelViewListener {
+public class ChatLogWindow extends StackPane implements ChatLogListener {
     // Needs to both read messages and listen for new ones.
     private ObservableConversation conversation;
     private final VBox messageBox = new VBox(15);
     private final ScrollPane scrollPane = new ScrollPane(messageBox);
 
     public ChatLogWindow(ObservableConversation conversation) {
+        this.setMaxHeight(Double.MAX_VALUE);
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);
 
         // Scroll to the newest message whenever the list grows.
         messageBox.heightProperty().addListener((obs, oldHeight, newHeight) -> scrollPane.setVvalue(1.0));
-
-        setPrefSize(200, 200);
         getChildren().add(scrollPane);
 
         showConversation(conversation);
@@ -56,11 +55,5 @@ public class ChatLogWindow extends StackPane implements ChatLogListener, Channel
         for (Message message : conversation.getMessages()) {
             messageBox.getChildren().add(new MessageView(message));
         }
-    }
-
-    @Override
-    public void updateChannelChoice(Channel channel) {
-        // The channel list is briefly empty (null) when switching workspace.
-        showConversation(channel == null ? null : channel.getChatlog());
     }
 }

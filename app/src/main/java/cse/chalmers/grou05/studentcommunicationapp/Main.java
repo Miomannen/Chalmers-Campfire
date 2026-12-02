@@ -1,8 +1,11 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
+import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
