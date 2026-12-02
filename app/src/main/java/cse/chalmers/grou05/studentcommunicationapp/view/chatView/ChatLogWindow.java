@@ -1,6 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
-import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
@@ -23,18 +22,14 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
 
         // Scroll to the newest message whenever the list grows.
         messageBox.heightProperty().addListener((obs, oldHeight, newHeight) -> scrollPane.setVvalue(1.0));
-
         getChildren().add(scrollPane);
 
         showConversation(conversation);
-        scrollToBottom();
-
     }
 
     @Override
     public void onMessageAdded(Message message) {
         messageBox.getChildren().add(new MessageView(message));
-        scrollToBottom();
     }
 
     public void detach() {
@@ -56,15 +51,5 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         for (Message message : conversation.getMessages()) {
             messageBox.getChildren().add(new MessageView(message));
         }
-    }
-
-    private void scrollToBottom() {
-        Platform.runLater(() -> {
-            messageBox.applyCss();
-            messageBox.layout();
-            scrollPane.applyCss();
-            scrollPane.layout();
-            scrollPane.setVvalue(scrollPane.getVmax());
-        });
     }
 }

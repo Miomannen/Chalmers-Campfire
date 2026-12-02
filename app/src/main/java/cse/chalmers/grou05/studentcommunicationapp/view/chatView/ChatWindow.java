@@ -2,9 +2,8 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
 public class ChatWindow extends VBox implements ConversationDisplay {
@@ -19,7 +18,6 @@ public class ChatWindow extends VBox implements ConversationDisplay {
 
         this.setPadding(new Insets(20)); // padding ontop of chat-window
         this.setSpacing(spacing);
-        this.setAlignment(Pos.BOTTOM_RIGHT);
         this.setMaxHeight(Double.MAX_VALUE);
 
         chatLogWindow = new ChatLogWindow(null);
@@ -27,7 +25,6 @@ public class ChatWindow extends VBox implements ConversationDisplay {
 
         this.getChildren().addAll(titleLabel, chatLogWindow, textWritingWindow);
         VBox.setVgrow(chatLogWindow, Priority.ALWAYS);
-        titleLabel.setMaxWidth(Double.MAX_VALUE);
     }
 
     @Override

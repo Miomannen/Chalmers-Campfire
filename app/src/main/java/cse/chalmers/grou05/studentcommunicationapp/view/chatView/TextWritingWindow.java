@@ -22,7 +22,6 @@ public class TextWritingWindow extends StackPane implements MessageInput {
     public TextWritingWindow() {
         this.setMaxHeight(Region.USE_PREF_SIZE);
         textArea.setMinWidth(0);
-        textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
 
         textArea.setPrefRowCount(1);
         textArea.setWrapText(true);
@@ -30,8 +29,6 @@ public class TextWritingWindow extends StackPane implements MessageInput {
             int lines = Math.max(1, newText.split("\\R", -1).length);
             textArea.setPrefRowCount(Math.min(lines, 15)); // cap growth; extra text can scroll
         });
-
-        Button sendButton = new Button("Send");
         // Never let the text area squeeze the button so small that "Send" turns into "...".
         sendButton.setMinWidth(Region.USE_PREF_SIZE);
 
