@@ -40,24 +40,32 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     }
 
     public boolean hasProfileAccess(Profile profile, Channel channel) {
+        if((profile == null) || channel == null){
+            return false;
+        }
         return profileTOChannels.get(profile).contains(channel);
     }
 
     @Override
-    public void grantAccess(Profile profile, Channel channel) {
-        profileTOChannels.get(profile).add(channel);
-    }
-
-    @Override
     public void revokeAccess(Profile profile, Channel channel) {
-        profileTOChannels.get(profile).remove(channel);
+        if (profile == null) {
+            throw new IllegalArgumentException("profile is null");
+        } else if (channel == null) {
+            throw new IllegalArgumentException("channel is null");
+        } else {
+            profileTOChannels.get(profile).remove(channel);
+        }
     }
 
     //getOrDfault so that we get an empty list instead of null if the profile has a few channels.
     //List.copOf so that no one can change access through the list they receive
     @Override
     public List<Channel> getProfileAccess(Profile profile) {
-        return List.copyOf(profileTOChannels.getOrDefault(profile, Set.of()));
+        if (profile == null) {
+            throw new IllegalArgumentException("profile is null");
+        } else {
+            return List.copyOf(profileTOChannels.getOrDefault(profile, Set.of()));
+        }
     }
 
 
@@ -87,8 +95,14 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //works for public-channels aswell, it is not dangerous to invite someone there
     @Override
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) throws IllegalArgumentException {
-        if (!hasProfileAccess(inviter, channel)) {
-            throw new IllegalArgumentException("Only profiles with access to the channel can invite others");
+        if (invitee == null) {
+            throw new IllegalArgumentException("profile is null");
+        } else if (channel == null) {
+            throw new IllegalArgumentException("channel is null");
+        } else {
+            if (!hasProfileAccess(inviter, channel)) {
+                throw new IllegalArgumentException("Only profiles with access to the channel can invite others");
+            }
         }
         addProfileAccess(invitee, channel);
     }

@@ -9,7 +9,6 @@ public interface HandlesChannelAccess extends HandlesProfiles {
     public void removeChannel(Channel channel);
     public List<Profile> getPermittedProfiles(Channel channel);
     public boolean hasProfileAccess(Profile profile, Channel channel);
-    public void grantAccess(Profile profile, Channel channel);
     public void revokeAccess(Profile profile, Channel channel);
     public List<Channel> getProfileAccess(Profile profile);
     public void addProfileAccess(Profile profile, Channel channel);

@@ -144,11 +144,6 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     @Override
-    public void grantAccess(Profile profile, Channel channel) {
-        channelAccess.grantAccess(profile, channel);
-    }
-
-    @Override
     public void revokeAccess(Profile profile, Channel channel) {
         channelAccess.revokeAccess(profile, channel);
     }

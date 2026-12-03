@@ -60,7 +60,6 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         listeners.remove(listener);
     }
 
-    @Override
     public void updateListeners(Channel channel) {
         for(ChannelViewListener l: listeners){
             l.updateChannelChoice(channel);
