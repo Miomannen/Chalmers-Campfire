@@ -67,6 +67,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     public boolean canPost(Profile profile, Channel channel){
         boolean hasAccess = channelAccess.hasProfileAccess(profile, channel);
         boolean isActive = (channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE);
+        System.out.println(hasAccess && isActive);
         return  hasAccess && isActive;
     }
 
