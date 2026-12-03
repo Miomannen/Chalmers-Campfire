@@ -52,6 +52,8 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
             throw new IllegalArgumentException("profile is null");
         } else if (channel == null) {
             throw new IllegalArgumentException("channel is null");
+        } else if (!profileTOChannels.containsKey(profile)){
+            throw new IllegalArgumentException("profile not in space");
         } else {
             profileTOChannels.get(profile).remove(channel);
         }
