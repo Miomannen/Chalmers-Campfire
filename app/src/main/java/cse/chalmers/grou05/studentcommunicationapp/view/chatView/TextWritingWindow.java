@@ -8,6 +8,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.Text;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -25,10 +26,17 @@ public class TextWritingWindow extends StackPane implements MessageInput {
 
         textArea.setPrefRowCount(1);
         textArea.setWrapText(true);
+
+        // Listeners for recalculating the textwindow size when you write
         textArea.textProperty().addListener((obs, oldText, newText) -> {
-            int lines = Math.max(1, newText.split("\\R", -1).length);
-            textArea.setPrefRowCount(Math.min(lines, 15)); // cap growth; extra text can scroll
+            updateTextAreaHeight();
         });
+        // Listeners for recalculating the textwindow size when window is scaled
+        textArea.widthProperty().addListener((obs, oldWidth, newWidth) -> {
+            updateTextAreaHeight();
+        });
+        textArea.fontProperty().addListener((obs, oldFont, newFont) -> updateTextAreaHeight());
+
         // Never let the text area squeeze the button so small that "Send" turns into "...".
         sendButton.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -41,6 +49,20 @@ public class TextWritingWindow extends StackPane implements MessageInput {
 
         this.getChildren().addAll(row);
     }
+
+    private void updateTextAreaHeight() {
+        Text text = new Text(textArea.getText());
+        text.setFont(textArea.getFont());
+        text.setWrappingWidth(textArea.getWidth());
+
+        double textHeight = text.getLayoutBounds().getHeight();
+        double lineHeight = new Text("A").getLayoutBounds().getHeight();
+
+        int lines = Math.max(1, (int) Math.round(textHeight / lineHeight));
+
+        textArea.setPrefRowCount(Math.min(lines, 15));
+    }
+
     // The handler is called with the trimmed text whenever the user sends a non-empty message
     @Override
     public void setOnSend(Consumer<String> handler) {
