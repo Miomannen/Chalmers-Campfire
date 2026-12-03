@@ -1,6 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats.channel;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

@@ -1,8 +1,9 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
@@ -53,7 +54,7 @@ public class WorkspaceControllerTest {
         Channel last = first.getAllChannels().get(1);
         model.selectChannel(last);
         controller.updateWorkspaceChoice(second);
-        first.removeProfileAccess(account.getProfile(first), last);
+        first.revokeAccess(account.getProfile(first), last);
 
         controller.updateWorkspaceChoice(first);
 

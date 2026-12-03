@@ -1,7 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
