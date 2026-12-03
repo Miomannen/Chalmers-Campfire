@@ -2,9 +2,13 @@ package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -84,7 +88,7 @@ class MainAccountTest {
 
         account.moveWorkspace(c, 0);
 
-        assertEquals(profile, account.getProfile(c));
+        assertSame(profile, account.getProfile(c));
     }
 
     @Test
@@ -113,5 +117,74 @@ class MainAccountTest {
         MainAccount account = accountInThreeWorkspaces();
 
         assertThrows(UnsupportedOperationException.class, () -> account.getAllWorkspaces().clear());
+    }
+
+    @Test
+    void movingToTheSameIndexKeepsOrder() {
+        MainAccount account = accountInThreeWorkspaces();
+
+        account.moveWorkspace(a, 0);
+        account.moveWorkspace(b, 1);
+        account.moveWorkspace(c, 2);
+
+        assertOrder(account, a, b, c);
+    }
+
+    @Test
+    void addingWorkspaceAddsTheProfileToBoth() {
+        MainAccount account = new MainAccount("1", "Alice");
+
+        account.addWorkspace(a);
+
+        assertOrder(account, a);
+        assertTrue(a.containsProfile(account.getProfile(a).getId()));
+    }
+
+    @Test
+    void removingWorkspaceRemovesTheProfileFromBoth() {
+        MainAccount account = accountInThreeWorkspaces();
+        Profile profile = account.getProfile(b);
+
+        account.removeWorkspace(b);
+
+        assertOrder(account, a, c);
+        assertFalse(b.containsProfile(profile.getId()));
+    }
+
+    @Test
+    void addingTwiceThrowsAndKeepsState() {
+        MainAccount account = accountInThreeWorkspaces();
+        Profile profile = account.getProfile(a);
+
+        assertThrows(IllegalArgumentException.class, () -> account.addWorkspace(a));
+
+        assertOrder(account, a, b, c);
+        assertSame(profile, account.getProfile(a));
+        assertTrue(a.containsProfile(profile.getId()));
+    }
+
+    @Test
+    void removingTwiceThrowsAndKeepsState() {
+        MainAccount account = accountInThreeWorkspaces();
+        account.removeWorkspace(b);
+
+        assertThrows(IllegalArgumentException.class, () -> account.removeWorkspace(b));
+
+        assertOrder(account, a, c);
+    }
+
+    @Test
+    void hasWorkspaceChecksTheId() {
+        MainAccount account = accountInThreeWorkspaces();
+
+        assertTrue(account.hasWorkspace("a"));
+        assertFalse(account.hasWorkspace("x"));
+    }
+
+    @Test
+    void getProfileThrowsWhenNotMember() {
+        MainAccount account = accountInThreeWorkspaces();
+
+        assertThrows(NoSuchElementException.class, () -> account.getProfile(new Workspace("x", "X")));
     }
 }

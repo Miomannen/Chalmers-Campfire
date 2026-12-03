@@ -62,8 +62,10 @@ public class Model{
     }
 
     private void notifyWorkspacesChanged(){
+        // One unmodifiable list, so it's safe to share between the listeners.
+        List<Workspace> workspaces = getWorkspaces();
         for (WorkspacesListener listener : workspacesListeners){
-            listener.onWorkspacesChanged(getWorkspaces());
+            listener.onWorkspacesChanged(workspaces);
         }
     }
 

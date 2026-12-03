@@ -32,6 +32,7 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, Wo
         workspaces.addAll(modelWorkspaces);
         listView.setItems(workspaces);
         listView.setCellFactory(list -> new WorkspaceCell((workspace, index) -> onMoveWorkspace.accept(workspace, index)));
+        new DragAutoScroller(listView);
         listView.setPlaceholder(new Label("No workspaces"));
         Label title = new Label(viewTitle);
         VBox.setVgrow(listView, Priority.ALWAYS);

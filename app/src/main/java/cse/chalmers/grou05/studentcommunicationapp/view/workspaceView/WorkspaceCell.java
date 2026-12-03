@@ -17,6 +17,8 @@ class WorkspaceCell extends ListCell<Workspace> {
     private static final String DROP_BELOW_STYLE = "-fx-border-color: transparent transparent #1a73e8 transparent; -fx-border-width: 2;";
 
     private final BiConsumer<Workspace, Integer> onMove;
+    // Stored when the drag starts, since the cell can get another workspace if the list is scrolled during the drag.
+    private Workspace dragged;
 
     WorkspaceCell(BiConsumer<Workspace, Integer> onMove) {
         this.onMove = onMove;
@@ -30,6 +32,7 @@ class WorkspaceCell extends ListCell<Workspace> {
         setOnDragOver(this::showDropPosition);
         setOnDragExited(e -> setStyle(null));
         setOnDragDropped(this::drop);
+        setOnDragDone(e -> dragged = null);
     }
 
     @Override
@@ -51,10 +54,11 @@ class WorkspaceCell extends ListCell<Workspace> {
         if (isEmpty() || event.getButton() != MouseButton.PRIMARY) {
             return;
         }
+        dragged = getItem();
         Dragboard dragboard = startDragAndDrop(TransferMode.MOVE);
-        // A drag needs some content to start. The moved workspace is read from the dragged cell.
+        // A drag needs some content to start. The moved workspace is read from the cell where the drag started.
         ClipboardContent content = new ClipboardContent();
-        content.putString(getItem().getName());
+        content.putString(dragged.getName());
         dragboard.setContent(content);
         dragboard.setDragView(snapshot(null, null));
         event.consume();
@@ -75,13 +79,13 @@ class WorkspaceCell extends ListCell<Workspace> {
         if (!isWorkspaceFromThisList(event)) {
             return;
         }
-        WorkspaceCell source = (WorkspaceCell) event.getGestureSource();
-        int from = source.getIndex();
+        Workspace workspace = ((WorkspaceCell) event.getGestureSource()).dragged;
+        int from = getListView().getItems().indexOf(workspace);
         int to = dropIndex(event, from);
         event.setDropCompleted(true);
         event.consume();
         if (to != from) {
-            onMove.accept(source.getItem(), to);
+            onMove.accept(workspace, to);
         }
     }
 
@@ -99,6 +103,6 @@ class WorkspaceCell extends ListCell<Workspace> {
 
     private boolean isWorkspaceFromThisList(DragEvent event) {
         return event.getGestureSource() instanceof WorkspaceCell source
-                && source.getListView() == getListView() && !source.isEmpty();
+                && source.getListView() == getListView() && source.dragged != null;
     }
 }
