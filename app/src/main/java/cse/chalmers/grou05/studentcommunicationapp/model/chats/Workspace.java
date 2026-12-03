@@ -19,11 +19,17 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     //it is a Set and not one lone Channel, otherwise every new Channel would overwrite the older. 
     //all public Channels are in allChannels, so searching is there and not here
 
-    private final HandlesChannelAccess channelAccess = new ChannelAccess();
+    private final HandlesChannelAccess channelAccess;
 
     public Workspace(String id, String name) {
+        this(id, name, new ChannelAccess());
+    }
+
+    //package-private so that tests can prepare the access
+    Workspace(String id, String name, HandlesChannelAccess channelAccess) {
         this.id = id;
         this.name = name;
+        this.channelAccess = channelAccess;
     }
 
     public String getId() {
@@ -146,6 +152,16 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     @Override
     public void revokeAccess(Profile profile, Channel channel) {
         channelAccess.revokeAccess(profile, channel);
+    }
+
+    @Override
+    public boolean isAdmin(Profile profile, Channel channel) {
+        return channelAccess.isAdmin(profile, channel);
+    }
+
+    @Override
+    public void promoteToAdmin(Profile admin, Profile member, Channel channel) {
+        channelAccess.promoteToAdmin(admin, member, channel);
     }
 
     @Override
