@@ -43,7 +43,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
         if((profile == null) || channel == null){
             return false;
         }
-        return profileTOChannels.get(profile).contains(channel);
+        return profileTOChannels.getOrDefault(profile, Set.of()).contains(channel);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
         } else if (channel == null) {
             throw new IllegalArgumentException("channel is null");
         } else {
-            profileTOChannels.get(profile).remove(channel);
+            profileTOChannels.getOrDefault(profile, Set.of()).remove(channel);
         }
     }
 
