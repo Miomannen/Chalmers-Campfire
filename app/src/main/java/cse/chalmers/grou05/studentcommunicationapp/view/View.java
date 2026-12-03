@@ -9,6 +9,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.geometry.Insets;
@@ -109,6 +110,8 @@ public class View extends StackPane {
     public MessageInput getMessageInput(){return chatView.getTextWritingWindow();}
 
     public ConversationDisplay getConversationDisplay(){return chatView;}
+
+    public WorkspaceListDisplay getWorkspaceListDisplay(){return workspaceView;}
 
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
 
