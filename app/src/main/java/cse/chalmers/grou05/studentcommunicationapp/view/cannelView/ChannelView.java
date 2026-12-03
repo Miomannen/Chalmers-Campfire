@@ -26,6 +26,7 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
     public ChannelView(List<Channel> workspaceChannels){
         channels.addAll(workspaceChannels);
         listView.setItems(channels);
+        listView.setPlaceholder(new Label("No joined channels"));
         Label title = new Label(viewTitle);
 
         VBox.setVgrow(listView, Priority.ALWAYS);
