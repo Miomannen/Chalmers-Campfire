@@ -1,11 +1,15 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+
+import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLogListener;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 

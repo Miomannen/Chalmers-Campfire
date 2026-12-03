@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
+import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLogListener;
 import org.junit.jupiter.api.Test;
 
 class ChatLogTest {
