@@ -2,7 +2,10 @@ package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -13,6 +16,7 @@ public class MainAccount implements Account {
     private final String id;
     private final String name;
     private String email;
+    // LinkedHashMap keeps the order the workspaces were joined in.
     private final Map<Workspace, Profile> workspaces;
 
     // Very simple check: something@something.something, no spaces. Good enough to catch typos.
@@ -22,7 +26,7 @@ public class MainAccount implements Account {
         this.id = id;
         this.name = name;
         this.email = "";
-        this.workspaces = new HashMap<>();
+        this.workspaces = new LinkedHashMap<>();
     }
 
     public MainAccount(String id, String name, String email) {
@@ -75,7 +79,8 @@ public class MainAccount implements Account {
 
     @Override
     public Map<Workspace, Profile> getAllWorkspaces() {
-        return Map.copyOf(workspaces);
+        // Not Map.copyOf, it doesn't keep the order.
+        return Collections.unmodifiableMap(new LinkedHashMap<>(workspaces));
     }
 
     // You get a new profile for each workspace you join, with the account's name as the initial name
@@ -90,6 +95,27 @@ public class MainAccount implements Account {
         Profile profile = new Profile(UUID.randomUUID().toString(), this.name);
         workspaces.put(workspace, profile);
         workspace.addProfile(profile);
+    }
+
+    // The order of the map is the order of the list, so every workspace is put back in the new order.
+    @Override
+    public void moveWorkspace(Workspace workspace, int newIndex) {
+        if (!workspaces.containsKey(workspace)) {
+            throw new IllegalArgumentException("Account is not a member of this workspace");
+        }
+        if (newIndex < 0 || newIndex >= workspaces.size()) {
+            throw new IndexOutOfBoundsException("No position in the workspace list: " + newIndex);
+        }
+        List<Workspace> order = new ArrayList<>(workspaces.keySet());
+        order.remove(workspace);
+        order.add(newIndex, workspace);
+
+        Map<Workspace, Profile> reordered = new LinkedHashMap<>();
+        for (Workspace w : order) {
+            reordered.put(w, workspaces.get(w));
+        }
+        workspaces.clear();
+        workspaces.putAll(reordered);
     }
 
    // remove() returns the profile that was removed (or null if you weren't a member),

@@ -1,23 +1,21 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
+import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 
 public class ProfileSettingsController {
-    private final Account account;
-    private final Profile profile;
-    private final ProfileSettingsView view;
+    // The profile is read from the model on each change, so it always belongs to the active workspace.
+    private final Model model;
+    private final ProfileSettingsDisplay view;
 
     /**
      * Controller for the profile settings window.
-     * Registers handlers on the {@link ProfileSettingsView} and applies the user's
-     * changes to the {@link Account} and {@link Profile}.
+     * Registers handlers on the {@link ProfileSettingsDisplay} and applies the user's
+     * changes to the active account and profile in the {@link Model}.
      * @author Alfred
      */
-    public ProfileSettingsController(Account account, Profile profile, ProfileSettingsView view) {
-        this.account = account;
-        this.profile = profile;
+    public ProfileSettingsController(Model model, ProfileSettingsDisplay view) {
+        this.model = model;
         this.view = view;
 
         view.setOnSaveDisplayName(this::saveDisplayName);
@@ -27,31 +25,31 @@ public class ProfileSettingsController {
     }
 
     private void saveDisplayName(String displayName) {
-        profile.setName(displayName);
-        view.showProfile(profile);
+        model.getActiveProfile().setName(displayName);
+        view.showProfile(model.getActiveProfile());
     }
 
     private void saveEmail(String email) {
-        try {account.setEmail(email);
+        try {model.getActiveAccount().setEmail(email);
         } catch (IllegalArgumentException e) {
             view.showError(e.getMessage());
         }
-        view.showAccount(account);
+        view.showAccount(model.getActiveAccount());
     }
 
     private void addTitle(String title) {
-        try {profile.addTitle(title);
+        try {model.getActiveProfile().addTitle(title);
         } catch (IllegalArgumentException e) {
             view.showError(e.getMessage());
         }
-        view.showProfile(profile);
+        view.showProfile(model.getActiveProfile());
     }
 
     private void removeTitle(String title) {
-        try {profile.removeTitle(title);
+        try {model.getActiveProfile().removeTitle(title);
         } catch (IllegalArgumentException e) {
             view.showError(e.getMessage());
         }
-        view.showProfile(profile);
+        view.showProfile(model.getActiveProfile());
     }
 }
