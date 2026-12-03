@@ -74,6 +74,8 @@ public class MessageInputControllerTest {
         return channel;
     }
 
+
+
     private static class FakeInput implements MessageInput {
         Consumer<String> onSend;
 
