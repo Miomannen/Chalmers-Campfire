@@ -6,6 +6,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsForm;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +14,8 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+// The rules for what is valid are tested in ModelTest, ProfileTest and MainAccountTest.
+// These tests check that the controller passes the form on and updates the view correctly.
 public class ProfileSettingsControllerTest {
     private final Account account = new MainAccount("1", "Account");
     private final Workspace first = new Workspace("a", "A");
@@ -33,72 +36,96 @@ public class ProfileSettingsControllerTest {
     }
 
     @Test
-    public void displayNameOnlyChangesInTheActiveWorkspace() {
-        model.selectWorkspace(second);
+    public void saveAppliesAllFields() {
+        firstProfile.addTitle("Student");
 
-        settings.onSaveDisplayName.accept("New name");
+        save("New name", "a@example.com", List.of("Student", "Teacher"));
 
-        assertEquals("New name", secondProfile.getName());
-        assertEquals("Account", firstProfile.getName());
-        assertSame(secondProfile, settings.profile);
+        assertEquals("New name", firstProfile.getName());
+        assertEquals("a@example.com", account.getEmail());
+        assertEquals(List.of("Student", "Teacher"), firstProfile.getTitles());
+        assertNull(settings.error);
+        assertTrue(settings.saved);
+        assertSame(firstProfile, settings.profile);
+        assertSame(account, settings.account);
     }
 
     @Test
-    public void titlesOnlyChangeInTheActiveWorkspace() {
+    public void invalidEmailSavesNothing() {
+        firstProfile.addTitle("Student");
+
+        save("New name", "not an email", List.of("Teacher"));
+
+        assertNotNull(settings.error);
+        assertFalse(settings.saved);
+        assertEquals("", account.getEmail());
+        assertEquals("Account", firstProfile.getName());
+        assertEquals(List.of("Student"), firstProfile.getTitles());
+        // The view isn't refreshed, so the user's edits stay in the fields.
+        assertNull(settings.profile);
+        assertNull(settings.account);
+    }
+
+    @Test
+    public void titlesOnlyChangeWhenSaved() {
+        firstProfile.addTitle("Student");
+
+        // Removing "Student" and adding "Teacher" in the view only changes the form, not the profile.
+        // A rejected save (empty display name) must not apply the title changes either.
+        save(" ", "", List.of("Teacher"));
+        assertEquals(List.of("Student"), firstProfile.getTitles());
+
+        save("Account", "", List.of("Teacher"));
+        assertEquals(List.of("Teacher"), firstProfile.getTitles());
+    }
+
+    @Test
+    public void onlyTheActiveWorkspaceProfileChanges() {
         firstProfile.addTitle("Student");
         secondProfile.addTitle("Student");
         model.selectWorkspace(second);
 
-        settings.onAddTitle.accept("Teacher");
-        settings.onRemoveTitle.accept("Student");
+        save("New name", "", List.of("Teacher"));
 
+        assertEquals("New name", secondProfile.getName());
         assertEquals(List.of("Teacher"), secondProfile.getTitles());
+        assertEquals("Account", firstProfile.getName());
         assertEquals(List.of("Student"), firstProfile.getTitles());
+        assertSame(secondProfile, settings.profile);
     }
 
     @Test
     public void emailIsTheSameInEveryWorkspace() {
-        settings.onSaveEmail.accept("a@example.com");
+        save("Account", "a@example.com", List.of());
         model.selectWorkspace(second);
 
         assertEquals("a@example.com", model.getActiveAccount().getEmail());
     }
 
-    @Test
-    public void invalidEmailShowsError() {
-        settings.onSaveEmail.accept("not an email");
-
-        assertNotNull(settings.error);
-        assertEquals("", account.getEmail());
+    private void save(String displayName, String email, List<String> titles) {
+        settings.onSave.accept(new ProfileSettingsForm(displayName, email, titles));
     }
 
     private static class FakeSettings implements ProfileSettingsDisplay {
         Profile profile;
+        Account account;
         String error;
-        Consumer<String> onSaveDisplayName;
-        Consumer<String> onSaveEmail;
-        Consumer<String> onAddTitle;
-        Consumer<String> onRemoveTitle;
+        boolean saved;
+        Consumer<ProfileSettingsForm> onSave;
 
         @Override
         public void showProfile(Profile profile) { this.profile = profile; }
 
         @Override
-        public void showAccount(Account account) { }
+        public void showAccount(Account account) { this.account = account; }
 
         @Override
         public void showError(String message) { this.error = message; }
 
         @Override
-        public void setOnSaveDisplayName(Consumer<String> handler) { this.onSaveDisplayName = handler; }
+        public void showSaved() { this.saved = true; }
 
         @Override
-        public void setOnSaveEmail(Consumer<String> handler) { this.onSaveEmail = handler; }
-
-        @Override
-        public void setOnAddTitle(Consumer<String> handler) { this.onAddTitle = handler; }
-
-        @Override
-        public void setOnRemoveTitle(Consumer<String> handler) { this.onRemoveTitle = handler; }
+        public void setOnSave(Consumer<ProfileSettingsForm> handler) { this.onSave = handler; }
     }
 }

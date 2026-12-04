@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -41,5 +42,53 @@ class ProfileTest {
         Profile profile = new Profile("1", "Alice");
 
         assertThrows(IllegalArgumentException.class, () -> profile.removeTitle("TA"));
+    }
+
+    @Test
+    void nameIsStripped() {
+        Profile profile = new Profile("1", "Alice");
+
+        profile.setName("  Bob ");
+
+        assertEquals("Bob", profile.getName());
+    }
+
+    @Test
+    void emptyNameThrowsAndKeepsOldName() {
+        Profile profile = new Profile("1", "Alice");
+
+        assertThrows(IllegalArgumentException.class, () -> profile.setName("   "));
+        assertThrows(IllegalArgumentException.class, () -> profile.setName(null));
+        assertThrows(IllegalArgumentException.class, () -> new Profile("2", ""));
+        assertEquals("Alice", profile.getName());
+    }
+
+    @Test
+    void emptyTitleThrows() {
+        Profile profile = new Profile("1", "Alice");
+
+        assertThrows(IllegalArgumentException.class, () -> profile.addTitle(" "));
+        assertTrue(profile.getTitles().isEmpty());
+    }
+
+    @Test
+    void setTitlesReplacesAllInOrder() {
+        Profile profile = new Profile("1", "Alice");
+        profile.addTitle("TA");
+
+        profile.setTitles(List.of(" Teacher", "Student"));
+
+        assertEquals(List.of("Teacher", "Student"), profile.getTitles());
+    }
+
+    @Test
+    void setTitlesWithDuplicateOrEmptyChangesNothing() {
+        Profile profile = new Profile("1", "Alice");
+        profile.addTitle("TA");
+
+        // "Student" and " Student" are the same title once the spaces are removed.
+        assertThrows(IllegalArgumentException.class, () -> profile.setTitles(List.of("Student", " Student")));
+        assertThrows(IllegalArgumentException.class, () -> profile.setTitles(List.of("Student", "")));
+        assertEquals(List.of("TA"), profile.getTitles());
     }
 }
