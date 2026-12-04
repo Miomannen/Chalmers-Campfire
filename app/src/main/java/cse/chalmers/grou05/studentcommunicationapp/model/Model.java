@@ -80,6 +80,24 @@ public class Model{
         return activeAccount.getProfile(activeWorkspace);
     }
 
+    // Saves the profile settings of the active profile and account all at once. Everything is checked
+    // before anything is changed, so if one value is invalid nothing is saved.
+    // The email is only changed if it differs, otherwise an account without an email ("")
+    // couldn't save its other settings.
+    public void saveProfileSettings(String displayName, String email, List<String> titles){
+        Profile profile = getActiveProfile();
+        String name = Profile.checkName(displayName);
+        List<String> checkedTitles = Profile.checkTitles(titles);
+        boolean emailChanged = !Objects.equals(email == null ? null : email.strip(), activeAccount.getEmail());
+        String checkedEmail = emailChanged ? activeAccount.checkEmail(email) : activeAccount.getEmail();
+
+        profile.setName(name);
+        profile.setTitles(checkedTitles);
+        if (emailChanged) {
+            activeAccount.setEmail(checkedEmail);
+        }
+    }
+
     public Channel getActiveChannel(){
         return activeChannel;
     }
