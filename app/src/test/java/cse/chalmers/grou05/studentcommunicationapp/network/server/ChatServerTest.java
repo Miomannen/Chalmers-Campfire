@@ -57,18 +57,18 @@ class ChatServerTest {
         assertEquals(Packet.users(List.of("Anna", "Bertil")), bertil.next());
         assertEquals(Packet.users(List.of("Anna", "Bertil")), anna.next());
 
-        anna.send(Packet.chat("00", "Hej Bertil!"));
+        anna.send(Packet.message(null, "00", "Hej Bertil!", List.of()));
         // Both get it, including the sender, and the server fills in the sender's name.
         assertEquals(Packet.message("Anna", "00", "Hej Bertil!", List.of()), anna.next());
         assertEquals(Packet.message("Anna", "00", "Hej Bertil!", List.of()), bertil.next());
     }
 
     @Test
-    void senderCannotFakeTheirName() throws Exception {
+    void messageWithoutDisplayNameUsesTheIdentity() throws Exception {
         RawClient anna = connect();
         anna.send(Packet.join("Anna"));
         anna.next();
-        anna.send(new Packet(PacketType.MSG, "Någon annan", "00", "hej", null, null));
+        anna.send(Packet.message(null, "00", "hej", List.of()));
         assertEquals(Packet.message("Anna", "00", "hej", List.of()), anna.next());
     }
 
@@ -90,16 +90,16 @@ class ChatServerTest {
         RawClient anna = connect();
         anna.send(Packet.join("Anna"));
         anna.next();
-        anna.send(Packet.chat("13", "hej"));
+        anna.send(Packet.message(null, "13", "hej", List.of()));
         assertEquals(Packet.message("Anna", "13", "hej", List.of()), anna.next());
-        anna.send(Packet.chat(" ", "hej"));
+        anna.send(Packet.message(null, " ", "hej", List.of()));
         assertEquals(PacketType.ERROR, anna.next().type());
     }
 
     @Test
     void messageBeforeJoinIsRejected() throws Exception {
         RawClient client = connect();
-        client.send(Packet.chat("00", "hej"));
+        client.send(Packet.message(null, "00", "hej", List.of()));
         assertEquals(PacketType.ERROR, client.next().type());
     }
 
@@ -131,7 +131,7 @@ class ChatServerTest {
     }
 
     @Test
-    void profileUpdateChangesNameAndTitlesOnLaterMessages() throws Exception {
+    void displayNameAndTitlesComeWithTheMessageButDontChangeTheUserList() throws Exception {
         RawClient anna = connect();
         anna.send(Packet.join("Anna"));
         anna.next();
@@ -140,53 +140,23 @@ class ChatServerTest {
         bertil.next();
         anna.next();
 
-        anna.send(Packet.profile(" Anna B ", List.of("TA", " ", "TA", "Admin")));
-        assertEquals(Packet.users(List.of("Anna B", "Bertil")), anna.next());
-        assertEquals(Packet.users(List.of("Anna B", "Bertil")), bertil.next());
-
-        anna.send(Packet.chat("00", "hej"));
+        // Like writing from a workspace where the profile is called "Anna B" and has titles.
+        anna.send(Packet.message(" Anna B ", "00", "hej", List.of("TA", " ", "TA", "Admin")));
         // Blank and duplicate titles are dropped by the server.
         assertEquals(Packet.message("Anna B", "00", "hej", List.of("TA", "Admin")), bertil.next());
-
-        // The old name is free again.
-        RawClient anna2 = connect();
-        anna2.send(Packet.join("Anna"));
-        assertEquals(Packet.users(List.of("Anna", "Anna B", "Bertil")), anna2.next());
-    }
-
-    @Test
-    void titleOnlyChangeSendsNoNewUserList() throws Exception {
-        RawClient anna = connect();
-        anna.send(Packet.join("Anna"));
-        anna.next();
-        anna.send(Packet.profile("Anna", List.of("TA")));
-        anna.send(Packet.chat("00", "hej"));
-        assertEquals(Packet.message("Anna", "00", "hej", List.of("TA")), anna.next());
-    }
-
-    @Test
-    void renameToTakenNameChangesNothing() throws Exception {
-        RawClient anna = connect();
-        anna.send(Packet.join("Anna"));
-        anna.next();
-        RawClient bertil = connect();
-        bertil.send(Packet.join("Bertil"));
-        bertil.next();
-        anna.next();
-
-        bertil.send(Packet.profile("Anna", List.of("TA")));
-        assertEquals(PacketType.ERROR, bertil.next().type());
-        bertil.send(Packet.chat("00", "hej"));
-        // Neither the name nor the titles were changed.
-        assertEquals(Packet.message("Bertil", "00", "hej", List.of()), bertil.next());
+        // Another workspace, another profile: still the same user, no new user list.
+        anna.send(Packet.message("Anna", "10", "hej igen", List.of()));
+        assertEquals(Packet.message("Anna", "10", "hej igen", List.of()), bertil.next());
         assertEquals(List.of("Anna", "Bertil"), server.getUserNames());
     }
 
     @Test
-    void profileBeforeJoinIsRejected() throws Exception {
-        RawClient client = connect();
-        client.send(Packet.profile("Anna", List.of()));
-        assertEquals(PacketType.ERROR, client.next().type());
+    void tooLongDisplayNameIsRejected() throws Exception {
+        RawClient anna = connect();
+        anna.send(Packet.join("Anna"));
+        anna.next();
+        anna.send(Packet.message("x".repeat(33), "00", "hej", List.of()));
+        assertEquals(PacketType.ERROR, anna.next().type());
     }
 
     @Test
@@ -220,7 +190,7 @@ class ChatServerTest {
         // Everyone sends at the same time.
         for (int m = 0; m < messagesEach; m++) {
             for (RawClient client : all) {
-                client.send(Packet.chat("00", "msg" + m));
+                client.send(Packet.message(null, "00", "msg" + m, List.of()));
             }
         }
         List<Packet> firstClientOrder = null;

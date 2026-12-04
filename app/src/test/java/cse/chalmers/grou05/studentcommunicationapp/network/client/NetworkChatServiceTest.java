@@ -69,7 +69,7 @@ class NetworkChatServiceTest {
         assertEquals(List.of("Anna", "Bertil"), bertil.nextUsers());
         assertEquals(List.of("Anna", "Bertil"), anna.nextUsers());
 
-        annaService.send("00", "Hej Bertil!");
+        annaService.send("00", msg("Hej Bertil!"));
         Message toAnna = anna.nextMessage();
         Message toBertil = bertil.nextMessage();
         assertEquals("Hej Bertil!", toAnna.getText());
@@ -92,16 +92,16 @@ class NetworkChatServiceTest {
         service(address).join("Bertil", bertil);
         bertil.nextUsers();
 
-        annaService.send("21", "in channel 21");
+        annaService.send("21", msg("in channel 21"));
         assertEquals("in channel 21", bertil.nextMessage().getText());
         assertEquals("21", bertil.lastChannelId);
-        annaService.send("03", "in channel 03");
+        annaService.send("03", msg("in channel 03"));
         assertEquals("in channel 03", bertil.nextMessage().getText());
         assertEquals("03", bertil.lastChannelId);
     }
 
     @Test
-    void profileChangesReachTheOthers() throws Exception {
+    void displayNameAndTitlesReachTheOthers() throws Exception {
         RecordingObserver anna = new RecordingObserver();
         RecordingObserver bertil = new RecordingObserver();
         NetworkChatService annaService = service(address);
@@ -111,34 +111,25 @@ class NetworkChatServiceTest {
         bertil.nextUsers();
         anna.nextUsers();
 
-        annaService.updateProfile("Anna B", List.of("TA"));
-        assertEquals(List.of("Anna B", "Bertil"), bertil.nextUsers());
-        annaService.send("00", "hej");
+        annaService.send("00", new Message("hej", "Anna B", List.of("TA")));
         Message message = bertil.nextMessage();
         assertEquals("Anna B", message.getSender());
         assertEquals(List.of("TA"), message.getSenderTitles());
+        // The identity in the user list is unchanged: no new user list was sent.
+        assertNull(bertil.events.poll(300, TimeUnit.MILLISECONDS));
     }
 
     @Test
-    void refusedRenameGivesOnErrorAndKeepsTheConnection() throws Exception {
-        RecordingObserver anna = new RecordingObserver();
+    void refusedMessageGivesOnErrorAndKeepsTheConnection() throws Exception {
         RecordingObserver bertil = new RecordingObserver();
-        service(address).join("Anna", anna);
-        anna.nextUsers();
         NetworkChatService bertilService = service(address);
         bertilService.join("Bertil", bertil);
         bertil.nextUsers();
 
-        bertilService.updateProfile("Anna", List.of());
-        assertTrue(bertil.nextError().contains("taken"));
-        bertilService.send("00", "still here");
+        bertilService.send("00", msg("x".repeat(20_000)));
+        assertTrue(bertil.nextError().contains("too long"));
+        bertilService.send("00", msg("still here"));
         assertEquals("Bertil", bertil.nextMessage().getSender());
-    }
-
-    @Test
-    void updateProfileBeforeJoinThrowsIllegalState() {
-        NetworkChatService service = service(address);
-        assertThrows(IllegalStateException.class, () -> service.updateProfile("Anna", List.of()));
     }
 
     @Test
@@ -154,8 +145,8 @@ class NetworkChatServiceTest {
         RecordingObserver anna = new RecordingObserver();
         NetworkChatService service = service(address);
         service.join("Anna", anna);
-        service.send("00", "first");
-        service.send("00", "second");
+        service.send("00", msg("first"));
+        service.send("00", msg("second"));
         assertEquals(List.of("Anna"), anna.nextUsers());
         assertEquals("first", anna.nextMessage().getText());
         assertEquals("second", anna.nextMessage().getText());
@@ -168,7 +159,7 @@ class NetworkChatServiceTest {
         service.join("Anna", anna);
         anna.nextUsers();
         String longText = "x".repeat(9_000) + "åäö";
-        service.send("00", longText);
+        service.send("00", msg(longText));
         assertEquals(longText, anna.nextMessage().getText());
     }
 
@@ -197,10 +188,10 @@ class NetworkChatServiceTest {
         NetworkChatService service = service("ws://localhost:" + unusedPort);
         assertDoesNotThrow(() -> {
             service.join("Anna", observer);
-            service.send("00", "nobody hears this");
+            service.send("00", msg("nobody hears this"));
         });
         assertNotNull(observer.nextDisconnect());
-        assertDoesNotThrow(() -> service.send("00", "still no exception"));
+        assertDoesNotThrow(() -> service.send("00", msg("still no exception")));
     }
 
     @Test
@@ -224,7 +215,7 @@ class NetworkChatServiceTest {
     @Test
     void sendBeforeJoinThrowsIllegalState() {
         NetworkChatService service = service(address);
-        assertThrows(IllegalStateException.class, () -> service.send("00", "hej"));
+        assertThrows(IllegalStateException.class, () -> service.send("00", msg("hej")));
     }
 
     @Test
@@ -251,6 +242,11 @@ class NetworkChatServiceTest {
     }
 
     // ---- helpers ----
+
+    /** A message without a display name: the server then shows the identity from JOIN. */
+    private static Message msg(String text) {
+        return new Message(text, "");
+    }
 
     private NetworkChatService service(String address) {
         Executor executor = fakeUiThread;

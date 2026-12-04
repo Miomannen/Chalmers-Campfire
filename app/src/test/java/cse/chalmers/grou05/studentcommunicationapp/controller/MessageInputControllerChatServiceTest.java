@@ -7,6 +7,7 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatObserver;
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatService;
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
@@ -31,12 +32,8 @@ class MessageInputControllerChatServiceTest {
         }
 
         @Override
-        public void send(String channelId, String text) {
-            sent.add(channelId + ":" + text);
-        }
-
-        @Override
-        public void updateProfile(String userName, List<String> titles) {
+        public void send(String channelId, Message message) {
+            sent.add(channelId + ":" + message.getSender() + message.getSenderTitles() + ":" + message.getText());
         }
 
         @Override
@@ -45,13 +42,15 @@ class MessageInputControllerChatServiceTest {
     };
 
     @Test
-    void sendsThroughTheServiceWithTheActiveChannelsId() {
+    void sendsTheActiveProfilesMessageThroughTheServiceWithTheChannelsId() {
         Account account = new MainAccount("1", "Account");
         Workspace workspace = new Workspace("w", "W");
         Channel channel = new Channel("w0", "Channel", true);
         account.addWorkspace(workspace);
         workspace.addChannel(channel);
         workspace.joinChannel(account.getProfile(workspace), channel);
+        account.getProfile(workspace).setName("Display name");
+        account.getProfile(workspace).addTitle("TA");
         Model model = new Model(account);
         model.selectChannel(channel);
 
@@ -59,7 +58,7 @@ class MessageInputControllerChatServiceTest {
         new MessageInputController(model, onSend::set, fakeService);
         onSend.get().accept("hej");
 
-        assertEquals(List.of("w0:hej"), sent);
+        assertEquals(List.of("w0:Display name[TA]:hej"), sent);
         // The message is not added directly; it arrives when the service gives it back.
         assertTrue(channel.getChatlog().getMessages().isEmpty());
     }

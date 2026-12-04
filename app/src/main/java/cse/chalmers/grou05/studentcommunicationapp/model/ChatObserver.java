@@ -31,7 +31,7 @@ public interface ChatObserver {
     void onDisconnected(String reasonForDisconnect);
 
     // AI-ÄNDRING (Claude Code) start
-    // Added so a refused request (for example changing to a name that is taken) can be reported
+    // Added so a refused request (for example a message that is too long) can be reported
     // without disconnecting. A default method, so existing observers don't have to implement it.
     /**
      * Something the user asked for was refused, but the connection is still open.

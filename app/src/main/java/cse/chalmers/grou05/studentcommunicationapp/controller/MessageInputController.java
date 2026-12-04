@@ -43,14 +43,14 @@ public class MessageInputController {
         if (model.getActiveChannel() == null) {
             return;
         }
-        // AI-ÄNDRING (Claude Code) start: send through the service (the name and titles are the
-        // active profile's, see ChatSetup and LocalChatService)
+        Profile sender = model.getActiveProfile();
+        // AI-ÄNDRING (Claude Code) start: the same message (the active profile's name and titles)
+        // is sent through the service instead, together with the channel's id
         if (chat != null) {
-            chat.send(model.getActiveChannel().getId(), text);
+            chat.send(model.getActiveChannel().getId(), new Message(text, sender.getName(), sender.getTitles()));
             return;
         }
         // AI-ÄNDRING (Claude Code) slut
-        Profile sender = model.getActiveProfile();
         model.getActiveChannel().getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
     }
 }

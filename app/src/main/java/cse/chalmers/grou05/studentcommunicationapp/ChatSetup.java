@@ -11,7 +11,6 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.network.client.NetworkChatService;
 import cse.chalmers.grou05.studentcommunicationapp.network.server.ChatServer;
 import cse.chalmers.grou05.studentcommunicationapp.network.server.LocalAddresses;
@@ -67,11 +66,6 @@ final class ChatSetup {
     private ChatServer server;        // non-null while this computer hosts
     private String statusText = "Not connected";
     private List<String> users = List.of();
-    // The name the server (or LocalChatService) has accepted for us, used to undo a refused rename.
-    private String confirmedName;
-    // The name and titles last sent to the active service, so they're only sent when they change.
-    private String sentName;
-    private List<String> sentTitles;
 
     private final ChatService forwarding = new ChatService() {
         @Override
@@ -80,21 +74,11 @@ final class ChatSetup {
         }
 
         @Override
-        public void send(String channelId, String text) {
+        public void send(String channelId, Message message) {
             if (service != null) {
-                // The active profile depends on the workspace, so make sure the server has the
-                // current one's name and titles before the message (sent in order, so it applies).
-                syncProfile();
-                service.send(channelId, text);
+                service.send(channelId, message);
             } else {
                 addSystemMessage("Not connected, the message was not sent.");
-            }
-        }
-
-        @Override
-        public void updateProfile(String userName, List<String> titles) {
-            if (service != null) {
-                service.updateProfile(userName, titles);
             }
         }
 
@@ -105,44 +89,18 @@ final class ChatSetup {
     };
 
     /**
-     * The account has one profile per workspace. The one that chats is always the active
-     * workspace's ({@code model.getActiveProfile()}), like in the group's MessageInputController.
+     * The name chosen in the connection dialog is the user's identity on the server (the user
+     * list, and the check for taken names); it doesn't change while connected. The name and
+     * titles shown on messages are the active workspace's profile's, put in the Message by the
+     * group's MessageInputController, so the profiles (which start with the account's name) are
+     * never changed here.
      */
     ChatSetup(Stage stage, Model model, View view) {
         this.stage = stage;
         this.model = model;
         this.view = view;
-        this.lastChoice = new Choice(Mode.JOIN, activeProfile().getName(),
+        this.lastChoice = new Choice(Mode.JOIN, model.getActiveAccount().getName(),
                 "ws://localhost:" + ChatServer.DEFAULT_PORT, ChatServer.DEFAULT_PORT, true);
-        // Changes made in the profile settings (name, titles) are sent to the others.
-        for (Profile profile : model.getActiveAccount().getAllWorkspaces().values()) {
-            profile.addChangeListener(this::syncProfile);
-        }
-    }
-
-    private Profile activeProfile() {
-        return model.getActiveProfile();
-    }
-
-    /** Sends the active profile's name and titles to the service, if they changed since last time. */
-    private void syncProfile() {
-        if (service == null) {
-            return;
-        }
-        Profile profile = activeProfile();
-        if (profile.getName().equals(sentName) && profile.getTitles().equals(sentTitles)) {
-            return;
-        }
-        sentName = profile.getName();
-        sentTitles = profile.getTitles();
-        service.updateProfile(sentName, sentTitles);
-    }
-
-    /** The chosen chat name is used in all workspaces (they can be changed one by one afterwards). */
-    private void setNameInAllWorkspaces(String name) {
-        for (Profile profile : model.getActiveAccount().getAllWorkspaces().values()) {
-            profile.setName(name);
-        }
     }
 
     /** The service the controller sends through. */
@@ -192,12 +150,10 @@ final class ChatSetup {
         switch (choice.mode()) {
             case OFFLINE -> {
                 showChat();
-                startSession(new LocalChatService(model::getActiveProfile), activeProfile().getName(), "Offline");
+                startSession(new LocalChatService(), model.getActiveAccount().getName(), "Offline");
             }
             case JOIN -> {
                 showChat();
-                // The profile's name is shown in the profile settings; keep it the same as the chat name.
-                setNameInAllWorkspaces(choice.name());
                 startSession(new NetworkChatService(choice.address(), Platform::runLater),
                         choice.name(), "Connected to " + choice.address());
             }
@@ -208,7 +164,6 @@ final class ChatSetup {
                 }
                 if (choice.hostJoins()) {
                     showChat();
-                    setNameInAllWorkspaces(choice.name());
                     // The addresses also go in the window title, since the open channel (where
                     // system notices are shown) may change or not exist yet.
                     List<String> addresses = LocalAddresses.webSocketAddresses(choice.port());
@@ -229,13 +184,8 @@ final class ChatSetup {
         session = new SessionObserver();
         statusText = status;
         users = List.of();
-        confirmedName = null;
         updateTitle();
         newService.join(userName, session);
-        // JOIN only carries the name, so send the titles the profile already has right after it.
-        sentName = userName;
-        sentTitles = List.of();
-        syncProfile();
     }
 
     private void disconnect() {
@@ -341,27 +291,15 @@ final class ChatSetup {
             if (this != session) {
                 return;
             }
-            // The server strips spaces from names, so compare the stripped name.
-            String myName = activeProfile().getName().strip();
-            if (allUsers.contains(myName)) {
-                confirmedName = myName;
-            }
             if (!receivedFirstUserList) {
                 receivedFirstUserList = true;
                 addSystemMessage(statusText + ". Online: " + String.join(", ", allUsers));
             } else {
-                List<String> joined = difference(allUsers, users);
-                List<String> left = difference(users, allUsers);
-                if (joined.size() == 1 && left.size() == 1) {
-                    // One name out and one in at the same time: almost always a rename.
-                    addSystemMessage(left.get(0) + " is now called " + joined.get(0));
-                } else {
-                    for (String name : joined) {
-                        addSystemMessage(name + " joined");
-                    }
-                    for (String name : left) {
-                        addSystemMessage(name + " left");
-                    }
+                for (String name : difference(allUsers, users)) {
+                    addSystemMessage(name + " joined");
+                }
+                for (String name : difference(users, allUsers)) {
+                    addSystemMessage(name + " left");
                 }
             }
             users = List.copyOf(allUsers);
@@ -374,17 +312,6 @@ final class ChatSetup {
                 return;
             }
             addSystemMessage(message);
-            // The server refused the change and kept the old name and titles (it's all or
-            // nothing), so what we last sent is not what it has: send again next time.
-            sentName = null;
-            sentTitles = null;
-            // If it was a name (for example a taken one), put the active profile back to the
-            // accepted name. That also re-sends the titles through the change listener.
-            Profile profile = activeProfile();
-            if (confirmedName != null && !confirmedName.equals(profile.getName().strip())) {
-                profile.setName(confirmedName);
-                addSystemMessage("Your name is still " + confirmedName);
-            }
         }
 
         @Override

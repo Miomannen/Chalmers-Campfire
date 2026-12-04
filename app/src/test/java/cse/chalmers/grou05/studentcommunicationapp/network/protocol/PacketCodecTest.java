@@ -22,10 +22,9 @@ class PacketCodecTest {
     void everyPacketTypeSurvivesARoundTrip() {
         List<Packet> packets = List.of(
                 Packet.join("Victor"),
-                Packet.chat("00", "Hej!"),
+                Packet.message(null, "00", "Hej!", List.of()),
                 Packet.message("Victor", "00", "Hej på dig, åäö 🙂 \"citat\"\nny rad", List.of()),
                 Packet.message("Victor", "00", "Hej", List.of("TA", "Kursansvarig")),
-                Packet.profile("Victor B", List.of("TA")),
                 Packet.users(List.of("Anna", "Victor")),
                 Packet.users(List.of()),
                 Packet.error("Namnet är upptaget"));
@@ -61,7 +60,7 @@ class PacketCodecTest {
                 "{}",
                 "{\"type\":\"NOPE\"}",
                 "{\"type\":\"JOIN\"}",
-                "{\"type\":\"PROFILE\",\"titles\":[\"TA\"]}",
+                "{\"type\":\"PROFILE\",\"name\":\"Victor\"}",
                 "{\"type\":\"MSG\",\"name\":\"Victor\",\"text\":\"hej\"}",
                 "{\"type\":\"ERROR\"}");
         for (String json : bad) {

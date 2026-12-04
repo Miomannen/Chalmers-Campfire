@@ -90,38 +90,22 @@ public class NetworkChatService implements ChatService {
 
     /**
      * Sends a message. It is shown to everyone, including the sender, when the server
-     * echoes it back through {@code onMessage}. Messages sent right after {@link #join}
-     * are queued until the connection is open.
-     * If the connection has been lost (and {@code onDisconnected} called), the text is dropped.
+     * echoes it back through {@code onMessage}. The message's sender (the display name) and
+     * titles are sent along; its id and time are set again by each receiver.
+     * Messages sent right after {@link #join} are queued until the connection is open.
+     * If the connection has been lost (and {@code onDisconnected} called), the message is dropped.
      *
      * @throws IllegalStateException if {@link #join} hasn't been called
      */
     @Override
-    public synchronized void send(String channelId, String text) {
+    public synchronized void send(String channelId, Message message) {
         Objects.requireNonNull(channelId, "channelId");
-        Objects.requireNonNull(text, "text");
+        Objects.requireNonNull(message, "message");
         if (current == null) {
             throw new IllegalStateException("Not in the chat, call join() first");
         }
-        current.enqueue(Packet.chat(channelId, text));
-    }
-
-    /**
-     * Sends a new name and titles to the server. A new name comes back as a USERS list
-     * ({@code onUsersChanged}); a refused name comes back as {@code onError}, and then the
-     * server keeps the old name and titles. Like {@link #send}, it's queued until connected,
-     * and dropped if the connection has been lost.
-     *
-     * @throws IllegalStateException if {@link #join} hasn't been called
-     */
-    @Override
-    public synchronized void updateProfile(String userName, List<String> titles) {
-        Objects.requireNonNull(userName, "userName");
-        Objects.requireNonNull(titles, "titles");
-        if (current == null) {
-            throw new IllegalStateException("Not in the chat, call join() first");
-        }
-        current.enqueue(Packet.profile(userName, titles));
+        current.enqueue(Packet.message(message.getSender(), channelId, message.getText(),
+                message.getSenderTitles()));
     }
 
     /** Leaves the chat. After this the observer gets no more calls, not even onDisconnected. */
@@ -353,12 +337,12 @@ public class NetworkChatService implements ChatService {
                         // For example "name already taken". The contract says this ends with onDisconnected.
                         fail(packet.text());
                     } else {
-                        // For example a name change that was refused. The connection stays open.
+                        // For example a message that was too long. The connection stays open.
                         String text = packet.text();
                         dispatch(() -> observer.onError(text));
                     }
                 }
-                case JOIN, PROFILE -> { /* never sent by the server */ }
+                case JOIN -> { /* never sent by the server */ }
             }
         }
     }
