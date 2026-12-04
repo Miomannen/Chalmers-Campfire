@@ -2,54 +2,36 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsForm;
 
 public class ProfileSettingsController {
-    // The profile is read from the model on each change, so it always belongs to the active workspace.
     private final Model model;
     private final ProfileSettingsDisplay view;
 
     /**
      * Controller for the profile settings window.
-     * Registers handlers on the {@link ProfileSettingsDisplay} and applies the user's
-     * changes to the active account and profile in the {@link Model}.
+     * Registers a save handler on the {@link ProfileSettingsDisplay} and passes the user's changes
+     * on to the {@link Model}, which checks them and saves them all at once.
      * @author Alfred
      */
     public ProfileSettingsController(Model model, ProfileSettingsDisplay view) {
         this.model = model;
         this.view = view;
 
-        view.setOnSaveDisplayName(this::saveDisplayName);
-        view.setOnSaveEmail(this::saveEmail);
-        view.setOnAddTitle(this::addTitle);
-        view.setOnRemoveTitle(this::removeTitle);
+        view.setOnSave(this::save);
     }
 
-    private void saveDisplayName(String displayName) {
-        model.getActiveProfile().setName(displayName);
-        view.showProfile(model.getActiveProfile());
-    }
-
-    private void saveEmail(String email) {
-        try {model.getActiveAccount().setEmail(email);
+    // If something is invalid the view isn't refreshed, so the user's edits stay in the fields and can be fixed.
+    private void save(ProfileSettingsForm form) {
+        try {
+            model.saveProfileSettings(form.displayName(), form.email(), form.titles());
         } catch (IllegalArgumentException e) {
             view.showError(e.getMessage());
+            return;
         }
+        // Read from the model after saving, so the view shows the values the way they were stored.
+        view.showProfile(model.getActiveProfile());
         view.showAccount(model.getActiveAccount());
-    }
-
-    private void addTitle(String title) {
-        try {model.getActiveProfile().addTitle(title);
-        } catch (IllegalArgumentException e) {
-            view.showError(e.getMessage());
-        }
-        view.showProfile(model.getActiveProfile());
-    }
-
-    private void removeTitle(String title) {
-        try {model.getActiveProfile().removeTitle(title);
-        } catch (IllegalArgumentException e) {
-            view.showError(e.getMessage());
-        }
-        view.showProfile(model.getActiveProfile());
+        view.showSaved();
     }
 }
