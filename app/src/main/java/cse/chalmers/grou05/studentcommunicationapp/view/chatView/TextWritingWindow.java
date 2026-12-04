@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
@@ -16,6 +17,7 @@ import java.util.function.Consumer;
 public class TextWritingWindow extends StackPane implements MessageInput {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
+    private Region textAreaContent;
 
     //Does nothing until a controller registers a real handler
     private Consumer<String> onSend = text -> {};
@@ -31,11 +33,13 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         textArea.textProperty().addListener((obs, oldText, newText) -> {
             updateTextAreaHeight();
         });
-        // Listeners for recalculating the textwindow size when window is scaled
-        textArea.widthProperty().addListener((obs, oldWidth, newWidth) -> {
+        textArea.fontProperty().addListener((obs, oldFont, newFont) -> {
             updateTextAreaHeight();
         });
-        textArea.fontProperty().addListener((obs, oldFont, newFont) -> updateTextAreaHeight());
+        textArea.skinProperty().addListener((obs, oldSkin, newSkin) -> {
+            textAreaContent = null;
+            updateTextAreaHeight();
+        });
 
         // Never let the text area squeeze the button so small that "Send" turns into "...".
         sendButton.setMinWidth(Region.USE_PREF_SIZE);
@@ -51,12 +55,22 @@ public class TextWritingWindow extends StackPane implements MessageInput {
     }
 
     private void updateTextAreaHeight() {
+        if (textArea.lookup(".content") instanceof Region content && content != textAreaContent) {
+            textAreaContent = content;
+            content.widthProperty().addListener((obs, oldWidth, newWidth) -> updateTextAreaHeight());
+            content.insetsProperty().addListener((obs, oldInsets, newInsets) -> updateTextAreaHeight());
+        }
+
         Text text = new Text(textArea.getText());
         text.setFont(textArea.getFont());
-        text.setWrappingWidth(textArea.getWidth());
+        Insets insets = textAreaContent == null ? textArea.getInsets() : textAreaContent.getInsets();
+        double contentWidth = textAreaContent == null ? textArea.getWidth() : textAreaContent.getWidth();
+        text.setWrappingWidth(Math.max(0, contentWidth - insets.getLeft() - insets.getRight()));
 
         double textHeight = text.getLayoutBounds().getHeight();
-        double lineHeight = new Text("A").getLayoutBounds().getHeight();
+        Text line = new Text("A");
+        line.setFont(textArea.getFont());
+        double lineHeight = line.getLayoutBounds().getHeight();
 
         int lines = Math.max(1, (int) Math.round(textHeight / lineHeight));
 
