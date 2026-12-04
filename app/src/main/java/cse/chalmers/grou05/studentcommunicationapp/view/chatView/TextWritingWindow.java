@@ -30,13 +30,13 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         textArea.setWrapText(true);
 
         // Listeners for recalculating the textwindow size when you write
-        textArea.textProperty().addListener((obs, oldText, newText) -> {
+        textArea.textProperty().addListener( observable -> {
             updateTextAreaHeight();
         });
-        textArea.fontProperty().addListener((obs, oldFont, newFont) -> {
+        textArea.fontProperty().addListener(observable -> {
             updateTextAreaHeight();
         });
-        textArea.skinProperty().addListener((obs, oldSkin, newSkin) -> {
+        textArea.skinProperty().addListener(observable -> {
             textAreaContent = null;
             updateTextAreaHeight();
         });
@@ -57,8 +57,8 @@ public class TextWritingWindow extends StackPane implements MessageInput {
     private void updateTextAreaHeight() {
         if (textArea.lookup(".content") instanceof Region content && content != textAreaContent) {
             textAreaContent = content;
-            content.widthProperty().addListener((obs, oldWidth, newWidth) -> updateTextAreaHeight());
-            content.insetsProperty().addListener((obs, oldInsets, newInsets) -> updateTextAreaHeight());
+            content.widthProperty().addListener(observable -> updateTextAreaHeight());
+            content.insetsProperty().addListener(observable -> updateTextAreaHeight());
         }
 
         Text text = new Text(textArea.getText());
