@@ -235,4 +235,148 @@ public class ChannelAccessTests {
                 () -> channelAccess.inviteToChannel(alice, bob, privateChannel));
         assertFalse(channelAccess.hasProfileAccess(bob, privateChannel));
     }
+
+    // Alice is admin and Bob is a member of the private channel.
+    private void setUpAdminAndMember() {
+        channelAccess.addProfile(alice);
+        channelAccess.addProfile(bob);
+        channelAccess.addProfileAccess(alice, privateChannel);
+        channelAccess.addProfileAccess(bob, privateChannel);
+        channelAccess.addFirstAdmin(alice, privateChannel);
+    }
+
+    @Test
+    void newMembersAreNotAdmins() {
+        channelAccess.addProfile(alice);
+        channelAccess.addProfile(bob);
+        channelAccess.joinChannel(alice, publicChannel);
+        channelAccess.inviteToChannel(alice, bob, publicChannel);
+
+        assertFalse(channelAccess.isAdmin(alice, publicChannel));
+        assertFalse(channelAccess.isAdmin(bob, publicChannel));
+    }
+
+    @Test
+    void unknownProfileAndNullAreNotAdmins() {
+        assertFalse(channelAccess.isAdmin(alice, publicChannel));
+        assertFalse(channelAccess.isAdmin(null, publicChannel));
+        assertFalse(channelAccess.isAdmin(alice, null));
+    }
+
+    @Test
+    void firstAdminIsAdminAndKeepsAccess() {
+        setUpAdminAndMember();
+
+        assertTrue(channelAccess.isAdmin(alice, privateChannel));
+        assertTrue(channelAccess.hasProfileAccess(alice, privateChannel));
+        assertFalse(channelAccess.isAdmin(bob, privateChannel));
+    }
+
+    @Test
+    void firstAdminMustBeMember() {
+        channelAccess.addProfile(alice);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.addFirstAdmin(alice, privateChannel));
+        assertFalse(channelAccess.hasProfileAccess(alice, privateChannel));
+    }
+
+    @Test
+    void firstAdminCannotBeAddedWhenChannelHasAdmin() {
+        setUpAdminAndMember();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.addFirstAdmin(bob, privateChannel));
+        assertFalse(channelAccess.isAdmin(bob, privateChannel));
+    }
+
+    @Test
+    void adminCanPromoteMember() {
+        setUpAdminAndMember();
+
+        channelAccess.promoteToAdmin(alice, bob, privateChannel);
+
+        assertTrue(channelAccess.isAdmin(bob, privateChannel));
+        assertTrue(channelAccess.isAdmin(alice, privateChannel));
+    }
+
+    @Test
+    void memberCannotPromoteAnyone() {
+        setUpAdminAndMember();
+        Profile carl = new Profile("p3", "Carl");
+        channelAccess.addProfile(carl);
+        channelAccess.addProfileAccess(carl, privateChannel);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(bob, bob, privateChannel));
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(bob, carl, privateChannel));
+        assertFalse(channelAccess.isAdmin(bob, privateChannel));
+        assertFalse(channelAccess.isAdmin(carl, privateChannel));
+    }
+
+    @Test
+    void unknownProfileCannotPromote() {
+        setUpAdminAndMember();
+        Profile stranger = new Profile("p3", "Stranger");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(stranger, bob, privateChannel));
+        assertFalse(channelAccess.isAdmin(bob, privateChannel));
+    }
+
+    @Test
+    void profileWithoutAccessCannotBePromoted() {
+        setUpAdminAndMember();
+        Profile carl = new Profile("p3", "Carl");
+        channelAccess.addProfile(carl);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(alice, carl, privateChannel));
+        assertFalse(channelAccess.isAdmin(carl, privateChannel));
+        assertFalse(channelAccess.hasProfileAccess(carl, privateChannel));
+    }
+
+    @Test
+    void promotingNullThrows() {
+        setUpAdminAndMember();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(alice, null, privateChannel));
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(null, bob, privateChannel));
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(alice, bob, null));
+    }
+
+    @Test
+    void adminOfOneChannelIsNotAdminOfAnother() {
+        setUpAdminAndMember();
+        channelAccess.addProfileAccess(alice, publicChannel);
+        channelAccess.addProfileAccess(bob, publicChannel);
+
+        assertFalse(channelAccess.isAdmin(alice, publicChannel));
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.promoteToAdmin(alice, bob, publicChannel));
+    }
+
+    @Test
+    void adminWhoIsInvitedAgainIsStillAdmin() {
+        setUpAdminAndMember();
+
+        channelAccess.inviteToChannel(bob, alice, privateChannel);
+
+        assertTrue(channelAccess.isAdmin(alice, privateChannel));
+    }
+
+    @Test
+    void adminRoleIsLostWithAccess() {
+        setUpAdminAndMember();
+
+        channelAccess.revokeAccess(alice, privateChannel);
+        channelAccess.inviteToChannel(bob, alice, privateChannel);
+
+        assertTrue(channelAccess.hasProfileAccess(alice, privateChannel));
+        assertFalse(channelAccess.isAdmin(alice, privateChannel));
+    }
 }
