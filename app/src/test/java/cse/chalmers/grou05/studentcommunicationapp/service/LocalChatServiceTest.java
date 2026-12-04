@@ -42,7 +42,7 @@ class LocalChatServiceTest {
     void messagesAreEchoedWithTheProfilesCurrentNameAndTitles() {
         Profile profile = new Profile("1", "Anna");
         profile.addTitle("TA");
-        LocalChatService service = new LocalChatService(profile);
+        LocalChatService service = new LocalChatService(() -> profile);
         service.join("ignored", observer);
         assertEquals(List.of(List.of("Anna")), userLists);
 
@@ -59,7 +59,7 @@ class LocalChatServiceTest {
     @Test
     void updateProfileReportsTheNewName() {
         Profile profile = new Profile("1", "Anna");
-        LocalChatService service = new LocalChatService(profile);
+        LocalChatService service = new LocalChatService(() -> profile);
         service.join("Anna", observer);
         profile.setName("Anna B");
         service.updateProfile("Anna B", List.of());
@@ -68,7 +68,7 @@ class LocalChatServiceTest {
 
     @Test
     void sendBeforeJoinOrAfterLeaveThrows() {
-        LocalChatService service = new LocalChatService(new Profile("1", "Anna"));
+        LocalChatService service = new LocalChatService(() -> new Profile("1", "Anna"));
         assertThrows(IllegalStateException.class, () -> service.send("00", "hej"));
         service.join("Anna", observer);
         service.leave();

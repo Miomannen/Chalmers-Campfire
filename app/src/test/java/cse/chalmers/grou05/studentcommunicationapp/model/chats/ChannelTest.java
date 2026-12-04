@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import java.util.NoSuchElementException;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import org.junit.jupiter.api.Test;
 
 class ChannelTest {

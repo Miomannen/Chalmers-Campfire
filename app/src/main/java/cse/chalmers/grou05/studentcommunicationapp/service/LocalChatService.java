@@ -12,23 +12,26 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * A {@link ChatService} that runs entirely on this computer, without a server.
  * Every message is echoed straight back to the observer, just like the server does.
  *
- * <p>Like the old controller, it reads the profile's name and titles on every send, so a name
- * change in the profile settings applies to new messages. The {@code userName} given to
- * {@link #join} is therefore not used.
+ * <p>Like the group's MessageInputController, it reads the profile's name and titles on every
+ * send (from a Supplier, for example {@code model::getActiveProfile}, so it follows the active
+ * workspace). A name change in the profile settings therefore applies to new messages, and the
+ * {@code userName} given to {@link #join} is not used.
  *
  * <p>Callbacks happen immediately, on the thread that called the method (the JavaFX thread in the app).
  */
 public class LocalChatService implements ChatService {
 
-    private final Profile sender;
+    private final Supplier<Profile> sender;
     private ChatObserver observer;
 
-    public LocalChatService(Profile sender) {
+    /** @param sender gives the profile that sends, read again on every send */
+    public LocalChatService(Supplier<Profile> sender) {
         this.sender = Objects.requireNonNull(sender);
     }
 
@@ -39,7 +42,7 @@ public class LocalChatService implements ChatService {
             throw new IllegalStateException("Already joined, call leave() first");
         }
         this.observer = observer;
-        observer.onUsersChanged(List.of(sender.getName()));
+        observer.onUsersChanged(List.of(sender.get().getName()));
     }
 
     @Override
@@ -49,7 +52,7 @@ public class LocalChatService implements ChatService {
         if (observer == null) {
             throw new IllegalStateException("Not in the chat, call join() first");
         }
-        observer.onMessage(channelId, new Message(text, sender.getName(), sender.getTitles()));
+        observer.onMessage(channelId, new Message(text, sender.get().getName(), sender.get().getTitles()));
     }
 
     /**
@@ -61,7 +64,7 @@ public class LocalChatService implements ChatService {
         if (observer == null) {
             throw new IllegalStateException("Not in the chat, call join() first");
         }
-        observer.onUsersChanged(List.of(sender.getName()));
+        observer.onUsersChanged(List.of(sender.get().getName()));
     }
 
     @Override

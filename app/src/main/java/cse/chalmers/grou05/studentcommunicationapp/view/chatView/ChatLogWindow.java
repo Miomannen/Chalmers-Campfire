@@ -1,11 +1,15 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+
+import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLogListener;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.ChatLogListener;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 
@@ -16,13 +20,12 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     private final ScrollPane scrollPane = new ScrollPane(messageBox);
 
     public ChatLogWindow(ObservableConversation conversation) {
+        this.setMaxHeight(Double.MAX_VALUE);
         messageBox.setPadding(new Insets(5));
         scrollPane.setFitToWidth(true);
 
         // Scroll to the newest message whenever the list grows.
         messageBox.heightProperty().addListener((obs, oldHeight, newHeight) -> scrollPane.setVvalue(1.0));
-
-        setPrefSize(200, 200);
         getChildren().add(scrollPane);
 
         showConversation(conversation);

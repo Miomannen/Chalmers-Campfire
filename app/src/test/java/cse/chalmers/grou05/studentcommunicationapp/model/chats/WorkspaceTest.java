@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -91,7 +92,7 @@ class WorkspaceTest {
 
     @Test
     void getProfileThrowsForMissingId() {
-        assertThrows(NoSuchElementException.class, () -> workspace.getProfile("p1"));
+        assertThrows(IllegalArgumentException.class, () -> workspace.getProfile("p1"));
     }
 
     @Test
@@ -157,7 +158,7 @@ class WorkspaceTest {
 
     @Test
     void getChannelThrowsForMissingId() {
-        assertThrows(NoSuchElementException.class, () -> workspace.getChannel("c1"));
+        assertThrows(IllegalArgumentException.class, () -> workspace.getChannel("c1"));
     }
 
     @Test
@@ -274,7 +275,7 @@ class WorkspaceTest {
         workspace.addChannel(publicChannel);
         workspace.addProfileAccess(alice, publicChannel);
 
-        workspace.removeProfileAccess(alice, publicChannel);
+        workspace.revokeAccess(alice, publicChannel);
 
         assertFalse(workspace.hasProfileAccess(alice, publicChannel));
         assertTrue(workspace.getProfileAccess(alice).isEmpty());
@@ -285,7 +286,7 @@ class WorkspaceTest {
         workspace.addProfile(alice);
         workspace.addChannel(publicChannel);
 
-        assertDoesNotThrow(() -> workspace.removeProfileAccess(alice, publicChannel));
+        assertDoesNotThrow(() -> workspace.revokeAccess(alice, publicChannel));
         assertFalse(workspace.hasProfileAccess(alice, publicChannel));
     }
 
@@ -297,7 +298,7 @@ class WorkspaceTest {
         workspace.addProfileAccess(alice, publicChannel);
         workspace.addProfileAccess(alice, privateChannel);
 
-        workspace.removeProfileAccess(alice, publicChannel);
+        workspace.revokeAccess(alice, publicChannel);
 
         assertEquals(List.of(privateChannel), workspace.getProfileAccess(alice));
     }

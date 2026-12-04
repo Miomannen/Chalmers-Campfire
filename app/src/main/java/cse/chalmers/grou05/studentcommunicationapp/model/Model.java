@@ -1,11 +1,13 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Model{
     private Account activeAccount;
@@ -13,11 +15,12 @@ public class Model{
     private Channel activeChannel;
     // The channel that was last open in each workspace, so switching back returns to it.
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
+    private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
 
     public Model(Account account){
         activeAccount = account;
 
-        // getAllWorkspaces() is Map, needs a, probably unknown, existing Workspace
+        // Starts in the first workspace of the list
         activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
         activeChannel = null;
     }
@@ -42,10 +45,39 @@ public class Model{
 
     public void addWorkspace(Workspace workspace){
         activeAccount.addWorkspace(workspace);
+        notifyWorkspacesChanged();
+    }
+
+    // Only changes the order, the active workspace and channel stay the same.
+    public void moveWorkspace(Workspace workspace, int newIndex){
+        activeAccount.moveWorkspace(workspace, newIndex);
+        notifyWorkspacesChanged();
+    }
+
+    public void addWorkspacesListener(WorkspacesListener listener){
+        workspacesListeners.add(Objects.requireNonNull(listener));
+    }
+
+    public void removeWorkspacesListener(WorkspacesListener listener){
+        workspacesListeners.remove(listener);
+    }
+
+    private void notifyWorkspacesChanged(){
+        // One unmodifiable list, so it's safe to share between the listeners.
+        List<Workspace> workspaces = getWorkspaces();
+        for (WorkspacesListener listener : workspacesListeners){
+            listener.onWorkspacesChanged(workspaces);
+        }
     }
 
     public Account getActiveAccount(){
         return activeAccount;
+    }
+
+    // The account's profile in the active workspace. Read it when it's needed instead of storing it,
+    // since it changes when the workspace does.
+    public Profile getActiveProfile(){
+        return activeAccount.getProfile(activeWorkspace);
     }
 
     public Channel getActiveChannel(){
@@ -58,7 +90,7 @@ public class Model{
 
     // Only the channels the active profile has joined or been invited to, in the workspace's order.
     public List<Channel> getAccessibleChannels(){
-        Profile profile = activeAccount.getProfile(activeWorkspace);
+        Profile profile = getActiveProfile();
         return activeWorkspace.getAllChannels().stream()
                 .filter(channel -> activeWorkspace.hasProfileAccess(profile, channel))
                 .toList();
@@ -72,7 +104,7 @@ public class Model{
 
     public void selectChannel(Channel channel) {
         if(
-                activeWorkspace.hasProfileAccess(activeAccount.getProfile(activeWorkspace), channel)
+                activeWorkspace.hasProfileAccess(getActiveProfile(), channel)
         ){
             activeChannel = channel;
             lastChannels.put(activeWorkspace, channel);

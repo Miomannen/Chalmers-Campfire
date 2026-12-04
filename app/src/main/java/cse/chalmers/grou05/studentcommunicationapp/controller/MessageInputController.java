@@ -1,49 +1,56 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 // AI-ÄNDRING (Claude Code) start
-// Imports of Conversations, Message and Profile removed: the controller no longer builds the Message itself.
 import cse.chalmers.grou05.studentcommunicationapp.model.ChatService;
 // AI-ÄNDRING (Claude Code) slut
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
-import cse.chalmers.grou05.studentcommunicationapp.view.chatView.TextWritingWindow;
 
 /**
-        * Controller for sending messages from the text input to the chat.
- * Registers a send handler on the {@link TextWritingWindow}.
-        * @author Alfred
+ * Controller for sending messages from the text input to the chat.
+ * Registers a send handler on the {@link MessageInput}. The channel and the sender are read from
+ * the {@link Model} on each send, so they always belong to the active workspace.
+ * @author Alfred
  */
-
-public class MessageInputController implements ChannelViewListener {
+public class MessageInputController {
+    private final Model model;
     // AI-ÄNDRING (Claude Code) start
-    // Before: the controller wrote straight into the channel's conversation
-    // (conversation.addMessage(new Message(text, sender.getName(), sender.getTitles()))).
-    // Now it hands the text and the channel's id to a ChatService instead. Why: then the same
-    // controller works both offline (LocalChatService) and over the network (NetworkChatService).
-    // The message reaches the channel's ChatLog when the service gives it back through
-    // ChatObserver.onMessage (see ChatSetup), so everyone, the sender included, sees the messages
-    // in the order the server decides. The sender's name and titles are handled by the service,
-    // which is why the Profile parameter is gone.
+    // When set, messages are sent through the ChatService (offline, or over the network) instead of
+    // being added to the channel directly. The message then reaches the channel's ChatLog when the
+    // service gives it back (see ChatSetup), so everyone, the sender included, sees the messages in
+    // the order the server decides. null = the original behaviour (used by the group's tests).
     private final ChatService chat;
-    private Channel channel;
+    // AI-ÄNDRING (Claude Code) slut
 
-    public MessageInputController(TextWritingWindow writingWindow, ChatService chat) {
+    public MessageInputController(Model model, MessageInput input) {
+        // AI-ÄNDRING (Claude Code) start: was the constructor body, moved to the one below
+        this(model, input, null);
+    }
+
+    public MessageInputController(Model model, MessageInput input, ChatService chat) {
         this.chat = chat;
-        writingWindow.setOnSend(this::sendMessage);
+        // AI-ÄNDRING (Claude Code) slut
+        this.model = model;
+        input.setOnSend(this::sendMessage);
     }
 
     private void sendMessage(String text) {
-        // The input is disabled when no channel is open, but check anyway.
-        if (channel == null) {
+        // The input is disabled when no channel is open, so there is normally always one.
+        if (model.getActiveChannel() == null) {
             return;
         }
-        chat.send(channel.getId(), text);
-    }
-    // AI-ÄNDRING (Claude Code) slut
-
-    @Override
-    public void updateChannelChoice(Channel channel) {
-        // The channel list is briefly empty (null) when switching workspace.
-        this.channel = channel; // AI-ÄNDRING (Claude Code): keeps the Channel (for its id) instead of its chat log
+        // AI-ÄNDRING (Claude Code) start: send through the service (the name and titles are the
+        // active profile's, see ChatSetup and LocalChatService)
+        if (chat != null) {
+            chat.send(model.getActiveChannel().getId(), text);
+            return;
+        }
+        // AI-ÄNDRING (Claude Code) slut
+        Profile sender = model.getActiveProfile();
+        model.getActiveChannel().getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
     }
 }
