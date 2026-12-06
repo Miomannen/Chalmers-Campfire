@@ -12,11 +12,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     private String name;
 
     private final List<String> allTitles = new ArrayList<>();
-    HandlesChannels channels = new ChannelRegistry();
-    //access = which channels are saved to every profile (the ones one joined or was invited to)
-    //it is a Set and not one lone Channel, otherwise every new Channel would overwrite the older. 
-    //all public Channels are in allChannels, so searching is there and not here
-
+    private final HandlesChannels channels = new ChannelRegistry();
     private final HandlesChannelAccess channelAccess = new ChannelAccess();
 
     public Workspace(String id, String name) {
@@ -37,7 +33,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     public List<Channel> getArchivedChannels(){
-        return channels.getActiveChannels();
+        return channels.getArchivedChannels();
     }
 
     public void setName(String newName) {
@@ -53,7 +49,8 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     public boolean containsChannel(String channelId) {
-        return channels.containsChannel(channelId);
+
+        return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
     }
 
     public Channel getChannel(String channelId) {
@@ -65,10 +62,8 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     public boolean canPost(Profile profile, Channel channel){
-        boolean hasAccess = channelAccess.hasProfileAccess(profile, channel);
-        boolean isActive = (channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE);
-        System.out.println(hasAccess && isActive);
-        return  hasAccess && isActive;
+
+        return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
     }
 
     @Override

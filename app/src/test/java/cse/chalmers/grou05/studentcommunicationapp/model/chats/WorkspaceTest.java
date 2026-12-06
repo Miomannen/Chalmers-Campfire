@@ -158,7 +158,7 @@ class WorkspaceTest {
 
     @Test
     void getChannelThrowsForMissingId() {
-        assertThrows(NoSuchElementException.class, () -> workspace.getChannel("c1"));
+        assertThrows(IllegalArgumentException.class, () -> workspace.getChannel("c1"));
     }
 
     @Test

@@ -27,7 +27,7 @@ public class ChannelRegistry implements HandlesChannels {
     @Override
     public boolean containsChannel(String channelId) {
 
-        return entries.containsKey(channelId) && (entries.get(channelId).status != ChannelStatus.DELETED);
+        return  entries.containsKey(channelId);
     }
 
     @Override
@@ -76,7 +76,7 @@ public class ChannelRegistry implements HandlesChannels {
     private void changeStatus(String channelId, ChannelStatus next) {
         Entry entry = getEntry(channelId);
         if (!entry.status.canChangeTo(next)) {
-            throw new IllegalStateException("Cannot change channel from " + entry.status + " to " + next);
+            throw new IllegalArgumentException("Cannot change channel from " + entry.status + " to " + next);
         }
         entry.status = next;
     }
@@ -94,7 +94,7 @@ public class ChannelRegistry implements HandlesChannels {
     private Entry getEntry(String channelId) {
         Entry entry = entries.get(channelId);
         if (entry == null) {
-            throw new NoSuchElementException("No channel with id: " + channelId);
+            throw new IllegalArgumentException("No channel with id: " + channelId);
         }
         return entry;
     }
