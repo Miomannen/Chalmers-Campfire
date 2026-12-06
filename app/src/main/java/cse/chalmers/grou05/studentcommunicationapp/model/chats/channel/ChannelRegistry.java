@@ -26,7 +26,7 @@ public class ChannelRegistry implements HandlesChannels {
 
     @Override
     public boolean containsChannel(String channelId) {
-        return entries.containsKey(channelId);
+        return  entries.containsKey(channelId);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class ChannelRegistry implements HandlesChannels {
     private Entry getEntry(String channelId) {
         Entry entry = entries.get(channelId);
         if (entry == null) {
-            throw new NoSuchElementException("No channel with id: " + channelId);
+            throw new IllegalArgumentException("No channel with id: " + channelId);
         }
         return entry;
     }
