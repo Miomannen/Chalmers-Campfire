@@ -142,6 +142,51 @@ public class ModelTest {
         assertEquals(List.of(otherChannel), model.getAccessibleChannels());
     }
 
+    @Test
+    public void saveProfileSettingsSavesEverything(){
+        model.saveProfileSettings(" New name ", "a@example.com", List.of("TA", "Student"));
+
+        assertEquals("New name", model.getActiveProfile().getName());
+        assertEquals("a@example.com", account.getEmail());
+        assertEquals(List.of("TA", "Student"), model.getActiveProfile().getTitles());
+    }
+
+    @Test
+    public void saveProfileSettingsSavesNothingIfOneValueIsInvalid(){
+        Profile profile = model.getActiveProfile();
+        profile.addTitle("Student");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> model.saveProfileSettings("New name", "not an email", List.of("TA")));
+        assertThrows(IllegalArgumentException.class,
+                () -> model.saveProfileSettings(" ", "a@example.com", List.of("TA")));
+        assertThrows(IllegalArgumentException.class,
+                () -> model.saveProfileSettings("New name", "a@example.com", List.of("TA", "TA")));
+
+        assertEquals("Account 1", profile.getName());
+        assertEquals("", account.getEmail());
+        assertEquals(List.of("Student"), profile.getTitles());
+    }
+
+    @Test
+    public void saveProfileSettingsWorksWithoutAnEmail(){
+        // A new account has no email (""), which isn't a valid email, but it hasn't been changed.
+        model.saveProfileSettings("New name", "", List.of());
+
+        assertEquals("New name", model.getActiveProfile().getName());
+        assertEquals("", account.getEmail());
+    }
+
+    @Test
+    public void saveProfileSettingsOnlyChangesTheActiveProfile(){
+        Workspace other = model.getWorkspaces().get(1);
+
+        model.saveProfileSettings("New name", "", List.of("TA"));
+
+        assertEquals("Account 1", account.getProfile(other).getName());
+        assertTrue(account.getProfile(other).getTitles().isEmpty());
+    }
+
     ////////////////////////////////////////////
 
     private void createAccount(){

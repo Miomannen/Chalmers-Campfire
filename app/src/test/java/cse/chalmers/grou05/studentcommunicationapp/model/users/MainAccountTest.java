@@ -31,6 +31,24 @@ class MainAccountTest {
     }
 
     @Test
+    void emailIsStripped() {
+        MainAccount account = new MainAccount("1", "Alice");
+
+        account.setEmail(" alice@example.com ");
+
+        assertEquals("alice@example.com", account.getEmail());
+    }
+
+    @Test
+    void checkEmailDoesNotChangeTheEmail() {
+        MainAccount account = new MainAccount("1", "Alice", "alice@example.com");
+
+        assertEquals("bob@example.com", account.checkEmail(" bob@example.com"));
+        assertThrows(IllegalArgumentException.class, () -> account.checkEmail("not an email"));
+        assertEquals("alice@example.com", account.getEmail());
+    }
+
+    @Test
     void invalidEmailThrowsAndKeepsOldEmail() {
         MainAccount account = new MainAccount("1", "Alice", "alice@example.com");
 

@@ -1,7 +1,9 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Set;
 
 public class Profile {
     private final String id;
@@ -12,7 +14,7 @@ public class Profile {
     // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
     public Profile(String id, String name) {
         this.id = id;
-        this.name = name;
+        this.name = checkName(name);
         this.titles = new ArrayList<>();
     }
 
@@ -24,8 +26,9 @@ public class Profile {
         return this.name;
     }
 
+    // Surrounding spaces are removed, and a name of only spaces isn't allowed.
     public void setName(String newName) {
-        this.name = newName;
+        this.name = checkName(newName);
     }
 
     public List<String> getTitles() {
@@ -33,10 +36,11 @@ public class Profile {
     }
 
     public void addTitle(String newTitle) {
-        if (titles.contains(newTitle)) {
+        String title = checkTitle(newTitle);
+        if (titles.contains(title)) {
             throw new IllegalArgumentException("Title already exists for this profile");
         } else {
-            titles.add(newTitle);
+            titles.add(title);
         }
     }
 
@@ -48,4 +52,45 @@ public class Profile {
         }
     }
 
+    // Replaces all titles at once, in the given order. Every title is checked before anything is changed,
+    // so if one of them is invalid the profile keeps its old titles.
+    public void setTitles(List<String> newTitles) {
+        List<String> checked = checkTitles(newTitles);
+        titles.clear();
+        titles.addAll(checked);
+    }
+
+    // The check*-methods are public so that several changes can be checked before any of them is made
+    // (see Model.saveProfileSettings). They throw if the value isn't allowed, otherwise they return it
+    // the way it will be stored.
+
+    public static String checkName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Display name can't be empty");
+        }
+        return name.strip();
+    }
+
+    public static List<String> checkTitles(List<String> titles) {
+        if (titles == null) {
+            throw new IllegalArgumentException("titles is null");
+        }
+        List<String> checked = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String title : titles) {
+            String t = checkTitle(title);
+            if (!seen.add(t)) {
+                throw new IllegalArgumentException("The title \"" + t + "\" is added more than once");
+            }
+            checked.add(t);
+        }
+        return checked;
+    }
+
+    private static String checkTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("A title can't be empty");
+        }
+        return title.strip();
+    }
 }

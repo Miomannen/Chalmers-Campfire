@@ -10,8 +10,8 @@ public interface ProfileSettingsDisplay {
     void showProfile(Profile profile);
     void showAccount(Account account);
     void showError(String message);
-    void setOnSaveDisplayName(Consumer<String> handler);
-    void setOnSaveEmail(Consumer<String> handler);
-    void setOnAddTitle(Consumer<String> handler);
-    void setOnRemoveTitle(Consumer<String> handler);
+    // Tells the user that everything was saved.
+    void showSaved();
+    // Called with all values at once when the user presses Save.
+    void setOnSave(Consumer<ProfileSettingsForm> handler);
 }

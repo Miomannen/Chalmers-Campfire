@@ -51,10 +51,17 @@ public class MainAccount implements Account {
 
     @Override
     public void setEmail(String newEmail) {
-        if (newEmail == null || !EMAIL_PATTERN.matcher(newEmail).matches()) {
-            throw new IllegalArgumentException("Not a valid email address: " + newEmail);
+        this.email = checkEmail(newEmail);
+    }
+
+    // Surrounding spaces are removed first, so a copied email with a trailing space still works.
+    @Override
+    public String checkEmail(String email) {
+        String stripped = email == null ? null : email.strip();
+        if (stripped == null || !EMAIL_PATTERN.matcher(stripped).matches()) {
+            throw new IllegalArgumentException("Not a valid email address: " + email);
         }
-        this.email = newEmail;
+        return stripped;
     }
 
     //workspace is the key to the folder, so that we can loop through and compare id:s

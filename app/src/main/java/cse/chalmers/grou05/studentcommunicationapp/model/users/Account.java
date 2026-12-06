@@ -9,6 +9,9 @@ public interface Account {
     String getName();
     String getEmail();
     void setEmail(String newEmail);
+    // Throws if the email isn't allowed, otherwise returns it the way setEmail would store it.
+    // Lets an email be checked together with other changes before any of them is made.
+    String checkEmail(String email);
     boolean hasWorkspace(String workspaceId);
     Profile getProfile(Workspace workspace);
     Map<Workspace, Profile> getAllWorkspaces();

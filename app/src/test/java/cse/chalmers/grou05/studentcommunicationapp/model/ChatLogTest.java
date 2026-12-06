@@ -1,12 +1,14 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.NoSuchElementException;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLogListener;
 import org.junit.jupiter.api.Test;
@@ -78,5 +80,46 @@ class ChatLogTest {
         log.addMessage(new Message("två", "Alice"));
 
         assertEquals(1, received.size());
+    }
+
+    @Test
+    void containsMessageIsTrueForAddedMessage() {
+        ChatLog log = new ChatLog();
+        Message message = new Message("hej", "Alice");
+        log.addMessage(message);
+
+        assertTrue(log.containsMessage(message.getId()));
+    }
+
+    @Test
+    void containsMessageIsFalseForUnknownId() {
+        ChatLog log = new ChatLog();
+        log.addMessage(new Message("hej", "Alice"));
+
+        assertFalse(log.containsMessage("missing"));
+    }
+
+    @Test
+    void containsMessageIsFalseForEmptyLog() {
+        assertFalse(new ChatLog().containsMessage("missing"));
+    }
+
+    @Test
+    void getMessageReturnsMessageWithId() {
+        ChatLog log = new ChatLog();
+        Message first = new Message("hej", "Alice");
+        Message second = new Message("hej", "Bob");
+        log.addMessage(first);
+        log.addMessage(second);
+
+        assertSame(second, log.getMessage(second.getId()));
+    }
+
+    @Test
+    void getMessageThrowsForMissingId() {
+        ChatLog log = new ChatLog();
+        log.addMessage(new Message("hej", "Alice"));
+
+        assertThrows(NoSuchElementException.class, () -> log.getMessage("missing"));
     }
 }

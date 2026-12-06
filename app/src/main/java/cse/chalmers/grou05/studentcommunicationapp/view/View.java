@@ -99,7 +99,7 @@ public class View extends StackPane {
             profileSettingsStage.initModality(Modality.WINDOW_MODAL);
             profileSettingsStage.setScene(new Scene(profileSettingsView, 340, 520));
         }
-        profileSettingsView.clearError();
+        profileSettingsView.clearStatus();
         profileSettingsView.showProfile(model.getActiveProfile());
         profileSettingsView.showAccount(model.getActiveAccount());
         profileSettingsStage.show();
