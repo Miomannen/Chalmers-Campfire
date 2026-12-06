@@ -36,6 +36,8 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return channels.getArchivedChannels();
     }
 
+
+
     public void setName(String newName) {
         this.name = newName;
     }
@@ -62,7 +64,6 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     public boolean canPost(Profile profile, Channel channel){
-
         return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
     }
 
@@ -87,6 +88,14 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         } else {
             channels.deleteChannel(channel.getId());
             channelAccess.removeChannel(channel);
+        }
+    }
+
+    public void archiveChannel(Channel channel) throws IllegalArgumentException {
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
+        } else {
+            channels.archiveChannel(channel.getId());
         }
     }
 

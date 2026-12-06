@@ -2,9 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 
@@ -22,14 +20,14 @@ public class MessageInputController {
         input.setOnSend(this::sendMessage);
     }
 
-    private void sendMessage(String text)  {
+    private void sendMessage(String text) throws IllegalArgumentException {
         // The input is disabled when no channel is open, so there is normally always one.
         if (model.getActiveChannel() == null) {
             return;
         }
         Profile sender = model.getActiveProfile();
         if(!model.getActiveWorkspace().canPost(model.getActiveProfile(), model.getActiveChannel())) {
-            return;
+            throw new IllegalArgumentException("Can't post to channel");
         } else {
             model.getActiveChannel().getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
         }

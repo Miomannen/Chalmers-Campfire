@@ -238,7 +238,7 @@ public class ChannelAccessTests {
     }
 
     @Test
-    void revokingAccessGivesFalsFromHasProfileAccess(){
+    void revokingAccessGivesFalseFromHasProfileAccess(){
         channelAccess.addProfile(alice);
         channelAccess.addProfileAccess(alice, publicChannel);
         channelAccess.revokeAccess(alice, publicChannel);
