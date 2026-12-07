@@ -16,7 +16,7 @@ public class MessageView extends VBox {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
     public MessageView (Message message) {
-        Label sender = new Label(message.getSender());
+        Label sender = new Label(message.getSender().getName());
         sender.setStyle("-fx-font-weight: bold;");
 
         Label time = new Label(message.getTime().format(TIME_FORMAT));
@@ -27,7 +27,7 @@ public class MessageView extends VBox {
 
         HBox header = new HBox(8, sender);
         header.setAlignment(Pos.CENTER_LEFT);
-        for (String title : message.getSenderTitles()) {
+        for (String title : message.getSender().getTitles()) {
             header.getChildren().add(createTitleBadge(title));
         }
         header.getChildren().add(time);
