@@ -1,8 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.HandlesChannelAccess;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractHandlesProfiles;
 
@@ -14,11 +12,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     private String name;
 
     private final List<String> allTitles = new ArrayList<>();
-    private final List<Channel> allChannels = new ArrayList<>();
-    //access = which channels are saved to every profile (the ones one joined or was invited to)
-    //it is a Set and not one lone Channel, otherwise every new Channel would overwrite the older. 
-    //all public Channels are in allChannels, so searching is there and not here
-
+    private final HandlesChannels channels = new ChannelRegistry();
     private final HandlesChannelAccess channelAccess = new ChannelAccess();
 
     public Workspace(String id, String name) {
@@ -35,8 +29,14 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     public List<Channel> getAllChannels() {
-        return List.copyOf(allChannels);
+        return channels.getActiveChannels();
     }
+
+    public List<Channel> getArchivedChannels(){
+        return channels.getArchivedChannels();
+    }
+
+
 
     public void setName(String newName) {
         this.name = newName;
@@ -51,28 +51,20 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     public boolean containsChannel(String channelId) {
-        for (Channel channel : allChannels) {
-            if (channel.getId().equals(channelId)) {
-                return true;
-            }
-        }
-        return false;
+
+        return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
     }
 
-    public Channel getChannel(String channelId) throws IllegalArgumentException{
-        for (Channel channel : allChannels) {
-            if (channel.getId().equals(channelId)) {
-                return channel;
-            }
-        }
-        throw new IllegalArgumentException("No channel with id: " + channelId);
+    public Channel getChannel(String channelId) {
+        return channels.getChannel(channelId);
     }
 
     public void addChannel(Channel channel) throws IllegalArgumentException{
-        if (containsChannel(channel.getId())) {
-            throw new IllegalArgumentException("Channel is already in this workspace");
-        }
-        allChannels.add(channel);
+        channels.addChannel(channel);
+    }
+
+    public boolean canPost(Profile profile, Channel channel){
+        return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
     }
 
     @Override
@@ -91,11 +83,19 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
 
     //same thing the other way: channel needs to be removed before profiles that had it saved
     public void removeChannel(Channel channel) throws IllegalArgumentException {
-        if (containsChannel(channel.getId())) {
-            allChannels.remove(channel);
-            channelAccess.removeChannel(channel);
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
         } else {
-            throw new IllegalArgumentException("Channel does not exist in this Workspace");
+            channels.deleteChannel(channel.getId());
+            channelAccess.removeChannel(channel);
+        }
+    }
+
+    public void archiveChannel(Channel channel) throws IllegalArgumentException {
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
+        } else {
+            channels.archiveChannel(channel.getId());
         }
     }
 
@@ -119,7 +119,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
 
     @Override
     public void joinChannel(Profile profile, Channel channel) throws IllegalArgumentException {
-        if (!containsChannel(channel.getId()) && containsProfile(profile.getId())) {
+        if (!containsChannel(channel.getId())) {
             throw new IllegalArgumentException("Channel does not exist in this Workspace");
         }
         channelAccess.joinChannel(profile, channel);
