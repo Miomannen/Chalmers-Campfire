@@ -1,34 +1,22 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.HasIdName;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Set;
 
-public class Profile {
-    private final String id;
-    // The display name in this workspace. The person's real name is in Account and can't be changed.
-    private String name;
+public class Profile extends AbstractHasIdName {
     private final List<String> titles;
 
+    // The display name in this workspace. The person's real name is in Account and can't be changed.
     // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
-    public Profile(String id, String name) {
-        this.id = id;
-        this.name = checkName(name);
+    public Profile(String name) {
+        super(name);
         this.titles = new ArrayList<>();
-    }
-
-    public String getId() {
-        return this.id;
-    }
-
-    public String getName() {
-        return this.name;
-    }
-
-    // Surrounding spaces are removed, and a name of only spaces isn't allowed.
-    public void setName(String newName) {
-        this.name = checkName(newName);
     }
 
     public List<String> getTitles() {
@@ -58,17 +46,6 @@ public class Profile {
         List<String> checked = checkTitles(newTitles);
         titles.clear();
         titles.addAll(checked);
-    }
-
-    // The check*-methods are public so that several changes can be checked before any of them is made
-    // (see Model.saveProfileSettings). They throw if the value isn't allowed, otherwise they return it
-    // the way it will be stored.
-
-    public static String checkName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Display name can't be empty");
-        }
-        return name.strip();
     }
 
     public static List<String> checkTitles(List<String> titles) {
