@@ -44,7 +44,10 @@ class NameBubble {
         tooltip.setAnchorY(centerY - tooltip.getSkin().getNode().getLayoutBounds().getHeight() / 2);
     }
 
+    // Only when shown: hiding a window that isn't showing still has to run on the JavaFX thread.
     void hide() {
-        tooltip.hide();
+        if (tooltip.isShowing()) {
+            tooltip.hide();
+        }
     }
 }
