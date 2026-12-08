@@ -1,0 +1,325 @@
+/*
+ * The app's look, from the design "Chalmers kommunikationskanal".
+ * Colors are defined once here as named colors and used everywhere else by name,
+ * so changing the theme means changing this block only.
+ * JavaFX doesn't understand oklch, so the design's colors are converted to hex.
+ * The purples are spread further apart in lightness than in the design, so the sidebar, the
+ * profile card, lines and the selected channel are easy to tell apart. White text on -accent
+ * has a contrast of 4.7, keep it above 4.5 (WCAG AA) if the accent is changed.
+ */
+/*
+ * Font: Comic Sans MS. It comes with macOS and Windows but can't be bundled with the app
+ * (Microsoft owns the license), so other systems fall back to their default font.
+ */
+.root {
+    /* Workspace rail (far left) */
+    -rail-bg: #0d1624;
+    -rail-indicator: #f3f5f8;
+
+    /* Sidebar with the channels (Chalmers purple theme) */
+    -side-bg: #3e2660;
+    -side-deep: #140725;
+    -side-line: #604b83;
+    -side-title: #f6f4fb;
+    -side-text: #eae5f4;
+    -side-muted: #c2b7da;
+    -side-icon: #4c3173;
+    -side-icon-text: #e5d4ff;
+
+    /* Accent colors */
+    -accent: #8f54dc;
+    -accent-ink: #6f3bb2;
+    -accent-soft: #eee7fd;
+    -presence: #53be70;
+
+    /* Chat area */
+    -main-bg: #fbfaf8;
+    -main-line: #e2e1de;
+    -main-hover: #f4f3f0;
+    -text: #1b2026;
+    -text-secondary: #5f646a;
+    -text-faint: #6b7075;
+    -role-bg: #e6ecf3;
+    -role-text: #424e5e;
+    -input-bg: #fefdfd;
+    -input-border: #d6d4d0;
+    -chip-bg: #f0eeea;
+
+    /* Dialogs and forms */
+    -surface: #fafcfe;
+    -field-border: #d5d8db;
+    -label: #51565c;
+    -error: #c5221f;
+    -success: #188038;
+
+    /* Text on colored avatars */
+    -avatar-ink: #151b24;
+
+    -fx-font-family: "Comic Sans MS";
+    -fx-font-size: 14px;
+    -fx-text-fill: -text;
+    -fx-background-color: -main-bg;
+}
+
+/* ---------- Layout regions ---------- */
+
+.workspace-rail {
+    -fx-background-color: -rail-bg;
+    -fx-pref-width: 72px;
+    -fx-min-width: 72px;
+    -fx-max-width: 72px;
+}
+
+.sidebar {
+    -fx-background-color: -side-bg;
+    -fx-pref-width: 264px;
+    -fx-min-width: 264px;
+    -fx-max-width: 264px;
+}
+
+.chat-area {
+    -fx-background-color: -main-bg;
+    /* The colored line on top of the chat shows which workspace is open. */
+    -fx-border-color: -accent transparent transparent transparent;
+    -fx-border-width: 3 0 0 0;
+}
+
+/* ---------- Lists on dark backgrounds ---------- */
+
+/* The lists in the rail and sidebar take the color of what they are placed on. */
+.workspace-rail .list-view,
+.sidebar .list-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.workspace-rail .list-cell,
+.sidebar .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -side-text;
+}
+
+.workspace-rail .list-view .placeholder .label,
+.sidebar .list-view .placeholder .label {
+    -fx-text-fill: -side-muted;
+}
+
+/* ---------- Workspace rail ---------- */
+
+.workspace-rail {
+    -fx-padding: 14 0 14 0;
+}
+
+/* The rail scrolls with the mouse wheel but shows no scroll bar, like in the design. */
+.workspace-rail .scroll-bar {
+    -fx-opacity: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.workspace-cell {
+    -fx-padding: 4 0 4 0;
+    -fx-alignment: center;
+}
+
+.workspace-icon {
+    -fx-min-width: 46px;
+    -fx-min-height: 46px;
+    -fx-max-width: 46px;
+    -fx-max-height: 46px;
+    -fx-alignment: center;
+    -fx-background-color: -side-icon;
+    -fx-background-radius: 23px;
+    -fx-text-fill: -side-icon-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.workspace-cell:hover .workspace-icon {
+    -fx-background-radius: 14px;
+}
+
+.workspace-cell:selected .workspace-icon {
+    -fx-background-color: -accent;
+    -fx-background-radius: 14px;
+    -fx-text-fill: white;
+}
+
+/* The white bar at the left edge: small on hover, tall on the selected workspace. */
+.workspace-indicator {
+    -fx-background-color: -rail-indicator;
+    -fx-background-radius: 0 4 4 0;
+    -fx-min-width: 4px;
+    -fx-pref-width: 4px;
+    -fx-max-width: 4px;
+    -fx-min-height: 0px;
+    -fx-pref-height: 0px;
+    -fx-max-height: 0px;
+}
+
+.workspace-cell:hover .workspace-indicator {
+    -fx-pref-height: 8px;
+    -fx-max-height: 8px;
+}
+
+.workspace-cell:selected .workspace-indicator {
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
+}
+
+/* A line where a dragged workspace will land. Drawn with backgrounds, which (unlike a border)
+   don't move the icon. */
+.workspace-cell:drop-above {
+    -fx-background-color: -rail-indicator, -rail-bg;
+    -fx-background-insets: 0 10 0 10, 2 0 0 0;
+}
+
+.workspace-cell:drop-below {
+    -fx-background-color: -rail-indicator, -rail-bg;
+    -fx-background-insets: 0 10 0 10, 0 0 2 0;
+}
+
+/* The workspace's name next to its icon on hover. The background starts 5px in,
+   so the arrow (the graphic) sticks out on the left. */
+.tooltip.workspace-name-bubble {
+    -fx-background-color: -rail-bg;
+    -fx-background-insets: 0 0 0 5;
+    -fx-background-radius: 6px;
+    -fx-padding: 7 12 7 0;
+    -fx-graphic-text-gap: 12;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 8, 0, 0, 2);
+}
+
+.workspace-name-bubble-arrow {
+    -fx-background-color: -rail-bg;
+    -fx-shape: "M 5 0 L 0 5 L 5 10 Z";
+    -fx-min-width: 5px;
+    -fx-max-width: 5px;
+    -fx-min-height: 10px;
+    -fx-max-height: 10px;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar .label {
+    -fx-text-fill: -side-muted;
+}
+
+/* ---------- Thin scroll bars ---------- */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+    -fx-pref-width: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 8px;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 8px;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: derive(-text-faint, 40%);
+    -fx-background-radius: 4px;
+    -fx-background-insets: 1;
+}
+
+.workspace-rail .scroll-bar .thumb,
+.sidebar .scroll-bar .thumb {
+    -fx-background-color: -side-line;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- Controls ---------- */
+
+.button {
+    -fx-background-color: -chip-bg;
+    -fx-background-radius: 8px;
+    -fx-text-fill: -text;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: derive(-chip-bg, -5%);
+}
+
+.button:focused {
+    -fx-background-insets: 0;
+    -fx-border-color: -accent;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1.5px;
+}
+
+/* The main action in a view, e.g. Send or Save. */
+.button.primary {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+}
+
+.button.primary:hover {
+    -fx-background-color: derive(-accent, -12%);
+}
+
+.button.primary:focused {
+    -fx-border-color: derive(-accent, 40%);
+}
+
+.text-field,
+.text-area {
+    -fx-background-color: -input-bg;
+    -fx-background-radius: 8px;
+    -fx-border-color: -field-border;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: -text-faint;
+    -fx-highlight-fill: -accent-soft;
+    -fx-highlight-text-fill: -text;
+}
+
+.text-field {
+    -fx-padding: 7 10 7 10;
+}
+
+.text-field:focused,
+.text-area:focused {
+    -fx-border-color: -accent;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+.tooltip {
+    -fx-background-color: -text;
+    -fx-background-radius: 6px;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 5 8 5 8;
+}

@@ -16,6 +16,7 @@ public class ChatWindow extends VBox implements ConversationDisplay {
     public ChatWindow(){
         int spacing = 20;
 
+        getStyleClass().add("chat-area");
         this.setPadding(new Insets(20)); // padding ontop of chat-window
         this.setSpacing(spacing);
         this.setMaxHeight(Double.MAX_VALUE);

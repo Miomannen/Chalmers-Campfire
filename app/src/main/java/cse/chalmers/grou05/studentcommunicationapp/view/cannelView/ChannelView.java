@@ -30,9 +30,7 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         Label title = new Label(viewTitle);
 
         VBox.setVgrow(listView, Priority.ALWAYS);
-        this.setMaxWidth(500);
-        this.setMinWidth(150);
-        this.setPrefHeight(450);
+        // Placed in the sidebar, which decides the width through the stylesheet.
         this.setMaxHeight(Double.MAX_VALUE);
 
         this.getChildren().addAll(title, listView);

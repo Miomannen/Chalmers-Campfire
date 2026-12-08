@@ -12,7 +12,6 @@ import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
-import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Tooltip;
@@ -21,13 +20,15 @@ import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class View extends StackPane {
+    // All views share one stylesheet. It's added to every scene the app opens.
+    public static final String STYLESHEET = View.class.getResource("style.css").toExternalForm();
+
     // SHORTCUT means Cmd on macOS and Ctrl on Windows/Linux, so this is Cmd+, on a Mac.
     private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
             new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
@@ -63,26 +64,21 @@ public class View extends StackPane {
             }
         });
 
-        // Top bar with the settings button pushed to the right.
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox topBar = new HBox(spacer, profileSettingsButton);
+        // The design's three columns: workspace rail | sidebar with channels | chat.
+        // The profile button sits at the bottom of the sidebar, like in the design.
+        VBox sidebar = new VBox(channelView, profileSettingsButton);
+        sidebar.getStyleClass().add("sidebar");
+        VBox.setVgrow(channelView, Priority.ALWAYS);
+        profileSettingsButton.setMaxWidth(Double.MAX_VALUE);
 
-        HBox mainLayout = new HBox();
-        mainLayout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        mainLayout.setPadding(new Insets(10));
-        mainLayout.setSpacing(10);
+        HBox root = new HBox(workspaceView, sidebar, chatView);
+        HBox.setHgrow(chatView, Priority.ALWAYS);
         chatView.setMaxWidth(Double.MAX_VALUE);
         chatView.setMaxHeight(Double.MAX_VALUE);
-        HBox.setHgrow(chatView, Priority.ALWAYS);
 
-        mainLayout.getChildren().addAll(workspaceView, channelView, chatView);
-
-        VBox root = new VBox(10, topBar, mainLayout);
-        VBox.setVgrow(mainLayout, Priority.ALWAYS);
-
-        root.setPadding(new Insets(10));
-        this.getChildren().addAll(root);
+        getStylesheets().add(STYLESHEET);
+        profileSettingsView.getStylesheets().add(STYLESHEET);
+        getChildren().add(root);
     }
 
     public ProfileSettingsDisplay getProfileSettingsDisplay() {
