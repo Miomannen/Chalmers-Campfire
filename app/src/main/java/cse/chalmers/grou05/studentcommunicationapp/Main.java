@@ -63,15 +63,15 @@ public class Main extends Application {
     workspaces.put("Chalmers", List.of("announcements", "general", "buy-and-sell", "housing"));
     // Every course is a workspace of its own.
     workspaces.put("TDA367 Objectoriented Programming Project 2026", List.of("announcements", "general", "questions", "labs"));
-    workspaces.put("MVE055 Flervariabelsanalys", List.of("meddelanden", "allmänt", "frågor", "dugga-10-12"));
-    workspaces.put("Informationsteknik", List.of("info", "allmänt", "nyheter", "it25", "mottagningen26"));
+    workspaces.put("MVE055 Flervariabelsanalys 2026", List.of("meddelanden", "allmänt", "frågor", "dugga-10-12"));
+    workspaces.put("IT-sektionen", List.of("info", "allmänt", "nyheter", "it25", "mottagningen26"));
     workspaces.put("sexIT", List.of("general", "gasque-6-12", "betalningar"));
     workspaces.put("CFFC", List.of("info", "allmänt", "photo-walks", "darkroom"));
     workspaces.put("Chalmers Cortège Committee", List.of("info", "allmänt", "dagen-c"));
     workspaces.put("Chalmers Ballong Corps", List.of("info", "allmänt", "flygning"));
     workspaces.put("CHARM", List.of("info", "allmänt", "företag", "mässan"));
     workspaces.put("GasqueK", List.of("info", "general"));
-    workspaces.put("Chalmers Studentkår", List.of("info", "motions"));
+    workspaces.put("Chalmers Studentkår", List.of("info", "motioner"));
     return workspaces;
   }
 

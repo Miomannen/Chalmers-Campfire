@@ -47,9 +47,9 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
     public ProfileSettingsView() {
         getStyleClass().add("profile-settings");
         realNameLabel.getStyleClass().add("read-only-value");
-        displayNameField.setPromptText("Display name (shown in chats)");
+        displayNameField.setPromptText("Display name");
         emailField.setPromptText("Email");
-        titleField.setPromptText("New title, e.g. Treasurer");
+        titleField.setPromptText("New title");
         titleList.setPlaceholder(new Label("No titles yet"));
         titleList.getStyleClass().add("title-list");
 
