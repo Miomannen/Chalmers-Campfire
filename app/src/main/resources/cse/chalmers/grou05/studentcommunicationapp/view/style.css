@@ -518,6 +518,115 @@
     -fx-font-size: 12px;
 }
 
+/* ---------- Profile settings window ---------- */
+
+.profile-settings {
+    -fx-background-color: -surface;
+    -fx-padding: 22;
+    -fx-spacing: 16;
+    -fx-pref-width: 400px;
+}
+
+.dialog-header {
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+}
+
+.profile-settings .avatar {
+    -fx-min-width: 48px;
+    -fx-min-height: 48px;
+    -fx-max-width: 48px;
+    -fx-max-height: 48px;
+    -fx-background-radius: 13px;
+    -fx-font-size: 15px;
+}
+
+.dialog-heading {
+    -fx-spacing: 2;
+}
+
+.dialog-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.dialog-subtitle {
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 13px;
+}
+
+/* A label, a short explanation and the control(s) for one setting. */
+.field {
+    -fx-spacing: 4;
+}
+
+.field-label {
+    -fx-text-fill: -label;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.field-hint {
+    -fx-text-fill: -text-faint;
+    -fx-font-size: 12px;
+    -fx-padding: 0 0 2 0;
+}
+
+.field-row {
+    -fx-spacing: 8;
+}
+
+/* A value that can't be changed, shaped like a text field so it lines up with them. */
+.read-only-value {
+    -fx-background-color: -chip-bg;
+    -fx-background-radius: 8px;
+    -fx-padding: 7 10 7 10;
+    -fx-text-fill: -text-secondary;
+    -fx-max-width: infinity;
+}
+
+.title-list {
+    -fx-pref-height: 108px;
+    -fx-background-color: -field-border, -input-bg;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8px, 7px;
+    -fx-padding: 1;
+}
+
+.title-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 6 10 6 10;
+    -fx-text-fill: -text;
+}
+
+.title-list .list-cell:filled:hover {
+    -fx-background-color: -main-hover;
+}
+
+.title-list .list-cell:filled:selected {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -accent-ink;
+    -fx-font-weight: bold;
+}
+
+.title-list .placeholder .label {
+    -fx-text-fill: -text-faint;
+}
+
+/* Why the last save didn't work, or that it did. */
+.status {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.status-error {
+    -fx-text-fill: -error;
+}
+
+.status-saved {
+    -fx-text-fill: -success;
+}
+
 /* ---------- Thin scroll bars ---------- */
 
 .scroll-bar {

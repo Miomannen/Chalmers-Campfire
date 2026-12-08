@@ -5,13 +5,15 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.function.Consumer;
 
-// The only things ProfileSettingsController needs from the profile settings.
+// What the profile settings can do, for ProfileSettingsController (and View, which opens the window).
 public interface ProfileSettingsDisplay {
     void showProfile(Profile profile);
     void showAccount(Account account);
     void showError(String message);
     // Tells the user that everything was saved.
     void showSaved();
+    // Hides the message from the last save, e.g. when the settings are opened again.
+    void clearStatus();
     // Called with all values at once when the user presses Save.
     void setOnSave(Consumer<ProfileSettingsForm> handler);
 }

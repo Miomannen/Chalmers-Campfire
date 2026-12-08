@@ -132,6 +132,9 @@ public class ProfileSettingsControllerTest {
         public void showSaved() { this.saved = true; }
 
         @Override
+        public void clearStatus() { this.error = null; }
+
+        @Override
         public void setOnSave(Consumer<ProfileSettingsForm> handler) { this.onSave = handler; }
     }
 }

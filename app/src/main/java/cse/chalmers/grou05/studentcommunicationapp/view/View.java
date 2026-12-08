@@ -77,17 +77,32 @@ public class View extends StackPane {
     // can't be used until it's closed, which is how settings dialogs usually behave.
     private void openProfileSettings() {
         if (profileSettingsStage == null) {
-            profileSettingsStage = new Stage();
-            profileSettingsStage.setTitle("Profile settings");
-            profileSettingsStage.initOwner(getScene().getWindow());
-            profileSettingsStage.initModality(Modality.WINDOW_MODAL);
-            profileSettingsStage.setScene(new Scene(profileSettingsView, 340, 520));
+            profileSettingsStage = createProfileSettingsStage();
         }
-        profileSettingsView.clearStatus();
-        profileSettingsView.showProfile(model.getActiveProfile());
-        profileSettingsView.showAccount(model.getActiveAccount());
+        // Only through the interface, like the controller, so this class doesn't depend on how the view works.
+        ProfileSettingsDisplay settings = profileSettingsView;
+        settings.clearStatus();
+        settings.showProfile(model.getActiveProfile());
+        settings.showAccount(model.getActiveAccount());
         profileSettingsStage.show();
         profileSettingsStage.toFront();
+    }
+
+    private Stage createProfileSettingsStage() {
+        Stage stage = new Stage();
+        stage.setTitle("Profile settings");
+        stage.initOwner(getScene().getWindow());
+        stage.initModality(Modality.WINDOW_MODAL);
+        // The window gets the size the view asks for (its width is set in style.css), and follows it
+        // when the view grows or shrinks, e.g. when an error message is shown under the fields.
+        stage.setScene(new Scene(profileSettingsView));
+        stage.setResizable(false);
+        profileSettingsView.needsLayoutProperty().addListener((obs, wasNeeded, isNeeded) -> {
+            if (!isNeeded) {
+                stage.sizeToScene();
+            }
+        });
+        return stage;
     }
 
     // Returned as small interfaces, so the controllers don't depend on the whole views.
