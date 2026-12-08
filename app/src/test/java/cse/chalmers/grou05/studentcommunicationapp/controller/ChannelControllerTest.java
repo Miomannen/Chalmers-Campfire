@@ -34,7 +34,7 @@ public class ChannelControllerTest {
 
         assertSame(channel, model.getActiveChannel());
         assertSame(channel.getChatlog(), display.conversation);
-        assertEquals("Workspace / Channel", display.title);
+        assertEquals("Channel", display.title);
     }
 
     @Test

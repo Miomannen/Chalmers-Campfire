@@ -3,10 +3,13 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsForm;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 
 public class ProfileSettingsController {
     private final Model model;
     private final ProfileSettingsDisplay view;
+    // Shows the profile in the sidebar, so it has to be updated when the profile is saved.
+    private final WorkspaceSummaryDisplay summary;
 
     /**
      * Controller for the profile settings window.
@@ -14,9 +17,10 @@ public class ProfileSettingsController {
      * on to the {@link Model}, which checks them and saves them all at once.
      * @author Alfred
      */
-    public ProfileSettingsController(Model model, ProfileSettingsDisplay view) {
+    public ProfileSettingsController(Model model, ProfileSettingsDisplay view, WorkspaceSummaryDisplay summary) {
         this.model = model;
         this.view = view;
+        this.summary = summary;
 
         view.setOnSave(this::save);
     }
@@ -33,5 +37,6 @@ public class ProfileSettingsController {
         view.showProfile(model.getActiveProfile());
         view.showAccount(model.getActiveAccount());
         view.showSaved();
+        summary.showWorkspace(model.getActiveWorkspace().getName(), model.getActiveProfile());
     }
 }

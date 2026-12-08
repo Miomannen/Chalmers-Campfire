@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -9,11 +10,14 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
 import java.util.Objects;
 import java.util.function.Consumer;
 
+// The box to write messages in: a card with the text on top and the Send button below it.
+// Looks are in style.css (.composer).
 public class TextWritingWindow extends StackPane implements MessageInput {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
@@ -47,11 +51,21 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         sendButton.setOnAction(e -> send());
         textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
 
-        HBox row = new HBox(textArea, sendButton);
-        row.setSpacing(10);
-        HBox.setHgrow(textArea, Priority.ALWAYS);
+        getStyleClass().add("composer-area");
+        textArea.getStyleClass().add("composer-text");
+        sendButton.getStyleClass().add("primary");
 
-        this.getChildren().addAll(row);
+        Label hint = new Label("Shift + Enter for a new line");
+        hint.getStyleClass().add("composer-hint");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox actions = new HBox(spacer, hint, sendButton);
+        actions.getStyleClass().add("composer-actions");
+
+        VBox card = new VBox(textArea, actions);
+        card.getStyleClass().add("composer");
+
+        this.getChildren().add(card);
     }
 
     private void updateTextAreaHeight() {
@@ -75,6 +89,11 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         int lines = Math.max(1, (int) Math.round(textHeight / lineHeight));
 
         textArea.setPrefRowCount(Math.min(lines, 15));
+    }
+
+    // Shown in the empty box, e.g. "Message #general".
+    void setPromptText(String text) {
+        textArea.setPromptText(text);
     }
 
     // The handler is called with the trimmed text whenever the user sends a non-empty message

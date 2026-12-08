@@ -1,27 +1,26 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
-import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
-import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelView;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelView;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -33,14 +32,14 @@ public class View extends StackPane {
     private static final KeyCombination OPEN_SETTINGS_SHORTCUT =
             new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
 
-    Model model;
+    private final Model model;
 
-    WorkspaceView workspaceView;
-    ChannelView channelView;
-    ChatWindow chatView;
-    ProfileSettingsView profileSettingsView = new ProfileSettingsView();
-    Button profileSettingsButton = new Button("Profile settings");
-    // Created the first time the button is pressed, then reused so the window keeps its position.
+    private final WorkspaceView workspaceView;
+    private final ChannelView channelView;
+    private final ChatWindow chatView;
+    private final SidebarView sidebarView;
+    private final ProfileSettingsView profileSettingsView = new ProfileSettingsView();
+    // Created the first time the settings are opened, then reused so the window keeps its position.
     private Stage profileSettingsStage;
 
     public View(Model model){
@@ -50,9 +49,8 @@ public class View extends StackPane {
         channelView = new ChannelView(model.getAccessibleChannels());
         // Empty until ChannelController opens the selected channel.
         chatView = new ChatWindow();
-
-        profileSettingsButton.setOnAction(e -> openProfileSettings());
-        profileSettingsButton.setTooltip(new Tooltip("Profile settings (" + OPEN_SETTINGS_SHORTCUT.getDisplayText() + ")"));
+        // Shows the open workspace and your profile in it, when the controllers tell it to.
+        sidebarView = new SidebarView(channelView, this::openProfileSettings, OPEN_SETTINGS_SHORTCUT.getDisplayText());
 
         // The scene doesn't exist yet in the constructor, so the shortcut is added once the view is placed in one.
         sceneProperty().addListener((obs, oldScene, newScene) -> {
@@ -65,13 +63,7 @@ public class View extends StackPane {
         });
 
         // The design's three columns: workspace rail | sidebar with channels | chat.
-        // The profile button sits at the bottom of the sidebar, like in the design.
-        VBox sidebar = new VBox(channelView, profileSettingsButton);
-        sidebar.getStyleClass().add("sidebar");
-        VBox.setVgrow(channelView, Priority.ALWAYS);
-        profileSettingsButton.setMaxWidth(Double.MAX_VALUE);
-
-        HBox root = new HBox(workspaceView, sidebar, chatView);
+        HBox root = new HBox(workspaceView, sidebarView, chatView);
         HBox.setHgrow(chatView, Priority.ALWAYS);
         chatView.setMaxWidth(Double.MAX_VALUE);
         chatView.setMaxHeight(Double.MAX_VALUE);
@@ -79,10 +71,6 @@ public class View extends StackPane {
         getStylesheets().add(STYLESHEET);
         profileSettingsView.getStylesheets().add(STYLESHEET);
         getChildren().add(root);
-    }
-
-    public ProfileSettingsDisplay getProfileSettingsDisplay() {
-        return profileSettingsView;
     }
 
     // Shows the profile settings in their own window. The window is modal, so the main window
@@ -103,6 +91,8 @@ public class View extends StackPane {
     }
 
     // Returned as small interfaces, so the controllers don't depend on the whole views.
+    public ProfileSettingsDisplay getProfileSettingsDisplay() {return profileSettingsView;}
+
     public MessageInput getMessageInput(){return chatView.getTextWritingWindow();}
 
     public ConversationDisplay getConversationDisplay(){return chatView;}
@@ -110,6 +100,8 @@ public class View extends StackPane {
     public WorkspaceListDisplay getWorkspaceListDisplay(){return workspaceView;}
 
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
+
+    public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
 
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);

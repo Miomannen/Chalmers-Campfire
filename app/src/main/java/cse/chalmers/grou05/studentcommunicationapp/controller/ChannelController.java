@@ -2,7 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 
 /**
@@ -26,6 +26,7 @@ public class ChannelController implements ChannelViewListener {
             return;
         }
         model.selectChannel(channel);
-        display.showConversation(model.getActiveWorkspace().getName() + " / " + channel.getName(), channel.getChatlog());
+        // The workspace isn't part of the title, the rail and sidebar already show which one is open.
+        display.showConversation(channel.getName(), channel.getChatlog());
     }
 }
