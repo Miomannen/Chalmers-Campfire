@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 public class Main extends Application {
@@ -57,21 +58,25 @@ public class Main extends Application {
    */
   // Workspaces and their channels, in the order they are shown in the workspace rail.
   private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
+  // The channels only invited members can see. All other channels are public.
+  // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
+  private static final Set<String> PRIVATE_CHANNELS =
+          Set.of("group-5", "styrelsen", "betalningar", "projektgruppen", "presidiet");
 
   private static Map<String, List<String>> placeholderWorkspaces() {
     Map<String, List<String>> workspaces = new LinkedHashMap<>();
     workspaces.put("Chalmers", List.of("announcements", "general", "buy-and-sell", "housing"));
     // Every course is a workspace of its own.
-    workspaces.put("TDA367 Objectoriented Programming Project 2026", List.of("announcements", "general", "questions", "labs"));
+    workspaces.put("TDA367 Objectoriented Programming Project 2026", List.of("announcements", "general", "questions", "labs", "group-5"));
     workspaces.put("MVE055 Flervariabelsanalys 2026", List.of("meddelanden", "allmänt", "frågor", "dugga-10-12"));
-    workspaces.put("IT-sektionen", List.of("info", "allmänt", "nyheter", "it25", "mottagningen26"));
+    workspaces.put("IT-sektionen", List.of("info", "allmänt", "nyheter", "it25", "mottagningen26", "styrelsen"));
     workspaces.put("sexIT", List.of("general", "gasque-6-12", "betalningar"));
     workspaces.put("CFFC", List.of("info", "allmänt", "photo-walks", "darkroom"));
     workspaces.put("Chalmers Cortège Committee", List.of("info", "allmänt", "dagen-c"));
     workspaces.put("Chalmers Ballong Corps", List.of("info", "allmänt", "flygning"));
-    workspaces.put("CHARM", List.of("info", "allmänt", "företag", "mässan"));
+    workspaces.put("CHARM", List.of("info", "allmänt", "företag", "mässan", "projektgruppen"));
     workspaces.put("GasqueK", List.of("info", "general"));
-    workspaces.put("Chalmers Studentkår", List.of("info", "motioner"));
+    workspaces.put("Chalmers Studentkår", List.of("info", "motioner", "presidiet"));
     return workspaces;
   }
 
@@ -80,8 +85,13 @@ public class Main extends Application {
     for(Workspace w : generatePlaceholderWorkspaces()){
       account.addWorkspace(w);
       // Being public doesn't give access, so the placeholder profile has to join the channels.
+      // Private channels can't be joined, so access is given directly, like an invite would.
       for(Channel c : w.getAllChannels()){
-        w.joinChannel(account.getProfile(w), c);
+        if (c.isPublic()) {
+          w.joinChannel(account.getProfile(w), c);
+        } else {
+          w.addProfileAccess(account.getProfile(w), c);
+        }
       }
     }
     return account;
@@ -101,7 +111,8 @@ public class Main extends Application {
     Workspace workspace = new Workspace(id, name);
     for (int i = 0; i < channelNames.size(); i++) {
       // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
-      Channel channel = new Channel(id + "-" + i, channelNames.get(i), true);
+      String channelName = channelNames.get(i);
+      Channel channel = new Channel(id + "-" + i, channelName, !PRIVATE_CHANNELS.contains(channelName));
       workspace.addChannel(channel);
     }
     return workspace;

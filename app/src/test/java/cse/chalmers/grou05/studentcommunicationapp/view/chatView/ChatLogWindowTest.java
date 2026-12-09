@@ -4,16 +4,19 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
+import javafx.scene.control.skin.VirtualFlow;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// The view is placed in a scene but never shown. The scene is needed for the ScrollPane to put the
-// messages in the scene graph, so they can be found and counted through their style classes.
-// The 5 minute limit is tested through startsGroup, since a Message always gets the current time.
+// The view is placed in a scene of a fixed size, but never shown. The scene gives the list its skin,
+// which is what scrolls and makes the rows.
 public class ChatLogWindowTest {
     @BeforeAll
     static void startJavaFx() {
@@ -28,8 +31,10 @@ public class ChatLogWindowTest {
     private final ChatLog chatLog = new ChatLog();
 
     public ChatLogWindowTest() {
-        new Scene(window);
+        new Scene(window, 400, 300);
     }
+
+    // ---------- Groups ----------
 
     @Test
     public void messagesInARowFromTheSameSenderAreOneGroup() {
@@ -37,21 +42,19 @@ public class ChatLogWindowTest {
         chatLog.addMessage(new Message("Are you there?", "Alice"));
         chatLog.addMessage(new Message("Yes", "Bob"));
 
-        window.showConversation("general", chatLog);
+        window.showConversation("general", false, chatLog);
 
-        assertEquals(3, messageCount());
-        assertEquals(2, groupCount());
+        assertEquals(List.of(true, false, true), groupStarts());
     }
 
     @Test
     public void newMessagesContinueTheLastGroup() {
-        window.showConversation("general", chatLog);
+        window.showConversation("general", false, chatLog);
 
         chatLog.addMessage(new Message("Hi", "Alice"));
         chatLog.addMessage(new Message("Again", "Alice"));
 
-        assertEquals(2, messageCount());
-        assertEquals(1, groupCount());
+        assertEquals(List.of(true, false), groupStarts());
     }
 
     @Test
@@ -59,34 +62,11 @@ public class ChatLogWindowTest {
         ChatLog other = new ChatLog();
         chatLog.addMessage(new Message("Hi", "Alice"));
         other.addMessage(new Message("Hello", "Alice"));
-        window.showConversation("general", chatLog);
+        window.showConversation("general", false, chatLog);
 
-        window.showConversation("random", other);
+        window.showConversation("random", false, other);
 
-        assertEquals(1, messageCount());
-        assertEquals(1, groupCount());
-    }
-
-    @Test
-    public void stopsListeningToTheOldConversation() {
-        ChatLog other = new ChatLog();
-        window.showConversation("general", chatLog);
-        window.showConversation("random", other);
-
-        chatLog.addMessage(new Message("Hi", "Alice"));
-
-        assertEquals(0, messageCount());
-    }
-
-    @Test
-    public void noConversationShowsNothing() {
-        window.showConversation("general", chatLog);
-
-        window.showConversation(null, null);
-
-        window.applyCss();
-        assertNull(window.lookup(".channel-intro"));
-        assertEquals(0, messageCount());
+        assertEquals(List.of(true), groupStarts());
     }
 
     @Test
@@ -111,13 +91,179 @@ public class ChatLogWindowTest {
         assertTrue(ChatLogWindow.startsGroup("Alice", first, "Bob", first));
     }
 
-    private int messageCount() {
-        window.applyCss();
-        return window.lookupAll(".message").size();
+    // ---------- Which conversation is shown ----------
+
+    @Test
+    public void aChannelStartsWithItsIntro() {
+        window.showConversation("general", true, chatLog);
+
+        assertEquals(new ChatEntry.Intro("general", true), window.entries().getFirst());
     }
 
-    private int groupCount() {
-        window.applyCss();
-        return window.lookupAll(".message.first-in-group").size();
+    @Test
+    public void stopsListeningToTheOldConversation() {
+        window.showConversation("general", false, chatLog);
+        window.showConversation("random", false, new ChatLog());
+
+        chatLog.addMessage(new Message("Hi", "Alice"));
+
+        assertTrue(groupStarts().isEmpty());
+    }
+
+    @Test
+    public void noConversationShowsNothing() {
+        window.showConversation("general", false, chatLog);
+
+        window.showConversation(null, false, null);
+
+        assertTrue(window.entries().isEmpty());
+    }
+
+    @Test
+    public void onlyTheVisibleMessagesGetViews() {
+        for (int i = 0; i < 500; i++) {
+            chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? "Alice" : "Bob"));
+        }
+        window.showConversation("general", false, chatLog);
+        layout();
+
+        assertTrue(window.lookupAll(".message").size() < 30);
+    }
+
+    // ---------- Scrolling ----------
+
+    @Test
+    public void aChannelOpensAtItsNewestMessage() {
+        showLongConversation();
+
+        assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
+        assertTrue(window.isNearBottom());
+    }
+
+    @Test
+    public void atTheBottomNewMessagesScrollIntoView() {
+        showLongConversation();
+
+        chatLog.addMessage(new Message("New", "Bob"));
+        layout();
+
+        assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
+        assertFalse(window.isNewMessagesButtonShown());
+    }
+
+    @Test
+    public void seeingPartOfTheNewestMessageStillFollows() {
+        showLongConversation();
+        flow().scrollPixels(-20);
+        layout();
+
+        chatLog.addMessage(new Message("New", "Bob"));
+        layout();
+
+        assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
+        assertFalse(window.isNewMessagesButtonShown());
+    }
+
+    @Test
+    public void readingFurtherUpStaysAtTheSamePlace() {
+        showLongConversation();
+        list().scrollTo(0);
+        layout();
+        int firstShown = flow().getFirstVisibleCell().getIndex();
+
+        chatLog.addMessage(new Message("New", "Bob"));
+        layout();
+
+        assertEquals(firstShown, flow().getFirstVisibleCell().getIndex());
+        assertTrue(window.isNewMessagesButtonShown());
+    }
+
+    @Test
+    public void theButtonJumpsToTheNewestMessage() {
+        showLongConversation();
+        list().scrollTo(0);
+        layout();
+        chatLog.addMessage(new Message("New", "Bob"));
+        layout();
+
+        newMessagesButton().fire();
+        layout();
+
+        assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
+        assertFalse(window.isNewMessagesButtonShown());
+    }
+
+    @Test
+    public void scrollingDownYourselfHidesTheButton() {
+        showLongConversation();
+        list().scrollTo(0);
+        layout();
+        chatLog.addMessage(new Message("New", "Bob"));
+        layout();
+
+        list().scrollTo(lastIndex());
+        layout();
+
+        assertFalse(window.isNewMessagesButtonShown());
+    }
+
+    @Test
+    public void anotherChannelOpensAtItsNewestMessageAndHidesTheButton() {
+        showLongConversation();
+        list().scrollTo(0);
+        layout();
+        chatLog.addMessage(new Message("New", "Bob"));
+        ChatLog other = new ChatLog();
+        for (int i = 0; i < 30; i++) {
+            other.addMessage(new Message("Other " + i, i % 2 == 0 ? "Alice" : "Bob"));
+        }
+
+        window.showConversation("random", false, other);
+        layout();
+
+        assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
+        assertFalse(window.isNewMessagesButtonShown());
+    }
+
+    // ---------- Helpers ----------
+
+    // 30 messages, every other from Alice and Bob so none are grouped, much taller than the window.
+    private void showLongConversation() {
+        for (int i = 0; i < 30; i++) {
+            chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? "Alice" : "Bob"));
+        }
+        window.showConversation("general", false, chatLog);
+        layout();
+    }
+
+    // A couple of passes, since the list sizes its rows after they have been laid out.
+    private void layout() {
+        for (int i = 0; i < 3; i++) {
+            window.applyCss();
+            window.layout();
+        }
+    }
+
+    private List<Boolean> groupStarts() {
+        return window.entries().stream()
+                .filter(entry -> entry instanceof ChatEntry.Text)
+                .map(entry -> ((ChatEntry.Text) entry).startsGroup())
+                .toList();
+    }
+
+    private int lastIndex() {
+        return window.entries().size() - 1;
+    }
+
+    private ListView<?> list() {
+        return (ListView<?>) window.lookup(".message-list");
+    }
+
+    private VirtualFlow<?> flow() {
+        return (VirtualFlow<?>) window.lookup(".virtual-flow");
+    }
+
+    private Button newMessagesButton() {
+        return (Button) window.lookup(".new-messages");
     }
 }

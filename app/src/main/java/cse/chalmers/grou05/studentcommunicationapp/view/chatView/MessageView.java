@@ -10,7 +10,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 /**
  * JavaFX component that shows a message with sender, time and text.
@@ -20,8 +20,6 @@ import java.time.format.DateTimeFormatter;
  * @author Alfred
  */
 public class MessageView extends HBox {
-    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
-
     public MessageView(Message message, boolean startsGroup) {
         getStyleClass().add("message");
         if (startsGroup) {
@@ -47,6 +45,11 @@ public class MessageView extends HBox {
             avatar.showName(message.getSender());
             avatarSlot.getChildren().add(avatar);
             body.getChildren().add(createHeader(message));
+        } else {
+            // The time of a message that continues a group, only shown on hover (see style.css).
+            Label hoverTime = new Label(MessageTime.timeOnly(message.getTime()));
+            hoverTime.getStyleClass().add("message-hover-time");
+            avatarSlot.getChildren().add(hoverTime);
         }
         body.getChildren().add(text);
         getChildren().addAll(avatarSlot, body);
@@ -62,7 +65,7 @@ public class MessageView extends HBox {
         for (String title : message.getSenderTitles()) {
             header.getChildren().add(createTitleBadge(title));
         }
-        Label time = new Label(message.getTime().format(TIME_FORMAT));
+        Label time = new Label(MessageTime.format(message.getTime(), LocalDate.now()));
         time.getStyleClass().add("message-time");
         header.getChildren().add(time);
         return header;

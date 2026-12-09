@@ -35,6 +35,19 @@ public class ChannelControllerTest {
         assertSame(channel, model.getActiveChannel());
         assertSame(channel.getChatlog(), display.conversation);
         assertEquals("Channel", display.title);
+        assertFalse(display.isPrivate);
+    }
+
+    @Test
+    public void aPrivateChannelIsShownAsPrivate() {
+        Channel secret = new Channel("s", "Secret", false);
+        workspace.addChannel(secret);
+        // Private channels can't be joined, so access is given directly, like an invite would.
+        workspace.addProfileAccess(account.getProfile(workspace), secret);
+
+        controller.updateChannelChoice(secret);
+
+        assertTrue(display.isPrivate);
     }
 
     @Test
@@ -57,11 +70,13 @@ public class ChannelControllerTest {
 
     private static class FakeDisplay implements ConversationDisplay {
         String title;
+        boolean isPrivate;
         ObservableConversation conversation;
 
         @Override
-        public void showConversation(String title, ObservableConversation conversation) {
+        public void showConversation(String title, boolean isPrivate, ObservableConversation conversation) {
             this.title = title;
+            this.isPrivate = isPrivate;
             this.conversation = conversation;
         }
 

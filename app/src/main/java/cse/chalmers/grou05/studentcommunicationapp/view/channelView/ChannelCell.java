@@ -5,17 +5,17 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.HBox;
 
-// One row in the channel list: a "#" and the channel's name. Looks are in style.css (.channel-cell).
+// One row in the channel list: a "#" (or a lock for a private channel) and the channel's name.
+// Looks are in style.css (.channel-cell).
 class ChannelCell extends ListCell<Channel> {
+    private final ChannelSymbol symbol = new ChannelSymbol();
     private final Label name = new Label();
     private final HBox content;
 
     ChannelCell() {
         getStyleClass().add("channel-cell");
-        Label hash = new Label("#");
-        hash.getStyleClass().add("channel-hash");
         name.getStyleClass().add("channel-name");
-        content = new HBox(hash, name);
+        content = new HBox(symbol, name);
         content.getStyleClass().add("channel-cell-content");
     }
 
@@ -27,6 +27,7 @@ class ChannelCell extends ListCell<Channel> {
             setGraphic(null);
         } else {
             name.setText(channel.getName());
+            symbol.show(!channel.isPublic());
             setGraphic(content);
         }
     }

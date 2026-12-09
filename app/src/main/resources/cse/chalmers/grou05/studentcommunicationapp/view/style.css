@@ -203,6 +203,19 @@
     -fx-max-height: 10px;
 }
 
+/* ---------- Channel symbol ---------- */
+
+/* The lock in front of a private channel (ChannelSymbol.java): a shackle above a rounded body.
+   Its color and size are set where it is used. This lock is totally AI btw lol*/
+.channel-lock {
+    -fx-shape: "M3 5 V3.5 A2 2 0 0 1 7 3.5 V5 H6 V3.5 A1 1 0 0 0 4 3.5 V5 Z M2 5 H8 Q9 5 9 6 V11 Q9 12 8 12 H2 Q1 12 1 11 V6 Q1 5 2 5 Z";
+    -fx-background-color: -text-faint;
+    -fx-min-width: 10px;
+    -fx-max-width: 10px;
+    -fx-min-height: 12px;
+    -fx-max-height: 12px;
+}
+
 /* ---------- Sidebar ---------- */
 
 /* The open workspace's name. */
@@ -239,10 +252,18 @@
     -fx-background-radius: 6px;
 }
 
-.sidebar .channel-hash {
+.sidebar .channel-symbol {
     -fx-min-width: 18px;
     -fx-alignment: center;
+}
+
+.sidebar .channel-hash {
     -fx-text-fill: -side-text;
+    -fx-opacity: 0.6;
+}
+
+.sidebar .channel-lock {
+    -fx-background-color: -side-text;
     -fx-opacity: 0.6;
 }
 
@@ -263,6 +284,11 @@
 .sidebar .channel-cell:selected .channel-hash {
     -fx-text-fill: white;
     -fx-font-weight: bold;
+    -fx-opacity: 1;
+}
+
+.sidebar .channel-cell:selected .channel-lock {
+    -fx-background-color: white;
     -fx-opacity: 1;
 }
 
@@ -372,9 +398,17 @@
     -fx-border-width: 0 0 1 0;
 }
 
-.chat-header-hash {
+.chat-header .channel-hash {
     -fx-text-fill: -text-faint;
     -fx-font-size: 17px;
+}
+
+.chat-header .channel-lock {
+    -fx-background-color: -text-faint;
+    -fx-min-width: 12px;
+    -fx-max-width: 12px;
+    -fx-min-height: 15px;
+    -fx-max-height: 15px;
 }
 
 .chat-header-title {
@@ -382,8 +416,16 @@
     -fx-font-weight: bold;
 }
 
+/* The list of messages (a ListView). Messages are read, not chosen, so rows never look selected. */
 .message-list {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
     -fx-padding: 0 0 12 0;
+}
+
+.message-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
 }
 
 /* "This is the beginning of #channel", above the first message. */
@@ -400,8 +442,19 @@
     -fx-alignment: center;
     -fx-background-color: -accent-soft;
     -fx-background-radius: 14px;
+}
+
+.channel-intro-icon .channel-hash {
     -fx-text-fill: -accent-ink;
     -fx-font-size: 24px;
+}
+
+.channel-intro-icon .channel-lock {
+    -fx-background-color: -accent-ink;
+    -fx-min-width: 18px;
+    -fx-max-width: 18px;
+    -fx-min-height: 22px;
+    -fx-max-height: 22px;
 }
 
 .channel-intro-title {
@@ -444,6 +497,18 @@
     -fx-alignment: top-center;
 }
 
+/* The time next to a message that continues a group: hidden until the message is hovered. */
+.message-hover-time {
+    -fx-text-fill: -text-faint;
+    -fx-font-size: 11px;
+    -fx-padding: 3 0 0 0;
+    -fx-opacity: 0;
+}
+
+.message:hover .message-hover-time {
+    -fx-opacity: 1;
+}
+
 .message-body {
     -fx-spacing: 2;
 }
@@ -479,12 +544,33 @@
     -fx-line-spacing: 3px;
 }
 
+/* "↓ New messages": shown over the bottom of the chat when messages arrive while you read further up.
+   .button too, so it wins over the general .button rules further down. */
+.button.new-messages {
+    -fx-background-color: -accent;
+    -fx-background-radius: 16px;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-padding: 6 14 6 14;
+    -fx-translate-y: -12;
+    -fx-effect: dropshadow(gaussian, rgba(4, 11, 24, 0.25), 10, 0, 0, 3);
+}
+
+.button.new-messages:hover {
+    -fx-background-color: derive(-accent, -12%);
+}
+
 /* The box to write in at the bottom. */
 .composer-area {
     -fx-padding: 0 20 18 20;
 }
 
+/* The text, the hint and Send on one row, with as much space above as below. While writing several
+   lines, Send stays at the bottom right, like in Slack. */
 .composer {
+    -fx-padding: 8 8 8 14;
+    -fx-spacing: 10;
+    -fx-alignment: bottom-left;
     -fx-background-color: -input-bg;
     -fx-background-radius: 12px;
     -fx-border-color: -input-border;
@@ -503,19 +589,36 @@
 .composer .text-area:focused {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-padding: 6 4 0 4;
+    -fx-padding: 0;
     -fx-font-size: 15px;
 }
 
-.composer-actions {
-    -fx-padding: 6 8 8 12;
-    -fx-spacing: 10;
-    -fx-alignment: center-right;
+/* One line of text is as tall as the Send button, so they line up. */
+.composer .text-area .content {
+    -fx-padding: 3 0 3 0;
+}
+
+/* "Message # general" in the empty box, in the same place as the text you write. */
+.composer-placeholder {
+    -fx-padding: 3 0 0 0;
+    -fx-spacing: 5;
+    -fx-alignment: center-left;
+}
+
+.composer-placeholder .label,
+.composer-placeholder .channel-hash {
+    -fx-text-fill: -text-faint;
+    -fx-font-size: 15px;
+}
+
+.composer-placeholder .channel-lock {
+    -fx-background-color: -text-faint;
 }
 
 .composer-hint {
     -fx-text-fill: -text-faint;
     -fx-font-size: 12px;
+    -fx-padding: 0 0 8 0;
 }
 
 /* ---------- Profile settings window ---------- */

@@ -108,7 +108,7 @@ public class View extends StackPane {
     // Returned as small interfaces, so the controllers don't depend on the whole views.
     public ProfileSettingsDisplay getProfileSettingsDisplay() {return profileSettingsView;}
 
-    public MessageInput getMessageInput(){return chatView.getTextWritingWindow();}
+    public MessageInput getMessageInput(){return chatView.getMessageInput();}
 
     public ConversationDisplay getConversationDisplay(){return chatView;}
 

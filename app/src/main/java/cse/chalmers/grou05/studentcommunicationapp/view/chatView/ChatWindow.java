@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -11,7 +12,7 @@ import javafx.scene.layout.VBox;
  * and the box to write in at the bottom. Looks are in style.css (.chat-area).
  */
 public class ChatWindow extends VBox implements ConversationDisplay {
-    private final Label channelHash = new Label("#");
+    private final ChannelSymbol channelSymbol = new ChannelSymbol();
     private final Label channelName = new Label();
     private final TextWritingWindow textWritingWindow = new TextWritingWindow();
     private final ChatLogWindow chatLogWindow = new ChatLogWindow();
@@ -21,9 +22,8 @@ public class ChatWindow extends VBox implements ConversationDisplay {
         getStyleClass().add("chat-area");
         this.setMaxHeight(Double.MAX_VALUE);
 
-        channelHash.getStyleClass().add("chat-header-hash");
         channelName.getStyleClass().add("chat-header-title");
-        HBox header = new HBox(channelHash, channelName);
+        HBox header = new HBox(channelSymbol, channelName);
         header.getStyleClass().add("chat-header");
 
         VBox.setVgrow(chatLogWindow, Priority.ALWAYS);
@@ -33,25 +33,27 @@ public class ChatWindow extends VBox implements ConversationDisplay {
     }
 
     @Override
-    public void showConversation(String name, ObservableConversation conversation) {
-        channelHash.setVisible(true);
+    public void showConversation(String name, boolean isPrivate, ObservableConversation conversation) {
+        channelSymbol.setVisible(true);
+        channelSymbol.show(isPrivate);
         channelName.setText(name);
-        chatLogWindow.showConversation(name, conversation);
-        textWritingWindow.setPromptText("Message #" + name);
+        chatLogWindow.showConversation(name, isPrivate, conversation);
+        textWritingWindow.showPlaceholder(name, isPrivate);
         textWritingWindow.setDisable(false);
     }
 
     // There is nowhere to send messages, so the input is disabled.
     @Override
     public void showNoConversation() {
-        channelHash.setVisible(false);
+        channelSymbol.setVisible(false);
         channelName.setText("No channel selected");
-        chatLogWindow.showConversation(null, null);
-        textWritingWindow.setPromptText("");
+        chatLogWindow.showConversation(null, false, null);
+        textWritingWindow.hidePlaceholder();
         textWritingWindow.setDisable(true);
     }
 
-    public TextWritingWindow getTextWritingWindow() {
+    // Only the interface, since that is all MessageInputController needs.
+    public MessageInput getMessageInput() {
         return textWritingWindow;
     }
 }
