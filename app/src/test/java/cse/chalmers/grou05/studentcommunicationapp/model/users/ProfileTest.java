@@ -1,11 +1,10 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ProfileTest {
 
@@ -90,5 +89,21 @@ class ProfileTest {
         assertThrows(IllegalArgumentException.class, () -> profile.setTitles(List.of("Student", " Student")));
         assertThrows(IllegalArgumentException.class, () -> profile.setTitles(List.of("Student", "")));
         assertEquals(List.of("TA"), profile.getTitles());
+    }
+
+    @Test
+    void testHasIdNameInterface(){
+        String firstName = "first";
+        String secondName = "second";
+        Profile primary = new Profile(firstName);
+        Profile other = new Profile("other");
+
+        assertNotNull(primary.getId());
+        assertNotEquals(primary.getId(), other.getId());
+        assertEquals(firstName, primary.getName());
+
+        primary.setName(secondName);
+
+        assertEquals(secondName, primary.getName());
     }
 }

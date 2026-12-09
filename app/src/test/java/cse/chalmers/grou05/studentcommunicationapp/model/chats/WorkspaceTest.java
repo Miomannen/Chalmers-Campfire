@@ -1,12 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
@@ -14,6 +7,9 @@ import java.util.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class WorkspaceTest {
 
@@ -475,5 +471,21 @@ class WorkspaceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> workspace.inviteToChannel(alice, bob, privateChannel));
+    }
+
+    @Test
+    void testHasIdNameInterface(){
+        String firstName = "first";
+        String secondName = "second";
+        Workspace primary = new Workspace(firstName);
+        Workspace other = new Workspace("other");
+
+        assertNotNull(primary.getId());
+        assertNotEquals(primary.getId(), other.getId());
+        assertEquals(firstName, primary.getName());
+
+        primary.setName(secondName);
+
+        assertEquals(secondName, primary.getName());
     }
 }

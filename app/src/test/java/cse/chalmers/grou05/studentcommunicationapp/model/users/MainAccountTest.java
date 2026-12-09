@@ -4,13 +4,11 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class MainAccountTest {
 
@@ -204,5 +202,21 @@ class MainAccountTest {
         MainAccount account = accountInThreeWorkspaces();
 
         assertThrows(NoSuchElementException.class, () -> account.getProfile(new Workspace("X")));
+    }
+
+    @Test
+    void testHasIdNameInterface(){
+        String firstName = "first";
+        String secondName = "second";
+        MainAccount primary = new MainAccount(firstName);
+        MainAccount other = new MainAccount("other");
+
+        assertNotNull(primary.getId());
+        assertNotEquals(primary.getId(), other.getId());
+        assertEquals(firstName, primary.getName());
+
+        primary.setName(secondName);
+
+        assertEquals(secondName, primary.getName());
     }
 }
