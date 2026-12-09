@@ -14,9 +14,9 @@ import java.util.function.BiConsumer;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class WorkspaceOrderControllerTest {
-    private final Account account = new MainAccount("1", "Account");
-    private final Workspace first = new Workspace("a", "A");
-    private final Workspace second = new Workspace("b", "B");
+    private final Account account = new MainAccount("Account");
+    private final Workspace first = new Workspace("A");
+    private final Workspace second = new Workspace("B");
     private final FakeWorkspaceList list = new FakeWorkspaceList();
     private final Model model;
 
@@ -42,7 +42,7 @@ public class WorkspaceOrderControllerTest {
 
     @Test
     public void newWorkspaceIsShownLast() {
-        Workspace added = new Workspace("c", "C");
+        Workspace added = new Workspace("C");
 
         model.addWorkspace(added);
 
@@ -51,7 +51,7 @@ public class WorkspaceOrderControllerTest {
 
     @Test
     public void movingKeepsActiveWorkspaceAndChannel() {
-        Channel channel = new Channel("c", "Channel", true);
+        Channel channel = new Channel("Channel", true);
         first.addChannel(channel);
         first.joinChannel(account.getProfile(first), channel);
         model.selectChannel(channel);

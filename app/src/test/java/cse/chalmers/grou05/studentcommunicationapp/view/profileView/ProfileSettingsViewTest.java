@@ -27,8 +27,8 @@ public class ProfileSettingsViewTest {
     }
 
     private final ProfileSettingsView view = new ProfileSettingsView();
-    private final Profile profile = new Profile("p", "Alice");
-    private final MainAccount account = new MainAccount("1", "Alice");
+    private final Profile profile = new Profile("Alice");
+    private final MainAccount account = new MainAccount("Alice");
     private ProfileSettingsForm sent;
 
     public ProfileSettingsViewTest() {

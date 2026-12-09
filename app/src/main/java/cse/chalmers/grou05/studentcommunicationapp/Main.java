@@ -54,7 +54,7 @@ public class Main extends Application {
    * These are all placeholders
    */
   private static Account getPlaceHolderAccount(){
-    Account account = new MainAccount("1", "Account 1");
+    Account account = new MainAccount("Account 1");
     for(Workspace w : generatePlaceholderWorkspaces(5)){
       account.addWorkspace(w);
       // Being public doesn't give access, so the placeholder profile has to join the channels.
@@ -68,15 +68,15 @@ public class Main extends Application {
   public static List<Workspace> generatePlaceholderWorkspaces(int amount){
     List<Workspace> workspaces = new ArrayList<>();
     for (int i = 0; i < amount; i++) {
-      workspaces.add(generatePlaceholderWorkspace("" + i, "workspace " + i, 5- i));
+      workspaces.add(generatePlaceholderWorkspace("workspace " + i, 5- i));
     }
     return workspaces;
   }
 
-  public static Workspace generatePlaceholderWorkspace(String id, String name, int channelAmount){
-    Workspace workspace = new Workspace(id, name);
+  public static Workspace generatePlaceholderWorkspace(String name, int channelAmount){
+    Workspace workspace = new Workspace(name);
     for (int i = 0; i < channelAmount; i++) {
-      Channel channel = new Channel(id + i, workspace.getId() + ": Channel " + i, true);
+      Channel channel = new Channel(workspace.getId() + ": Channel " + i, true);
       workspace.addChannel(channel);
     }
     return workspace;

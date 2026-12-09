@@ -4,9 +4,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 
-public abstract class AbstractHandlesProfiles implements HandlesProfiles {
+public class ProfileRegistry implements HandlesProfiles {
     protected List<Profile> profiles = new ArrayList<>();
 
     @Override
@@ -49,6 +48,24 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
     @Override
     public List<Profile> getProfiles(){
         return List.copyOf(profiles);
+    }
+
+    @Override
+    public boolean containsTitle(String title) {
+        return getTitles().contains(title);
+    }
+
+    @Override
+    public List<String> getTitles() {
+        List<String> titles = new ArrayList<>();
+        for(Profile p : profiles){
+            for(String title : p.getTitles()){
+                if(!titles.contains(title)){
+                    titles.add(title);
+                }
+            }
+        }
+        return titles;
     }
 
 }

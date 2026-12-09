@@ -1,75 +1,28 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractHandlesProfiles;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Workspace extends AbstractHandlesProfiles implements HandlesChannelAccess {
-    private final String id;
-    private String name;
-
-    private final List<String> allTitles = new ArrayList<>();
+public class Workspace extends AbstractHasIdName implements HandlesChannelAccess, HandlesProfiles {
+    private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private final HandlesChannelAccess channelAccess = new ChannelAccess();
 
-    public Workspace(String id, String name) {
-        this.id = id;
-        this.name = name;
+    public Workspace(String name) {
+        super(name);
     }
 
-    public String getId() {
-        return this.id;
-    }
-
-    public String getName() {
-        return this.name;
-    }
-
-    public List<Channel> getAllChannels() {
-        return channels.getActiveChannels();
-    }
-
-    public List<Channel> getArchivedChannels(){
-        return channels.getArchivedChannels();
-    }
-
-
-
-    public void setName(String newName) {
-        this.name = newName;
-    }
-
-    public boolean containsTitle(String title) {
-        return allTitles.contains(title);
-    }
-
-    public List<String> getTitles() {
-        return List.copyOf(allTitles);
-    }
-
-    public boolean containsChannel(String channelId) {
-
-        return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
-    }
-
-    public Channel getChannel(String channelId) {
-        return channels.getChannel(channelId);
-    }
-
-    public void addChannel(Channel channel) throws IllegalArgumentException{
-        channels.addChannel(channel);
-    }
-
-    public boolean canPost(Profile profile, Channel channel){
-        return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
-    }
+    /** Profile methods  **/
 
     @Override
     public void addProfile(Profile profile) {
-        super.addProfile(profile);
+        profiles.addProfile(profile);
         channelAccess.addProfile(profile);
     }
 
@@ -77,10 +30,42 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     //otherwise the saved Channels are stuck under a profile that does not exist
     @Override
     public void removeProfile(Profile profile) {
-        super.removeProfile(profile);
+        profiles.removeProfile(profile);
         channelAccess.removeProfile(profile);
     }
 
+    @Override
+    public Profile getProfile(String profileId) {
+        return profiles.getProfile(profileId);
+    }
+
+    @Override
+    public List<Profile> getProfiles() {
+        return profiles.getProfiles();
+    }
+
+    @Override
+    public List<String> getTitles() {
+        return profiles.getTitles();
+    }
+
+    @Override
+    public boolean containsProfile(String profile) {
+        return profiles.containsProfile(profile);
+    }
+
+    @Override
+    public boolean containsTitle(String title) {
+        return profiles.containsTitle(title);
+    }
+
+    /** Channel methods  **/
+
+    public void addChannel(Channel channel) throws IllegalArgumentException{
+        channels.addChannel(channel);
+    }
+
+    @Override
     //same thing the other way: channel needs to be removed before profiles that had it saved
     public void removeChannel(Channel channel) throws IllegalArgumentException {
         if(!channels.containsChannel(channel.getId())){
@@ -99,10 +84,23 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         }
     }
 
-    @Override
-    public List<Channel> getProfileAccess(Profile profile) {
-        return channelAccess.getProfileAccess(profile);
+    public Channel getChannel(String channelId) {
+        return channels.getChannel(channelId);
     }
+
+    public List<Channel> getAllChannels() {
+        return channels.getActiveChannels();
+    }
+
+    public List<Channel> getArchivedChannels(){
+        return channels.getArchivedChannels();
+    }
+
+    public boolean containsChannel(String channelId) {
+        return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
+    }
+
+    /** Channel access methods **/
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
@@ -131,21 +129,30 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     @Override
+    public void revokeAccess(Profile profile, Channel channel) {
+        channelAccess.revokeAccess(profile, channel);
+    }
+
+    @Override
+    public List<Channel> getProfileAccess(Profile profile) {
+        return channelAccess.getProfileAccess(profile);
+    }
+
+    @Override
     public List<Profile> getPermittedProfiles(Channel channel) {
         return channelAccess.getPermittedProfiles(channel);
     }
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if(!profiles.contains(profile)){
+        if(!containsProfile(profile.getId())){
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
     }
 
-    @Override
-    public void revokeAccess(Profile profile, Channel channel) {
-        channelAccess.revokeAccess(profile, channel);
+    public boolean canPost(Profile profile, Channel channel){
+        return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
     }
 
     @Override

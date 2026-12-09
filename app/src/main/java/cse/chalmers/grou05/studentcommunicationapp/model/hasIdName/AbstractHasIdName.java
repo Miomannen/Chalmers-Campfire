@@ -6,7 +6,7 @@ public abstract class AbstractHasIdName extends AbstractHasId implements HasIdNa
     protected String name;
 
     public AbstractHasIdName(String name){
-        this.name = name;
+        this.name = checkName(name);
     }
 
     @Override

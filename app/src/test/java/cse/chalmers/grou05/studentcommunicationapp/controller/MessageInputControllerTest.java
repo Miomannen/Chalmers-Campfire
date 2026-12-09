@@ -16,9 +16,9 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MessageInputControllerTest {
-    private final Account account = new MainAccount("1", "Account");
-    private final Workspace first = new Workspace("a", "A");
-    private final Workspace second = new Workspace("b", "B");
+    private final Account account = new MainAccount("Account");
+    private final Workspace first = new Workspace("A");
+    private final Workspace second = new Workspace("B");
     private final Channel firstChannel = joinedChannel(first);
     private final Channel secondChannel = joinedChannel(second);
     private final FakeInput input = new FakeInput();
@@ -81,7 +81,7 @@ public class MessageInputControllerTest {
     }
 
     private Channel joinedChannel(Workspace workspace) {
-        Channel channel = new Channel(workspace.getId(), "Channel", true);
+        Channel channel = new Channel("Channel", true);
         account.addWorkspace(workspace);
         workspace.addChannel(channel);
         workspace.joinChannel(account.getProfile(workspace), channel);

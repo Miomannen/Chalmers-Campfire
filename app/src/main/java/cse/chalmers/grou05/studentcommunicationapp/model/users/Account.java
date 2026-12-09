@@ -5,8 +5,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import java.util.Map;
 
 public interface Account {
-    //String getId();
-    //String getName();
+    String getId();
+    String getName();
     String getEmail();
     void setEmail(String newEmail);
     // Throws if the email isn't allowed, otherwise returns it the way setEmail would store it.

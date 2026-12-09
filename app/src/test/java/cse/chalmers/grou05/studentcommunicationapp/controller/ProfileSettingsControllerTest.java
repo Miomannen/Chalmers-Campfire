@@ -17,9 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 // The rules for what is valid are tested in ModelTest, ProfileTest and MainAccountTest.
 // These tests check that the controller passes the form on and updates the view correctly.
 public class ProfileSettingsControllerTest {
-    private final Account account = new MainAccount("1", "Account");
-    private final Workspace first = new Workspace("a", "A");
-    private final Workspace second = new Workspace("b", "B");
+    private final Account account = new MainAccount("Account");
+    private final Workspace first = new Workspace("A");
+    private final Workspace second = new Workspace("B");
     private final FakeSettings settings = new FakeSettings();
     private final Model model;
     private final Profile firstProfile;

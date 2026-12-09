@@ -14,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class WorkspaceControllerTest {
-    private final Account account = new MainAccount("1", "Account");
+    private final Account account = new MainAccount("Account");
     private final Workspace first;
     private final Workspace second;
     private final FakeChannelList channelList = new FakeChannelList();
@@ -71,10 +71,10 @@ public class WorkspaceControllerTest {
     }
 
     private Workspace joinedWorkspace(String id) {
-        Workspace workspace = new Workspace(id, "Workspace " + id);
+        Workspace workspace = new Workspace("Workspace " + id);
         account.addWorkspace(workspace);
         for (int i = 0; i < 2; i++) {
-            Channel channel = new Channel(id + i, "Channel " + i, true);
+            Channel channel = new Channel("Channel " + i, true);
             workspace.addChannel(channel);
             workspace.joinChannel(account.getProfile(workspace), channel);
         }

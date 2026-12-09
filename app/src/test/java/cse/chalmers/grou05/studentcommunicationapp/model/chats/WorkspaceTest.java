@@ -25,18 +25,17 @@ class WorkspaceTest {
 
     @BeforeEach
     void setUp() {
-        workspace = new Workspace("w1", "TDA367");
-        alice = new Profile("p1", "Alice");
-        bob = new Profile("p2", "Bob");
-        publicChannel = new Channel("c1", "general", true);
-        privateChannel = new Channel("c2", "secret", false);
+        workspace = new Workspace("TDA367");
+        alice = new Profile("Alice");
+        bob = new Profile("Bob");
+        publicChannel = new Channel("general", true);
+        privateChannel = new Channel("secret", false);
     }
 
     // --- basic getters/setters ---
 
     @Test
     void gettersReturnConstructorValues() {
-        assertEquals("w1", workspace.getId());
         assertEquals("TDA367", workspace.getName());
     }
 
@@ -65,8 +64,8 @@ class WorkspaceTest {
     void addedProfileCanBeFoundById() {
         workspace.addProfile(alice);
 
-        assertTrue(workspace.containsProfile("p1"));
-        assertSame(alice, workspace.getProfile("p1"));
+        assertTrue(workspace.containsProfile(alice.getId()));
+        assertSame(alice, workspace.getProfile(alice.getId()));
     }
 
     @Test
@@ -81,13 +80,16 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.addProfile(alice));
     }
 
+    /**
+     * No longer adds Id in constructor
     @Test
     void addingDifferentProfileWithSameIdThrows() {
         workspace.addProfile(alice);
 
         assertThrows(IllegalArgumentException.class,
-                () -> workspace.addProfile(new Profile("p1", "Other")));
+                () -> workspace.addProfile(new Profile("Other")));
     }
+     **/
 
     @Test
     void getProfileThrowsForMissingId() {
@@ -114,8 +116,8 @@ class WorkspaceTest {
     void addedChannelCanBeFoundById() {
         workspace.addChannel(publicChannel);
 
-        assertTrue(workspace.containsChannel("c1"));
-        assertSame(publicChannel, workspace.getChannel("c1"));
+        assertTrue(workspace.containsChannel(publicChannel.getId()));
+        assertSame(publicChannel, workspace.getChannel(publicChannel.getId()));
     }
 
     @Test
@@ -147,13 +149,16 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.addChannel(publicChannel));
     }
 
+/**
+ * No longer adds Id in constructor
     @Test
     void addingDifferentChannelWithSameIdThrows() {
         workspace.addChannel(publicChannel);
 
         assertThrows(IllegalArgumentException.class,
-                () -> workspace.addChannel(new Channel("c1", "other", false)));
+                () -> workspace.addChannel(new Channel("other", false)));
     }
+ */
 
     @Test
     void getChannelThrowsForMissingId() {

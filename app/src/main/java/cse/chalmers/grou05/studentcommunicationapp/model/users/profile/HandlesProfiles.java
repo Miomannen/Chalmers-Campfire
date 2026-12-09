@@ -10,4 +10,6 @@ public interface HandlesProfiles {
     public Profile getProfile(String profileId);
     public boolean containsProfile(String profile);
     public List<Profile> getProfiles();
+    public boolean containsTitle(String title);
+    public List<String> getTitles();
 }

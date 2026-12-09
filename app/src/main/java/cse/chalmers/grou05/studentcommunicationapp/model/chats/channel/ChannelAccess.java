@@ -1,11 +1,11 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats.channel;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractHandlesProfiles;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
 
 import java.util.*;
 
-public class ChannelAccess extends AbstractHandlesProfiles implements HandlesChannelAccess{
+public class ChannelAccess extends ProfileRegistry implements HandlesChannelAccess{
     private final Map<Profile, Set<Channel>> profileTOChannels = new HashMap<>();
 
     @Override

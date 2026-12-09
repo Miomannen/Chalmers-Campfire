@@ -86,7 +86,7 @@ public class MainAccount extends AbstractHasIdName implements Account {
         if (workspaces.containsKey(workspace)) {
             throw new IllegalArgumentException("Account is already a member of this workspace");
         }
-        Profile profile = new Profile(UUID.randomUUID().toString(), this.name);
+        Profile profile = new Profile(this.name);
         workspaces.put(workspace, profile);
         workspace.addProfile(profile);
     }

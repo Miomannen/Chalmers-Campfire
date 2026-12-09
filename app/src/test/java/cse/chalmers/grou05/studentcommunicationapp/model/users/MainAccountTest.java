@@ -16,7 +16,7 @@ class MainAccountTest {
 
     @Test
     void emailIsEmptyByDefault() {
-        MainAccount account = new MainAccount("1", "Alice");
+        MainAccount account = new MainAccount("Alice");
 
         assertEquals("", account.getEmail());
     }
@@ -32,7 +32,7 @@ class MainAccountTest {
 
     @Test
     void emailIsStripped() {
-        MainAccount account = new MainAccount("1", "Alice");
+        MainAccount account = new MainAccount("Alice");
 
         account.setEmail(" alice@example.com ");
 
@@ -57,12 +57,12 @@ class MainAccountTest {
         assertEquals("alice@example.com", account.getEmail());
     }
 
-    private final Workspace a = new Workspace("a", "A");
-    private final Workspace b = new Workspace("b", "B");
-    private final Workspace c = new Workspace("c", "C");
+    private final Workspace a = new Workspace("A");
+    private final Workspace b = new Workspace("B");
+    private final Workspace c = new Workspace("C");
 
     private MainAccount accountInThreeWorkspaces() {
-        MainAccount account = new MainAccount("1", "Alice");
+        MainAccount account = new MainAccount("Alice");
         account.addWorkspace(a);
         account.addWorkspace(b);
         account.addWorkspace(c);
@@ -75,10 +75,10 @@ class MainAccountTest {
 
     @Test
     void workspacesAreInJoinOrder() {
-        MainAccount account = new MainAccount("1", "Alice");
+        MainAccount account = new MainAccount("Alice");
         Workspace[] joined = new Workspace[20];
         for (int i = 0; i < joined.length; i++) {
-            joined[i] = new Workspace("" + i, "Workspace " + i);
+            joined[i] = new Workspace("Workspace " + i);
             account.addWorkspace(joined[i]);
         }
 
@@ -112,7 +112,7 @@ class MainAccountTest {
     @Test
     void newWorkspaceIsLastAfterMove() {
         MainAccount account = accountInThreeWorkspaces();
-        Workspace d = new Workspace("d", "D");
+        Workspace d = new Workspace("D");
 
         account.moveWorkspace(c, 0);
         account.addWorkspace(d);
@@ -124,7 +124,7 @@ class MainAccountTest {
     void invalidMoveThrowsAndKeepsOrder() {
         MainAccount account = accountInThreeWorkspaces();
 
-        assertThrows(IllegalArgumentException.class, () -> account.moveWorkspace(new Workspace("x", "X"), 0));
+        assertThrows(IllegalArgumentException.class, () -> account.moveWorkspace(new Workspace("X"), 0));
         assertThrows(IndexOutOfBoundsException.class, () -> account.moveWorkspace(a, -1));
         assertThrows(IndexOutOfBoundsException.class, () -> account.moveWorkspace(a, 3));
         assertOrder(account, a, b, c);
@@ -150,7 +150,7 @@ class MainAccountTest {
 
     @Test
     void addingWorkspaceAddsTheProfileToBoth() {
-        MainAccount account = new MainAccount("1", "Alice");
+        MainAccount account = new MainAccount("Alice");
 
         account.addWorkspace(a);
 
@@ -195,7 +195,7 @@ class MainAccountTest {
     void hasWorkspaceChecksTheId() {
         MainAccount account = accountInThreeWorkspaces();
 
-        assertTrue(account.hasWorkspace("a"));
+        assertTrue(account.hasWorkspace(a.getId()));
         assertFalse(account.hasWorkspace("x"));
     }
 
@@ -203,6 +203,6 @@ class MainAccountTest {
     void getProfileThrowsWhenNotMember() {
         MainAccount account = accountInThreeWorkspaces();
 
-        assertThrows(NoSuchElementException.class, () -> account.getProfile(new Workspace("x", "X")));
+        assertThrows(NoSuchElementException.class, () -> account.getProfile(new Workspace("X")));
     }
 }
