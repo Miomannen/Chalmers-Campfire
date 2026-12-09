@@ -77,7 +77,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
     @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
-        if (!profiles.contains(profile)) {
+        if (!profiles.containsKey(profile.getId())) {
             throw new IllegalArgumentException("ChannelAccess doesn't recognize profile");
         }
         profileTOChannels.computeIfAbsent(profile, p -> new HashSet<>()).add(channel);
