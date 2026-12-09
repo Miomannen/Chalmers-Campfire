@@ -1,8 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
-import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
@@ -15,16 +15,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// The view is placed in a scene of a fixed size, but never shown. The scene gives the list its skin,
-// which is what scrolls and makes the rows.
+// In a scene of a fixed size but never shown: the scene gives the list the skin that scrolls it.
 public class ChatLogWindowTest {
     @BeforeAll
     static void startJavaFx() {
-        try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException alreadyStarted) {
-            // Another test class has already started it, that's fine.
-        }
+        JavaFxTest.start();
     }
 
     private final ChatLogWindow window = new ChatLogWindow();
@@ -33,8 +28,6 @@ public class ChatLogWindowTest {
     public ChatLogWindowTest() {
         new Scene(window, 400, 300);
     }
-
-    // ---------- Groups ----------
 
     @Test
     public void messagesInARowFromTheSameSenderAreOneGroup() {
@@ -91,8 +84,6 @@ public class ChatLogWindowTest {
         assertTrue(ChatLogWindow.startsGroup("Alice", first, "Bob", first));
     }
 
-    // ---------- Which conversation is shown ----------
-
     @Test
     public void aChannelStartsWithItsIntro() {
         window.showConversation("general", true, chatLog);
@@ -129,8 +120,6 @@ public class ChatLogWindowTest {
 
         assertTrue(window.lookupAll(".message").size() < 30);
     }
-
-    // ---------- Scrolling ----------
 
     @Test
     public void aChannelOpensAtItsNewestMessage() {
@@ -225,9 +214,7 @@ public class ChatLogWindowTest {
         assertFalse(window.isNewMessagesButtonShown());
     }
 
-    // ---------- Helpers ----------
-
-    // 30 messages, every other from Alice and Bob so none are grouped, much taller than the window.
+    // Alice and Bob in turns, so none are grouped. Much taller than the window.
     private void showLongConversation() {
         for (int i = 0; i < 30; i++) {
             chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? "Alice" : "Bob"));

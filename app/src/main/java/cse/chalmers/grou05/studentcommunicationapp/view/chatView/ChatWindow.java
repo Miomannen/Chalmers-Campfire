@@ -7,10 +7,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/**
- * The chat to the right of the sidebar: a header with the open channel, its messages,
- * and the box to write in at the bottom. Looks are in style.css (.chat-area).
- */
+// The chat to the right of the sidebar: the open channel's name, its messages and the box to write in.
 public class ChatWindow extends VBox implements ConversationDisplay {
     private final ChannelSymbol channelSymbol = new ChannelSymbol();
     private final Label channelName = new Label();
@@ -52,7 +49,15 @@ public class ChatWindow extends VBox implements ConversationDisplay {
         textWritingWindow.setDisable(true);
     }
 
-    // Only the interface, since that is all MessageInputController needs.
+    // Returns false if there is nowhere to write, e.g. no channel is open.
+    public boolean startTyping(String text) {
+        if (textWritingWindow.isDisabled()) {
+            return false;
+        }
+        textWritingWindow.startTyping(text);
+        return true;
+    }
+
     public MessageInput getMessageInput() {
         return textWritingWindow;
     }

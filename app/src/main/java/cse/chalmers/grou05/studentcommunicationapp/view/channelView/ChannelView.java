@@ -12,9 +12,8 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-// The open workspace's channels. Placed in the sidebar, which decides the width through the stylesheet.
+// The open workspace's channels.
 public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay {
-    // A section heading above the list, like the group names in the design.
     private static final String TITLE = "Channels";
 
     private final ObservableList<Channel> channels = FXCollections.observableArrayList();
@@ -61,8 +60,6 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         }
     }
 
-    // Selects the channel steps places down the list (up if negative), starting over at the other
-    // end. Works like a click, so the listeners are told about it.
     public void selectRelative(int steps) {
         ListNavigation.selectRelative(listView, steps);
     }

@@ -2,11 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import javafx.scene.control.Label;
 
-/**
- * A rounded square with someone's initials, in a color picked from their name.
- * The same name always gets the same color, so people are easy to tell apart in a chat.
- * Sizes and colors are in style.css (.avatar and .avatar-color-0 to -7).
- */
+// Someone's initials in a color picked from their name, so the same person always gets the same color.
 public class Avatar extends Label {
     // As many as there are .avatar-color-N classes in style.css.
     private static final int COLOR_COUNT = 8;

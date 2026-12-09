@@ -1,7 +1,5 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.channelView;
 
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-
 // Notifying listeners stays private in the implementing class.
 public interface HasChannelViewListeners {
     public void addListener(ChannelViewListener listener);

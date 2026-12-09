@@ -14,13 +14,12 @@ final class MessageTime {
 
     private MessageTime() {}
 
-    // today is passed in instead of read here, so the rule can be tested with any date.
-    // Only the time, e.g. "18:42". Shown next to a message that continues a group on hover:
-    // the first message of the group already shows the day.
+    // For a message that continues a group: the first one already shows the day.
     static String timeOnly(LocalDateTime time) {
         return time.format(TODAY_FORMAT);
     }
 
+    // today is passed in instead of read here, so the rule can be tested with any date.
     static String format(LocalDateTime time, LocalDate today) {
         LocalDate day = time.toLocalDate();
         if (day.equals(today.minusDays(1))) {

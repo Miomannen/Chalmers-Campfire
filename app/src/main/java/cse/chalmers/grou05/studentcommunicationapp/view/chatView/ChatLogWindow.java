@@ -19,16 +19,13 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The messages of the open channel. A ListView, so only the visible messages have views.
- * New messages scroll into view if the reader is at the bottom. If they are reading further up,
- * the list stays where it is (a ListView keeps its place when rows are added at the end) and a
- * "New messages" button shows up instead.
+ * The messages of the open channel. Follows new messages only when the reader is at the bottom,
+ * otherwise a "New messages" button shows up.
  */
 public class ChatLogWindow extends StackPane implements ChatLogListener {
     // Messages from the same sender closer than this are shown as one group.
     private static final Duration GROUP_TIME = Duration.ofMinutes(5);
-    // If at most this much of the newest message is hidden (in pixels, about one message), the reader
-    // counts as being at the bottom and the chat follows new messages.
+    // How much of the newest message (in pixels) may be hidden for the chat to still follow new ones.
     static final double NEAR_BOTTOM = 80;
 
     // Needs to both read messages and listen for new ones.
@@ -37,7 +34,6 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     private Message lastMessage;
     private final ObservableList<ChatEntry> entries = FXCollections.observableArrayList();
     private final ListView<ChatEntry> listView = new ListView<>(entries);
-    // Shown when messages arrive while the reader is further up. Jumps to the newest message.
     private final Button newMessagesButton = new Button("↓ New messages");
 
     public ChatLogWindow() {
@@ -83,7 +79,6 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     }
 
     // Stops listening to the old conversation and shows the new one (null shows nothing).
-    // Another channel always opens at its newest message, wherever the last one was scrolled to.
     public void showConversation(String channelName, boolean isPrivate, ObservableConversation conversation) {
         detach();
         this.conversation = conversation;
@@ -99,7 +94,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         scrollToNewest();
     }
 
-    // What the list shows, for the tests.
+    // For the tests.
     List<ChatEntry> entries() {
         return List.copyOf(entries);
     }
@@ -108,7 +103,6 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         return newMessagesButton.isVisible();
     }
 
-    // True if at most NEAR_BOTTOM pixels of the newest message are hidden below the visible part.
     // Also true before the list is shown, and when everything fits.
     boolean isNearBottom() {
         VirtualFlow<?> flow = flow();
@@ -139,7 +133,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         newMessagesButton.setVisible(false);
     }
 
-    // The list's scrolling part, made by its skin. null until the list has a skin.
+    // null until the list has a skin.
     private VirtualFlow<?> flow() {
         return listView.lookup(".virtual-flow") instanceof VirtualFlow<?> flow ? flow : null;
     }
@@ -149,8 +143,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
                 || startsGroup(lastMessage.getSender(), lastMessage.getTime(), message.getSender(), message.getTime());
     }
 
-    // A message starts a new group if someone else sent it, or if more than GROUP_TIME has passed.
-    // Takes the values instead of two Messages, so the rule can be tested with any times
+    // Takes the values instead of two Messages, so it can be tested with any times
     // (a Message always gets the current time).
     static boolean startsGroup(String previousSender, LocalDateTime previousTime, String sender, LocalDateTime time) {
         return !Objects.equals(previousSender, sender)

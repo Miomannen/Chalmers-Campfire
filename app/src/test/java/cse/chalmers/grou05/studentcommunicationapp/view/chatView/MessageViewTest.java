@@ -1,7 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
-import javafx.application.Platform;
 import javafx.scene.control.Label;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -13,11 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MessageViewTest {
     @BeforeAll
     static void startJavaFx() {
-        try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException alreadyStarted) {
-            // Another test class has already started it, that's fine.
-        }
+        JavaFxTest.start();
     }
 
     private final Message message = new Message("Hello!", "Alice Andersson", List.of("TA", "Student"));

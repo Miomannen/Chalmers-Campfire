@@ -1,7 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.channelView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.ListView;
 import javafx.scene.input.KeyCode;
@@ -13,16 +13,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// The view is placed in a scene but never shown. The scene gives the list its skin,
-// which is where its own keyboard handling lives.
+// In a scene but never shown: the scene gives the list the skin that handles its keys.
 public class ChannelViewTest {
     @BeforeAll
     static void startJavaFx() {
-        try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException alreadyStarted) {
-            // Another test class has already started it, that's fine.
-        }
+        JavaFxTest.start();
     }
 
     private final Channel first = new Channel("1", "general", true);

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-// The rail of workspace icons on the far left. The width comes from the stylesheet.
+// The rail of workspace icons on the far left.
 public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, WorkspaceListDisplay {
     private final ObservableList<Workspace> workspaces = FXCollections.observableArrayList();
     private final Listeners<WorkspaceViewListener> listeners = new Listeners<>();
@@ -34,7 +34,7 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, Wo
         VBox.setVgrow(listView, Priority.ALWAYS);
         getStyleClass().add("workspace-rail");
         this.setMaxHeight(Double.MAX_VALUE);
-        // The icons show their full name on hover, so the rail has no title, like in the design.
+        // No title: the icons show their full name on hover.
         this.getChildren().add(listView);
 
         listView.getSelectionModel().selectedItemProperty().addListener((observable, oldWorkspace, newWorkspace) -> {
@@ -76,8 +76,6 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, Wo
         }
     }
 
-    // Selects the workspace steps places down the list (up if negative), starting over at the other
-    // end. Works like a click, so the listeners are told about it.
     public void selectRelative(int steps) {
         ListNavigation.selectRelative(listView, steps);
     }

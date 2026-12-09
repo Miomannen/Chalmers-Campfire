@@ -17,13 +17,11 @@ import javafx.scene.text.Text;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-// The box to write messages in: a card with the text, and the Send button on the same row to its
-// right, so the text wraps before it. Looks are in style.css (.composer).
+// The box to write messages in. Send is on the same row, so the text wraps before it.
 public class TextWritingWindow extends StackPane implements MessageInput {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
-    // "Message # general" or "Message 🔒 board" in the empty box. Made here instead of with the
-    // TextArea's prompt text, which can only be text and so can't show the lock.
+    // Made here instead of with the TextArea's prompt text, which can't show the lock.
     private final ChannelSymbol placeholderSymbol = new ChannelSymbol();
     private final Label placeholderName = new Label();
     private final HBox placeholder = new HBox();
@@ -75,7 +73,14 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         Label hint = new Label("Shift + Enter for a new line");
         hint.getStyleClass().add("composer-hint");
 
-        HBox card = new HBox(text, hint, sendButton);
+        HBox row = new HBox(text, hint, sendButton);
+        row.getStyleClass().add("composer-row");
+
+        // On top of the box's right edge, not in the row, so it never takes space from the text.
+        TextAreaScrollBar scrollBar = new TextAreaScrollBar(textArea);
+        StackPane.setAlignment(scrollBar, Pos.CENTER_RIGHT);
+
+        StackPane card = new StackPane(row, scrollBar);
         card.getStyleClass().add("composer");
 
         this.getChildren().add(card);
@@ -104,7 +109,12 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         textArea.setPrefRowCount(Math.min(lines, 15));
     }
 
-    // Shown in the empty box, e.g. "Message # general", with a lock instead of # if it's private.
+    void startTyping(String text) {
+        textArea.requestFocus();
+        textArea.appendText(text);
+        textArea.end();
+    }
+
     void showPlaceholder(String channelName, boolean isPrivate) {
         placeholderSymbol.show(isPrivate);
         placeholderName.setText(channelName);

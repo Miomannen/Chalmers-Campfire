@@ -5,11 +5,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
-/**
- * The symbol in front of a channel's name: "#" for a public channel and a lock for a private one,
- * which only invited members can see. Used in the channel list and in the chat.
- * The lock is a shape in style.css (.channel-lock), since JavaFX shows emoji poorly.
- */
+// "#" in front of a public channel's name, a lock in front of a private one's.
+// The lock is a shape in style.css, since JavaFX shows emoji poorly.
 public class ChannelSymbol extends StackPane {
     private static final PseudoClass PRIVATE = PseudoClass.getPseudoClass("private");
 

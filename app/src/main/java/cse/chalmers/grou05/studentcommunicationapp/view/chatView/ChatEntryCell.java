@@ -7,8 +7,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-// Shows one ChatEntry. The list only makes cells for the rows that are visible and reuses them
-// while scrolling, so a channel with thousands of messages doesn't make thousands of views.
+// Shows one ChatEntry. The list reuses a few cells while scrolling, so long channels stay fast.
 class ChatEntryCell extends ListCell<ChatEntry> {
     ChatEntryCell() {
         getStyleClass().add("chat-entry-cell");
@@ -30,7 +29,6 @@ class ChatEntryCell extends ListCell<ChatEntry> {
         };
     }
 
-    // Shown above the first message, so an empty channel doesn't look broken.
     private static VBox createIntro(String channelName, boolean isPrivate) {
         ChannelSymbol symbol = new ChannelSymbol();
         symbol.show(isPrivate);

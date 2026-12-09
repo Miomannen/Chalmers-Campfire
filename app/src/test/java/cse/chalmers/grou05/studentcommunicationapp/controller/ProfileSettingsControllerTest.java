@@ -108,6 +108,18 @@ public class ProfileSettingsControllerTest {
         assertEquals("a@example.com", model.getActiveAccount().getEmail());
     }
 
+    @Test
+    public void openingShowsTheSavedSettingsWithoutOldMessages() {
+        save("New name", "not an email", List.of());
+        model.selectWorkspace(second);
+
+        settings.onOpen.run();
+
+        assertNull(settings.error);
+        assertSame(secondProfile, settings.profile);
+        assertSame(account, settings.account);
+    }
+
     private void save(String displayName, String email, List<String> titles) {
         settings.onSave.accept(new ProfileSettingsForm(displayName, email, titles));
     }
@@ -118,6 +130,7 @@ public class ProfileSettingsControllerTest {
         String error;
         boolean saved;
         Consumer<ProfileSettingsForm> onSave;
+        Runnable onOpen;
 
         @Override
         public void showProfile(Profile profile) { this.profile = profile; }
@@ -136,5 +149,8 @@ public class ProfileSettingsControllerTest {
 
         @Override
         public void setOnSave(Consumer<ProfileSettingsForm> handler) { this.onSave = handler; }
+
+        @Override
+        public void setOnOpen(Runnable handler) { this.onOpen = handler; }
     }
 }

@@ -13,14 +13,11 @@ import javafx.scene.layout.StackPane;
 import java.util.function.BiConsumer;
 
 // A round workspace icon that can be clicked, or dragged to another place in the list (see WorkspaceDrag).
-// How it looks (also when selected or when something is dragged over it) is in style.css.
 class WorkspaceCell extends ListCell<Workspace> {
-    // The workspace's initials in a circle.
     private final Label icon = new Label();
     // The small bar at the left edge that marks the selected workspace.
     private final Region indicator = new Region();
     private final StackPane content = new StackPane(indicator, icon);
-    // The workspace's full name next to the icon, shown right away on hover.
     private final NameBubble nameBubble = new NameBubble();
     // Package-private so WorkspaceDrag can read which workspace a drag started from.
     final WorkspaceDrag drag;
@@ -30,8 +27,7 @@ class WorkspaceCell extends ListCell<Workspace> {
         icon.getStyleClass().add("workspace-icon");
         indicator.getStyleClass().add("workspace-indicator");
         StackPane.setAlignment(indicator, Pos.CENTER_LEFT);
-        // As wide as the cell (and so the rail), so the indicator ends up at the rail's left edge.
-        // The rail's width is only set in style.css.
+        // As wide as the rail, so the indicator ends up at its left edge.
         content.prefWidthProperty().bind(widthProperty());
 
         // The bubble would stay in place while the icon follows the mouse.
@@ -74,7 +70,6 @@ class WorkspaceCell extends ListCell<Workspace> {
         getListView().getSelectionModel().select(getIndex());
     }
 
-    // Next to the rail's edge (the cell is as wide as the rail), centered on the icon.
     private void showNameBubble() {
         if (isEmpty() || drag.isDragging()) {
             return;

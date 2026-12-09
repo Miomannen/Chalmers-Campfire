@@ -14,9 +14,7 @@ import java.time.LocalDate;
 
 /**
  * JavaFX component that shows a message with sender, time and text.
- * The first message in a group shows the sender's avatar, name, titles and time. The ones after it
- * (same sender, close in time) only show the text, so a conversation is easier to read.
- * Looks are in style.css (.message).
+ * Only the first message of a group shows the sender, the ones after it only the text.
  * @author Alfred
  */
 public class MessageView extends HBox {
@@ -46,7 +44,7 @@ public class MessageView extends HBox {
             avatarSlot.getChildren().add(avatar);
             body.getChildren().add(createHeader(message));
         } else {
-            // The time of a message that continues a group, only shown on hover (see style.css).
+            // Only shown on hover, see style.css.
             Label hoverTime = new Label(MessageTime.timeOnly(message.getTime()));
             hoverTime.getStyleClass().add("message-hover-time");
             avatarSlot.getChildren().add(hoverTime);

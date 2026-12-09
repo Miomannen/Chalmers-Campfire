@@ -11,10 +11,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/**
- * The card at the bottom of the sidebar that shows who you are in the open workspace.
- * Pressing it opens the profile settings. Looks are in style.css (.profile-card).
- */
+// The card at the bottom of the sidebar with who you are in the open workspace. Opens the profile settings.
 class ProfileCard extends Button {
     private final Avatar avatar = new Avatar();
     private final Label name = new Label();
@@ -25,10 +22,11 @@ class ProfileCard extends Button {
         getStyleClass().add("profile-card");
         name.getStyleClass().add("profile-card-name");
         subtitle.getStyleClass().add("profile-card-subtitle");
-        Label edit = new Label("Edit");
-        edit.getStyleClass().add("profile-card-edit");
+        // A pencil, drawn in style.css (.edit-icon).
+        Region edit = new Region();
+        edit.getStyleClass().add("edit-icon");
+        setAccessibleText("Edit profile");
 
-        // The green dot in the corner of the avatar.
         Region presence = new Region();
         presence.getStyleClass().add("presence-dot");
         StackPane avatarWithPresence = new StackPane(avatar, presence);

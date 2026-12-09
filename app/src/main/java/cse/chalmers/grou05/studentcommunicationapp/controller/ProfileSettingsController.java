@@ -23,6 +23,14 @@ public class ProfileSettingsController {
         this.summary = summary;
 
         view.setOnSave(this::save);
+        view.setOnOpen(this::showSavedSettings);
+    }
+
+    // Every time the settings open they show what is saved, and no message from an earlier save.
+    private void showSavedSettings() {
+        view.clearStatus();
+        view.showProfile(model.getActiveProfile());
+        view.showAccount(model.getActiveAccount());
     }
 
     // If something is invalid the view isn't refreshed, so the user's edits stay in the fields and can be fixed.

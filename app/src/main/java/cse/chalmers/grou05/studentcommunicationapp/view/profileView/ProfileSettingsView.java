@@ -12,15 +12,16 @@ import javafx.scene.Node;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
 // View for editing a Profile (display name, titles) and the Account's email.
 // The real name comes from the Account and is only shown, it can't be changed.
 // All edits (titles too) are only kept in the view until Save is pressed. Then everything is sent
 // in one ProfileSettingsForm, and the controller and model decide what happens (see issue #23, #94).
-// Looks are in style.css (.profile-settings).
 public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay {
     private static final String ERROR_CLASS = "status-error";
     private static final String SAVED_CLASS = "status-saved";
@@ -44,6 +45,9 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
     // Shows why the last save was rejected, or that it worked. Hidden when there is nothing to say.
     private final Label statusLabel = new Label();
 
+    // Does nothing until a controller registers a real handler.
+    private Runnable onOpen = () -> {};
+
     public ProfileSettingsView() {
         getStyleClass().add("profile-settings");
         realNameLabel.getStyleClass().add("read-only-value");
@@ -60,21 +64,39 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
         addTitleButton.setOnAction(e -> addTitle());
         removeTitleButton.setOnAction(e -> removeSelectedTitle());
         saveButton.getStyleClass().add("primary");
-        saveButton.setMaxWidth(Double.MAX_VALUE);
 
         HBox.setHgrow(titleField, Priority.ALWAYS);
         HBox titleRow = new HBox(titleField, addTitleButton);
         titleRow.getStyleClass().add("field-row");
 
-        this.getChildren().addAll(
-                createHeader(),
+        // Two columns, so everything fits without scrolling.
+        VBox aboutYou = column(
                 field("Name", "From your account, the same everywhere.", realNameLabel),
                 field("Display name", "What others see next to your messages here.", displayNameField),
-                field("Email", "The same in every workspace.", emailField),
-                field("Titles", "Shown as badges next to your name, e.g. Treasurer.", titleList, titleRow, removeTitleButton),
-                statusLabel,
-                saveButton
-        );
+                field("Email", "The same in every workspace.", emailField));
+        VBox titlesColumn = column(
+                field("Titles", "Shown as badges next to your name, e.g. Treasurer.", titleList, titleRow, removeTitleButton));
+        HBox columns = new HBox(aboutYou, titlesColumn);
+        columns.getStyleClass().add("settings-columns");
+
+        this.getChildren().addAll(createHeader(), columns, createFooter());
+    }
+
+    private static VBox column(Node... fields) {
+        VBox column = new VBox(fields);
+        // Equally wide, see style.css.
+        column.getStyleClass().add("settings-column");
+        HBox.setHgrow(column, Priority.ALWAYS);
+        return column;
+    }
+
+    // Save stays to the right also when there is no status.
+    private HBox createFooter() {
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox footer = new HBox(statusLabel, spacer, saveButton);
+        footer.getStyleClass().add("settings-footer");
+        return footer;
     }
 
     private HBox createHeader() {
@@ -140,6 +162,16 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
         statusLabel.setText("");
         statusLabel.setVisible(false);
         statusLabel.setManaged(false);
+    }
+
+    @Override
+    public void setOnOpen(Runnable handler) {
+        this.onOpen = Objects.requireNonNull(handler);
+    }
+
+    // Called by whoever shows the settings (View), right before they are shown.
+    public void aboutToOpen() {
+        onOpen.run();
     }
 
     @Override

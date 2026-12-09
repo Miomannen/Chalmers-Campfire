@@ -66,7 +66,6 @@ public class Main extends Application {
   private static Map<String, List<String>> placeholderWorkspaces() {
     Map<String, List<String>> workspaces = new LinkedHashMap<>();
     workspaces.put("Chalmers", List.of("announcements", "general", "buy-and-sell", "housing"));
-    // Every course is a workspace of its own.
     workspaces.put("TDA367 Objectoriented Programming Project 2026", List.of("announcements", "general", "questions", "labs", "group-5"));
     workspaces.put("MVE055 Flervariabelsanalys 2026", List.of("meddelanden", "allmänt", "frågor", "dugga-10-12"));
     workspaces.put("IT-sektionen", List.of("info", "allmänt", "nyheter", "it25", "mottagningen26", "styrelsen"));

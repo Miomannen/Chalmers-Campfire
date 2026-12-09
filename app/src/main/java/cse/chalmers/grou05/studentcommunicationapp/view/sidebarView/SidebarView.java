@@ -7,16 +7,11 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/**
- * The purple column between the workspace rail and the chat: the open workspace's name on top,
- * its channels in the middle and your profile in it at the bottom.
- * Looks are in style.css (.sidebar).
- */
+// The column between the workspace rail and the chat: the workspace's name, its channels and your profile.
 public class SidebarView extends VBox implements WorkspaceSummaryDisplay {
     private final Label workspaceName = new Label();
     private final ProfileCard profileCard = new ProfileCard();
 
-    // The channel list is passed in, so this class only places it and doesn't depend on how it works.
     public SidebarView(Node channelList, Runnable onEditProfile, String editProfileShortcut) {
         getStyleClass().add("sidebar");
         workspaceName.getStyleClass().add("sidebar-header");

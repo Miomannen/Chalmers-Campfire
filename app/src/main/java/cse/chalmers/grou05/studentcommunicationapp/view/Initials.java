@@ -4,17 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Makes the short texts shown in avatars ("Omar Haddad" -> "OH") and workspace icons
- * ("Chalmers Ballong Corps" -> "CBC"). Only for showing, so it lives in the view.
- */
+// The short texts in avatars ("Omar Haddad" -> "OH") and workspace icons ("Chalmers Ballong Corps" -> "CBC").
 public final class Initials {
     private static final int MAX_LETTERS = 2;
     private static final int WORKSPACE_LETTERS = 3;
 
     private Initials() {}
 
-    // The first character of the first two words, in upper case. "?" if there is nothing to use.
+    // "?" if there is nothing to use.
     public static String of(String name) {
         if (name == null || name.isBlank()) {
             return "?";
@@ -29,11 +26,8 @@ public final class Initials {
         return initials.toString().toUpperCase(Locale.ROOT);
     }
 
-    // Always three letters, like server icons in Discord, so fewer workspaces get the same icon:
-    // one word: its first three letters ("Chalmers" -> "CHA"),
-    // two words: two letters from the first and one from the second ("Chalmers Studentkår" -> "CHS"),
-    // three or more: the first letter of the first three ("Chalmers Cortège Committee" -> "CCC").
-    // Only letters and digits count, so "IT-sektionen" -> "ITS". Shorter if the name has fewer letters.
+    // Three letters, so fewer workspaces get the same icon: "Chalmers" -> "CHA",
+    // "Chalmers Studentkår" -> "CHS", "Chalmers Cortège Committee" -> "CCC", "IT-sektionen" -> "ITS".
     public static String forWorkspace(String name) {
         List<String> words = new ArrayList<>();
         if (name != null) {

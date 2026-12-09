@@ -7,9 +7,8 @@ import javafx.scene.input.KeyEvent;
 import java.util.Set;
 
 /**
- * Keyboard rules for the workspace and channel lists. The arrow keys alone don't move in them, so
- * they never switch channel or workspace by accident. Instead View has shortcuts (Ctrl+Tab for
- * workspaces, Alt+Up/Down for channels) that step through them with selectRelative.
+ * Keyboard rules for the workspace and channel lists: the arrow keys alone don't move in them, so they
+ * never switch by accident. KeyboardShortcuts steps through them with selectRelative instead.
  */
 public final class ListNavigation {
     private static final Set<KeyCode> NAVIGATION_KEYS = Set.of(
@@ -19,8 +18,7 @@ public final class ListNavigation {
 
     private ListNavigation() {}
 
-    // Selects the item steps places down the list (up if negative), starting over at the other end.
-    // Works like a click, so whoever listens to the selection is told about it.
+    // Starts over at the other end. Works like a click, so whoever listens to the selection is told.
     public static void selectRelative(ListView<?> listView, int steps) {
         int size = listView.getItems().size();
         if (size == 0) {

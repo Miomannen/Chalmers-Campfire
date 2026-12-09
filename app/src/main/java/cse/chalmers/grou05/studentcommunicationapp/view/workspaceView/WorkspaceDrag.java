@@ -15,16 +15,14 @@ import javafx.scene.paint.Color;
 import java.util.function.BiConsumer;
 
 /**
- * Lets a workspace be dragged to another place in the rail. Installed on every WorkspaceCell, which is
- * both where a drag starts and where it can be dropped. The line showing where it will land is
- * drawn by style.css (:drop-above and :drop-below).
+ * Lets a workspace be dragged to another place in the rail. Every WorkspaceCell has one, since a cell
+ * is both where a drag starts and where it can land.
  */
 class WorkspaceDrag {
     private static final PseudoClass DROP_ABOVE = PseudoClass.getPseudoClass("drop-above");
     private static final PseudoClass DROP_BELOW = PseudoClass.getPseudoClass("drop-below");
 
     private final WorkspaceCell cell;
-    // Follows the mouse during the drag.
     private final Node dragImage;
     private final BiConsumer<Workspace, Integer> onMove;
     private final Runnable onDragStarted;
@@ -53,12 +51,7 @@ class WorkspaceDrag {
         cell.pseudoClassStateChanged(DROP_BELOW, false);
     }
 
-    /**
-     * Where a workspace dragged from index from ends up when it's dropped.
-     * @param size         how many workspaces there are
-     * @param targetIndex  the index of the cell it's dropped on, or -1 for the empty space below the icons
-     * @param inUpperHalf  if it's dropped on the upper half of that cell (then it goes above it)
-     */
+    // targetIndex is the cell it's dropped on, or -1 for the empty space below the icons.
     static int dropIndex(int size, int targetIndex, boolean inUpperHalf, int from) {
         int gap = targetIndex < 0 ? size : targetIndex + (inUpperHalf ? 0 : 1);
         // The workspace leaves its old place first, so everything after it moves up one step.
@@ -76,7 +69,6 @@ class WorkspaceDrag {
         ClipboardContent content = new ClipboardContent();
         content.putString(dragged.getName());
         dragboard.setContent(content);
-        // Only the icon follows the mouse, without the cell's background around it.
         SnapshotParameters transparent = new SnapshotParameters();
         transparent.setFill(Color.TRANSPARENT);
         dragboard.setDragView(dragImage.snapshot(transparent, null));
@@ -115,7 +107,6 @@ class WorkspaceDrag {
         return event.getY() < cell.getHeight() / 2;
     }
 
-    // The workspace being dragged, if the drag started in a cell of the same list. Otherwise null.
     private Workspace draggedFromThisList(DragEvent event) {
         if (event.getGestureSource() instanceof WorkspaceCell source && source.getListView() == cell.getListView()) {
             return source.drag.dragged;

@@ -26,7 +26,6 @@ public class ChannelController implements ChannelViewListener {
             return;
         }
         model.selectChannel(channel);
-        // The workspace isn't part of the title, the rail and sidebar already show which one is open.
         display.showConversation(channel.getName(), !channel.isPublic(), channel.getChatlog());
     }
 }
