@@ -40,7 +40,7 @@ public class MessageInputControllerTest {
         Message message = firstChannel.getChatlog().getMessages().getFirst();
         assertEquals("hello", message.getText());
         assertEquals("First name", message.getSender());
-        assertEquals(List.of(), message.getSenderTitles());
+        assertEquals(List.of(), message.getSender().getTitles());
     }
 
     @Test
@@ -52,7 +52,7 @@ public class MessageInputControllerTest {
 
         Message message = secondChannel.getChatlog().getMessages().getFirst();
         assertEquals("Second name", message.getSender());
-        assertEquals(List.of("Teacher"), message.getSenderTitles());
+        assertEquals(List.of("Teacher"), message.getSender().getTitles());
         assertTrue(firstChannel.getChatlog().getMessages().isEmpty());
     }
 
