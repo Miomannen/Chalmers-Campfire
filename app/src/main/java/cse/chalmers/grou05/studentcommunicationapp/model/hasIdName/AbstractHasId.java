@@ -13,4 +13,22 @@ public abstract class AbstractHasId implements HasId{
     public String getId() {
         return id;
     }
+
+    @Override
+    public int hashCode(){
+        String stringOfThis = this.id +
+                this.getClass().toString();
+        return stringOfThis.hashCode();
+    }
+
+    @Override
+    public boolean equals(Object o){
+        if(this == o){
+            return true;
+        } else if (this.getClass().equals(o.getClass())) {
+            HasId otherWithId = (HasId) o;
+            return this.getId().equals(otherWithId.getId());
+        }
+        return false;
+    }
 }
