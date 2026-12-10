@@ -6,14 +6,13 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 
 /**
- * JavaFX component that shows a message with sender, time and text.
+ * JavaFX component that shows a message with sender, time and text. The text can use markdown.
  * Only the first message of a group shows the sender, the ones after it only the text.
  * @author Alfred
  */
@@ -24,10 +23,7 @@ public class MessageView extends HBox {
             getStyleClass().add("first-in-group");
         }
 
-        Label text = new Label(message.getText());
-        text.getStyleClass().add("message-text");
-        text.setWrapText(true);
-        text.setMinHeight(Region.USE_PREF_SIZE);
+        MarkdownText text = new MarkdownText(message.getText());
 
         VBox body = new VBox();
         body.getStyleClass().add("message-body");

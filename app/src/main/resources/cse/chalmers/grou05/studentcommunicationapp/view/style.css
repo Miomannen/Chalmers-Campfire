@@ -550,8 +550,92 @@ Also mega AI because what is going on with -fx-shape */
 }
 
 .message-text {
+    -fx-spacing: 2;
+}
+
+/* ---------- Markdown in messages (see MarkdownText) ---------- */
+
+/* Text nodes don't get the font from .root like labels do, so it's set here. */
+.message-text .md-text {
+    -fx-font-family: "Comic Sans MS";
     -fx-font-size: 15px;
+    -fx-fill: -text;
+}
+
+.message-text .md-flow {
     -fx-line-spacing: 3px;
+}
+
+.message-text .md-bold {
+    -fx-font-weight: bold;
+}
+
+.message-text .md-italic {
+    -fx-font-style: italic;
+}
+
+.message-text .md-h1 .md-text {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+}
+
+.message-text .md-h2 .md-text {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.message-text .md-h3 .md-text {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.message-text .md-heading {
+    -fx-padding: 4 0 2 0;
+}
+
+/* A line at the left, like quotes in Slack. */
+.message-text .md-quote {
+    -fx-border-color: transparent transparent transparent -input-border;
+    -fx-border-width: 0 0 0 3px;
+    -fx-padding: 0 0 0 10;
+}
+
+.message-text .md-quote .md-text {
+    -fx-fill: -text-secondary;
+}
+
+.message-text .md-list-item {
+    -fx-spacing: 6;
+    -fx-padding: 0 0 0 6;
+}
+
+/* Code is not in Comic Sans, so the characters line up. */
+.message-text .md-code,
+.message-text .md-code-block {
+    -fx-font-family: "Menlo", "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-text-fill: -text;
+    -fx-background-color: -chip-bg;
+    -fx-border-color: -main-line;
+}
+
+.message-text .md-code {
+    -fx-font-size: 13.5px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 0 4 0 4;
+}
+
+.message-text .md-code-block {
+    -fx-font-size: 13.5px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-padding: 8 10 8 10;
+}
+
+/* An empty line between two lines of text. */
+.message-text .md-blank-line {
+    -fx-min-height: 8px;
+    -fx-pref-height: 8px;
 }
 
 /* "↓ New messages": shown over the bottom of the chat when messages arrive while you read further up.
@@ -592,6 +676,39 @@ Also mega AI because what is going on with -fx-shape */
     -fx-padding: 8 14 8 14;
     -fx-spacing: 10;
     -fx-alignment: bottom-left;
+}
+
+/* The formatting buttons above the text, like in Slack. */
+.composer-toolbar {
+    -fx-padding: 6 10 0 10;
+    -fx-spacing: 2;
+    -fx-alignment: center-left;
+}
+
+.button.format-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 3 0 3 0;
+    -fx-min-width: 28px;
+    -fx-pref-width: 28px;
+}
+
+.button.format-button:hover {
+    -fx-background-color: -main-hover;
+}
+
+.format-icon {
+    -fx-font-family: "Comic Sans MS";
+    -fx-font-size: 15px;
+    -fx-fill: -text-secondary;
+}
+
+.format-button:hover .format-icon {
+    -fx-fill: -text;
+}
+
+.format-icon.format-bold {
+    -fx-font-weight: bold;
 }
 
 .text-area-scroll-bar {
