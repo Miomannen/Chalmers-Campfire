@@ -9,6 +9,11 @@ public abstract class AbstractHasId implements HasId{
         id = UUID.randomUUID().toString();
     }
 
+    public AbstractHasId(String id){
+        this.id=id;
+    }
+
+
     @Override
     public String getId() {
         return id;

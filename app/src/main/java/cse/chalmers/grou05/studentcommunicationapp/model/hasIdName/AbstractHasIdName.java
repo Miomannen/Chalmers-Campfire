@@ -8,6 +8,10 @@ public abstract class AbstractHasIdName extends AbstractHasId implements HasIdNa
     public AbstractHasIdName(String name){
         this.name = checkName(name);
     }
+    public AbstractHasIdName(String id, String name){
+        super(id);
+        this.name = checkName(name);
+    }
 
     @Override
     public String getName(){
