@@ -6,7 +6,9 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +20,7 @@ public class WorkspaceControllerTest {
     private final Workspace first;
     private final Workspace second;
     private final FakeChannelList channelList = new FakeChannelList();
+    private final FakeSummary summary = new FakeSummary();
     private final Model model;
     private final WorkspaceController controller;
 
@@ -26,7 +29,7 @@ public class WorkspaceControllerTest {
         second = joinedWorkspace("b");
         model = new Model(account);
         model.selectWorkspace(first);
-        controller = new WorkspaceController(model, channelList);
+        controller = new WorkspaceController(model, channelList, summary);
     }
 
     @Test
@@ -36,6 +39,14 @@ public class WorkspaceControllerTest {
         assertSame(second, model.getActiveWorkspace());
         assertEquals(second.getAllChannels(), channelList.channels);
         assertNull(channelList.selected);
+    }
+
+    @Test
+    public void choosingWorkspaceShowsItsNameAndYourProfileInIt() {
+        controller.updateWorkspaceChoice(second);
+
+        assertEquals(second.getName(), summary.workspaceName);
+        assertSame(account.getProfile(second), summary.profile);
     }
 
     @Test
@@ -68,6 +79,7 @@ public class WorkspaceControllerTest {
 
         assertSame(first, model.getActiveWorkspace());
         assertNull(channelList.channels);
+        assertNull(summary.workspaceName);
     }
 
     private Workspace joinedWorkspace(String id) {
@@ -89,6 +101,17 @@ public class WorkspaceControllerTest {
         public void showChannels(List<Channel> channels, Channel selected) {
             this.channels = channels;
             this.selected = selected;
+        }
+    }
+
+    private static class FakeSummary implements WorkspaceSummaryDisplay {
+        String workspaceName;
+        Profile profile;
+
+        @Override
+        public void showWorkspace(String workspaceName, Profile profile) {
+            this.workspaceName = workspaceName;
+            this.profile = profile;
         }
     }
 }

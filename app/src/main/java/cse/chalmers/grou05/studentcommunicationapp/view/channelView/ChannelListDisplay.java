@@ -1,4 +1,4 @@
-package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
+package cse.chalmers.grou05.studentcommunicationapp.view.channelView;
 
 
 

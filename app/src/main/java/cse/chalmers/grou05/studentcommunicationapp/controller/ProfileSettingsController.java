@@ -2,54 +2,49 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsForm;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 
 public class ProfileSettingsController {
-    // The profile is read from the model on each change, so it always belongs to the active workspace.
     private final Model model;
     private final ProfileSettingsDisplay view;
+    // Shows the profile in the sidebar, so it has to be updated when the profile is saved.
+    private final WorkspaceSummaryDisplay summary;
 
     /**
      * Controller for the profile settings window.
-     * Registers handlers on the {@link ProfileSettingsDisplay} and applies the user's
-     * changes to the active account and profile in the {@link Model}.
+     * Registers a save handler on the {@link ProfileSettingsDisplay} and passes the user's changes
+     * on to the {@link Model}, which checks them and saves them all at once.
      * @author Alfred
      */
-    public ProfileSettingsController(Model model, ProfileSettingsDisplay view) {
+    public ProfileSettingsController(Model model, ProfileSettingsDisplay view, WorkspaceSummaryDisplay summary) {
         this.model = model;
         this.view = view;
+        this.summary = summary;
 
-        view.setOnSaveDisplayName(this::saveDisplayName);
-        view.setOnSaveEmail(this::saveEmail);
-        view.setOnAddTitle(this::addTitle);
-        view.setOnRemoveTitle(this::removeTitle);
+        view.setOnSave(this::save);
+        view.setOnOpen(this::showSavedSettings);
     }
 
-    private void saveDisplayName(String displayName) {
-        model.getActiveProfile().setName(displayName);
+    // Every time the settings open they show what is saved, and no message from an earlier save.
+    private void showSavedSettings() {
+        view.clearStatus();
         view.showProfile(model.getActiveProfile());
-    }
-
-    private void saveEmail(String email) {
-        try {model.getActiveAccount().setEmail(email);
-        } catch (IllegalArgumentException e) {
-            view.showError(e.getMessage());
-        }
         view.showAccount(model.getActiveAccount());
     }
 
-    private void addTitle(String title) {
-        try {model.getActiveProfile().addTitle(title);
+    // If something is invalid the view isn't refreshed, so the user's edits stay in the fields and can be fixed.
+    private void save(ProfileSettingsForm form) {
+        try {
+            model.saveProfileSettings(form.displayName(), form.email(), form.titles());
         } catch (IllegalArgumentException e) {
             view.showError(e.getMessage());
+            return;
         }
+        // Read from the model after saving, so the view shows the values the way they were stored.
         view.showProfile(model.getActiveProfile());
-    }
-
-    private void removeTitle(String title) {
-        try {model.getActiveProfile().removeTitle(title);
-        } catch (IllegalArgumentException e) {
-            view.showError(e.getMessage());
-        }
-        view.showProfile(model.getActiveProfile());
+        view.showAccount(model.getActiveAccount());
+        view.showSaved();
+        summary.showWorkspace(model.getActiveWorkspace().getName(), model.getActiveProfile());
     }
 }

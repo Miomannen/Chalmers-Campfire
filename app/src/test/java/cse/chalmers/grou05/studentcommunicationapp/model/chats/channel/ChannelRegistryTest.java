@@ -150,10 +150,10 @@ class ChannelRegistryTest {
 
     @Test
     void unknownIdThrows() {
-        assertThrows(NoSuchElementException.class, () -> registry.getChannel("unknown"));
-        assertThrows(NoSuchElementException.class, () -> registry.getStatus("unknown"));
-        assertThrows(NoSuchElementException.class, () -> registry.archiveChannel("unknown"));
-        assertThrows(NoSuchElementException.class, () -> registry.deleteChannel("unknown"));
+        assertThrows(IllegalArgumentException.class, () -> registry.getChannel("unknown"));
+        assertThrows(IllegalArgumentException.class, () -> registry.getStatus("unknown"));
+        assertThrows(IllegalArgumentException.class, () -> registry.archiveChannel("unknown"));
+        assertThrows(IllegalArgumentException.class, () -> registry.deleteChannel("unknown"));
     }
 
     @Test
