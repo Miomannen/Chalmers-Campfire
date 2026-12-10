@@ -1,10 +1,8 @@
-package cse.chalmers.grou05.studentcommunicationapp.view.cannelView;
+package cse.chalmers.grou05.studentcommunicationapp.view.channelView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
+import cse.chalmers.grou05.studentcommunicationapp.view.ListNavigation;
+import cse.chalmers.grou05.studentcommunicationapp.view.Listeners;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
@@ -12,42 +10,32 @@ import javafx.scene.control.ListView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay{
-    ObservableList<Channel> channels = FXCollections.observableArrayList();
-    private final List<ChannelViewListener> listeners = new ArrayList<>();
+// The open workspace's channels.
+public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay {
+    private static final String TITLE = "Channels";
 
-    ListView<Channel> listView = new ListView<>();
-
-    String viewTitle = "Channels";
+    private final ObservableList<Channel> channels = FXCollections.observableArrayList();
+    private final Listeners<ChannelViewListener> listeners = new Listeners<>();
+    private final ListView<Channel> listView = new ListView<>(channels);
 
     public ChannelView(List<Channel> workspaceChannels){
         channels.addAll(workspaceChannels);
-        listView.setItems(channels);
+        listView.setCellFactory(list -> new ChannelCell());
+        ListNavigation.disableKeyboardNavigation(listView);
         listView.setPlaceholder(new Label("No joined channels"));
-        Label title = new Label(viewTitle);
+        Label title = new Label(TITLE);
+        title.getStyleClass().add("section-heading");
+        getStyleClass().add("channel-view");
 
         VBox.setVgrow(listView, Priority.ALWAYS);
-        this.setMaxWidth(500);
-        this.setMinWidth(150);
-        this.setPrefHeight(450);
         this.setMaxHeight(Double.MAX_VALUE);
-
         this.getChildren().addAll(title, listView);
-        listView.getSelectionModel().selectedItemProperty().addListener(
-                new ChangeListener<Channel>() {
-                    @Override
-                    public void changed(ObservableValue<? extends Channel> observableValue, Channel oldVal, Channel newVal) {
-                        updateListeners(newVal);
-                    }
-                });
-        listView.getSelectionModel().select(0);
-    }
 
-    public Channel getCurrentChannel(){
-        return listView.getSelectionModel().getSelectedItem();
+        listView.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldChannel, newChannel) -> updateListeners(newChannel));
+        listView.getSelectionModel().select(0);
     }
 
     @Override
@@ -61,12 +49,6 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         listeners.remove(listener);
     }
 
-    public void updateListeners(Channel channel) {
-        for(ChannelViewListener l: listeners){
-            l.updateChannelChoice(channel);
-        }
-    }
-
     @Override
     public void showChannels(List<Channel> newChannels, Channel selected) {
         listView.getSelectionModel().clearSelection();
@@ -76,5 +58,13 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         } else {
             listView.getSelectionModel().select(selected);
         }
+    }
+
+    public void selectRelative(int steps) {
+        ListNavigation.selectRelative(listView, steps);
+    }
+
+    private void updateListeners(Channel channel) {
+        listeners.forEach(listener -> listener.updateChannelChoice(channel));
     }
 }

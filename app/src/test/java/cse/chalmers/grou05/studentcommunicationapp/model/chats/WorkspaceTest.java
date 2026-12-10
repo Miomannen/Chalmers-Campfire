@@ -10,10 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Set;
-import java.util.HashSet;
+
+import java.util.*;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -176,6 +175,48 @@ class WorkspaceTest {
     void removingMissingChannelThrows() {
         assertThrows(IllegalArgumentException.class, () -> workspace.removeChannel(publicChannel));
     }
+
+    @Test
+    public void canPostGivesTrue() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+
+        assertTrue(workspace.canPost(alice, publicChannel));
+    }
+
+    @Test
+    public void canPostGivesFalseIfChannelRemoved() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        workspace.removeChannel(publicChannel);
+
+        assertFalse(workspace.canPost(alice, publicChannel));
+    }
+
+    @Test
+    public void canPostGivesFalseIfChannelArchived() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        workspace.archiveChannel(publicChannel);
+
+        List<Channel> archive = new ArrayList<>();
+        archive.add(publicChannel);
+
+        assertFalse(workspace.canPost(alice, publicChannel));
+        assertEquals(archive, workspace.getArchivedChannels());
+    }
+
+    @Test
+    public void canPostGivesFalseIfChannelDoesNotExist() {
+        workspace.addProfile(alice);
+
+        assertFalse(workspace.canPost(alice, publicChannel));
+    }
+
+
 
     // --- access ---
 
