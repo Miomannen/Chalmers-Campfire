@@ -6,33 +6,34 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractH
 import java.util.*;
 
 public class ChannelAccess extends AbstractHandlesProfiles implements HandlesChannelAccess{
-    private final Map<Profile, Set<Channel>> profileTOChannels = new HashMap<>();
+    //a profile has access to exactly the channels it has a role in
+    private final Map<Profile, Map<Channel, ChannelRole>> profileToRoles = new HashMap<>();
 
     @Override
     public void addProfile(Profile profile){
         super.addProfile(profile);
-        profileTOChannels.put(profile, new HashSet<>());
+        profileToRoles.put(profile, new HashMap<>());
     }
 
     @Override
     public void removeProfile(Profile profile){
         super.removeProfile(profile);
-        profileTOChannels.remove(profile);
+        profileToRoles.remove(profile);
     }
 
 
     @Override
     public void removeChannel(Channel channel) {
-        for (Set<Channel> channels : profileTOChannels.values()) {
-            channels.remove(channel);
+        for (Map<Channel, ChannelRole> roles : profileToRoles.values()) {
+            roles.remove(channel);
         }
     }
 
     @Override
     public List<Profile> getPermittedProfiles(Channel channel) {
         List<Profile> profiles = new ArrayList<>();
-        for(Profile profile : profileTOChannels.keySet()){
-            if(profileTOChannels.get(profile).contains(channel)){
+        for(Profile profile : profileToRoles.keySet()){
+            if(hasProfileAccess(profile, channel)){
                 profiles.add(profile);
             }
         }
@@ -43,7 +44,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
         if((profile == null) || channel == null){
             return false;
         }
-        return profileTOChannels.getOrDefault(profile, Set.of()).contains(channel);
+        return profileToRoles.getOrDefault(profile, Map.of()).containsKey(channel);
     }
 
     @Override
@@ -52,10 +53,10 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
             throw new IllegalArgumentException("profile is null");
         } else if (channel == null) {
             throw new IllegalArgumentException("channel is null");
-        } else if (!profileTOChannels.containsKey(profile)){
+        } else if (!profileToRoles.containsKey(profile)){
             throw new IllegalArgumentException("profile not in space");
         } else {
-            profileTOChannels.get(profile).remove(channel);
+            profileToRoles.get(profile).remove(channel);
         }
     }
 
@@ -66,21 +67,21 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
         if (profile == null) {
             throw new IllegalArgumentException("profile is null");
         } else {
-            return List.copyOf(profileTOChannels.getOrDefault(profile, Set.of()));
+            return List.copyOf(profileToRoles.getOrDefault(profile, Map.of()).keySet());
         }
     }
 
 
     //profile and the Channel must be in the current workspace
         /// Am not sure how best to check this. Could make a check for channels in Workspace and the rest here?
-    //computeIfAbsent creates the profiles Set the first time you get a new Channek, then adds Channels only
+    //putIfAbsent so that an admin who joins or is invited again does not become a member
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
     @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (!profiles.contains(profile)) {
             throw new IllegalArgumentException("ChannelAccess doesn't recognize profile");
         }
-        profileTOChannels.computeIfAbsent(profile, p -> new HashSet<>()).add(channel);
+        profileToRoles.get(profile).putIfAbsent(channel, ChannelRole.MEMBER);
     }
 
     //public-channels: you search the channel and join yourself
@@ -107,5 +108,37 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
             }
         }
         addProfileAccess(invitee, channel);
+    }
+
+    @Override
+    public boolean isAdmin(Profile profile, Channel channel) {
+        return hasProfileAccess(profile, channel)
+                && profileToRoles.get(profile).get(channel) == ChannelRole.ADMIN;
+    }
+
+    @Override
+    public void promoteToAdmin(Profile admin, Profile member, Channel channel) throws IllegalArgumentException {
+        if (!isAdmin(admin, channel)) {
+            throw new IllegalArgumentException("Only admins of the channel can make others admin");
+        }
+        makeAdmin(member, channel);
+    }
+
+    //a new channel has no admin who can promote anyone, so the first one is set here
+    //not in HandlesChannelAccess, otherwise anyone with a Workspace could make themselves admin
+    public void addFirstAdmin(Profile member, Channel channel) throws IllegalArgumentException {
+        for (Profile profile : getPermittedProfiles(channel)) {
+            if (isAdmin(profile, channel)) {
+                throw new IllegalArgumentException("Channel already has an admin");
+            }
+        }
+        makeAdmin(member, channel);
+    }
+
+    private void makeAdmin(Profile member, Channel channel) {
+        if (!hasProfileAccess(member, channel)) {
+            throw new IllegalArgumentException("Only members of the channel can become admins");
+        }
+        profileToRoles.get(member).put(channel, ChannelRole.ADMIN);
     }
 }
