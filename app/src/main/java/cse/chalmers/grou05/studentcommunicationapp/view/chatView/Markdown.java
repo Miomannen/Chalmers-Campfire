@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +14,8 @@ import java.util.regex.Pattern;
  * Blocks: # headings, > quotes, - and 1. lists and ``` code blocks.
  * In a line: **bold**, *italic* or _italic_, __underline__ (like in Discord, since markdown has none),
  * ~~strikethrough~~ and `code`. A \ in front of a character shows it as it is.
+ * Links: addresses written as they are (https://chalmers.se, www.chalmers.se) and [text](https://...).
+ * Only http and https links count (see Links), and nothing inside code is a link.
  * Only reads the text, MarkdownText shows it. That way it can be tested without JavaFX.
  */
 final class Markdown {
@@ -20,12 +23,19 @@ final class Markdown {
 
     enum Style { BOLD, ITALIC, UNDERLINE, STRIKETHROUGH, CODE }
 
-    // A piece of text that looks the same all the way.
-    record Span(String text, Set<Style> styles) {
+    // A piece of text that looks the same all the way. link is the address it opens, or null if it isn't a link.
+    record Span(String text, Set<Style> styles, String link) {
         Span {
             styles = styles.isEmpty() ? Set.of() : Set.copyOf(styles);
         }
+
+        Span(String text, Set<Style> styles) {
+            this(text, styles, null);
+        }
     }
+
+    // [label](address), and where it ends in the text.
+    private record MarkdownLink(String label, String address, int end) {}
 
     sealed interface Block {}
     record Paragraph(List<Span> spans) implements Block {}
@@ -110,11 +120,12 @@ final class Markdown {
 
     static List<Span> parseInline(String text) {
         List<Span> spans = new ArrayList<>();
-        parseInline(text, EnumSet.noneOf(Style.class), spans);
+        parseInline(text, EnumSet.noneOf(Style.class), null, spans);
         return mergeNeighbours(spans);
     }
 
-    private static void parseInline(String text, Set<Style> styles, List<Span> spans) {
+    // link is the address of the link the text is inside, or null. Links can't be inside links.
+    private static void parseInline(String text, Set<Style> styles, String link, List<Span> spans) {
         StringBuilder plain = new StringBuilder();
         int i = 0;
         while (i < text.length()) {
@@ -129,20 +140,45 @@ final class Markdown {
             if (c == '`') {
                 int close = text.indexOf('`', i + 1);
                 if (close > i + 1) {
-                    flush(plain, styles, spans);
-                    spans.add(new Span(text.substring(i + 1, close), with(styles, Style.CODE)));
+                    flush(plain, styles, link, spans);
+                    spans.add(new Span(text.substring(i + 1, close), with(styles, Style.CODE), link));
                     i = close + 1;
                     continue;
                 }
+            }
+
+            if (link == null && c == '[') {
+                MarkdownLink markdownLink = markdownLinkAt(text, i);
+                if (markdownLink != null) {
+                    String address = Links.toAddress(markdownLink.address());
+                    if (Links.canOpen(address)) {
+                        flush(plain, styles, link, spans);
+                        parseInline(markdownLink.label(), styles, address, spans);
+                    } else {
+                        // Shown as it was written, so the address that can't be opened isn't hidden.
+                        plain.append(text, i, markdownLink.end());
+                    }
+                    i = markdownLink.end();
+                    continue;
+                }
+            }
+
+            // Before the styles, so e.g. the _ in https://a.se/my_page_ can't make anything italic.
+            String address = link == null ? Links.addressAt(text, i) : null;
+            if (address != null) {
+                flush(plain, styles, link, spans);
+                spans.add(new Span(address, styles, Links.toAddress(address)));
+                i += address.length();
+                continue;
             }
 
             String delimiter = delimiterAt(text, i);
             if (delimiter != null) {
                 int close = findClose(text, i, delimiter);
                 if (close >= 0) {
-                    flush(plain, styles, spans);
+                    flush(plain, styles, link, spans);
                     String inner = text.substring(i + delimiter.length(), close);
-                    parseInline(inner, with(styles, styleOf(delimiter)), spans);
+                    parseInline(inner, with(styles, styleOf(delimiter)), link, spans);
                     i = close + delimiter.length();
                     continue;
                 }
@@ -151,7 +187,56 @@ final class Markdown {
             plain.append(c);
             i++;
         }
-        flush(plain, styles, spans);
+        flush(plain, styles, link, spans);
+    }
+
+    /**
+     * The [label](address) that starts at {@code open}, or null if there isn't one.
+     * The label can't be empty and the address can't have spaces. Brackets and parentheses may be
+     * inside if they are balanced, e.g. [Java (language)](https://en.wikipedia.org/wiki/Java_(language)).
+     */
+    private static MarkdownLink markdownLinkAt(String text, int open) {
+        int labelEnd = findBalanced(text, open, '[', ']');
+        if (labelEnd < 0 || labelEnd == open + 1
+                || labelEnd + 1 >= text.length() || text.charAt(labelEnd + 1) != '(') {
+            return null;
+        }
+        int addressEnd = findBalanced(text, labelEnd + 1, '(', ')');
+        if (addressEnd < 0 || addressEnd == labelEnd + 2) {
+            return null;
+        }
+        String address = text.substring(labelEnd + 2, addressEnd);
+        if (address.chars().anyMatch(Character::isWhitespace)) {
+            return null;
+        }
+        return new MarkdownLink(text.substring(open + 1, labelEnd), address, addressEnd + 1);
+    }
+
+    // Where the opening character at {@code from} is closed, skipping \-escaped characters and code.
+    private static int findBalanced(String text, int from, char opening, char closing) {
+        int depth = 0;
+        int i = from;
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            if (c == '\\') {
+                i += 2;
+                continue;
+            }
+            if (c == '`') {
+                int codeEnd = text.indexOf('`', i + 1);
+                if (codeEnd > i + 1) {
+                    i = codeEnd + 1;
+                    continue;
+                }
+            }
+            if (c == opening) {
+                depth++;
+            } else if (c == closing && --depth == 0) {
+                return i;
+            }
+            i++;
+        }
+        return -1;
     }
 
     private static String delimiterAt(String text, int i) {
@@ -234,20 +319,22 @@ final class Markdown {
         return result;
     }
 
-    private static void flush(StringBuilder plain, Set<Style> styles, List<Span> spans) {
+    private static void flush(StringBuilder plain, Set<Style> styles, String link, List<Span> spans) {
         if (!plain.isEmpty()) {
-            spans.add(new Span(plain.toString(), styles));
+            spans.add(new Span(plain.toString(), styles, link));
             plain.setLength(0);
         }
     }
 
-    // Pieces next to each other that look the same become one, so the view gets fewer nodes.
+    // Pieces next to each other that look the same and go to the same place become one,
+    // so the view gets fewer nodes.
     private static List<Span> mergeNeighbours(List<Span> spans) {
         List<Span> merged = new ArrayList<>();
         for (Span span : spans) {
             int last = merged.size() - 1;
-            if (last >= 0 && merged.get(last).styles().equals(span.styles())) {
-                merged.set(last, new Span(merged.get(last).text() + span.text(), span.styles()));
+            if (last >= 0 && merged.get(last).styles().equals(span.styles())
+                    && Objects.equals(merged.get(last).link(), span.link())) {
+                merged.set(last, new Span(merged.get(last).text() + span.text(), span.styles(), span.link()));
             } else {
                 merged.add(span);
             }
