@@ -9,7 +9,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRe
 import java.util.ArrayList;
 import java.util.List;
 
-public class Workspace extends AbstractHasIdName implements HandlesChannelAccess, HandlesProfiles {
+public class Workspace extends AbstractHasIdName implements HandlesProfiles {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private final HandlesChannelAccess channelAccess = new ChannelAccess();
@@ -61,11 +61,19 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
 
     /** Channel methods  **/
 
-    public void addChannel(Channel channel) throws IllegalArgumentException{
+    public void createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees){
+        Channel channel = new Channel(name, isPublic);
+        addChannel(channel);
+        addProfileAccess(creator, channel);
+        for(Profile invitee: invitees){
+            inviteToChannel(creator, invitee, channel);
+        }
+    }
+
+    private void addChannel(Channel channel) throws IllegalArgumentException{
         channels.addChannel(channel);
     }
 
-    @Override
     //same thing the other way: channel needs to be removed before profiles that had it saved
     public void removeChannel(Channel channel) throws IllegalArgumentException {
         if(!channels.containsChannel(channel.getId())){
@@ -104,8 +112,8 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
-    @Override
-    public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
+
+    private void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
         } else if (!containsProfile(profile.getId())) {
@@ -115,7 +123,6 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         }
     }
 
-    @Override
     public void joinChannel(Profile profile, Channel channel) throws IllegalArgumentException {
         if (!containsChannel(channel.getId())) {
             throw new IllegalArgumentException("Channel does not exist in this Workspace");
@@ -123,27 +130,23 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         channelAccess.joinChannel(profile, channel);
     }
 
-    @Override
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) {
         channelAccess.inviteToChannel(inviter, invitee, channel);
     }
 
-    @Override
     public void revokeAccess(Profile profile, Channel channel) {
         channelAccess.revokeAccess(profile, channel);
     }
 
-    @Override
+
     public List<Channel> getProfileAccess(Profile profile) {
         return channelAccess.getProfileAccess(profile);
     }
 
-    @Override
     public List<Profile> getPermittedProfiles(Channel channel) {
         return channelAccess.getPermittedProfiles(channel);
     }
 
-    @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
         if(!containsProfile(profile.getId())){
             return false;

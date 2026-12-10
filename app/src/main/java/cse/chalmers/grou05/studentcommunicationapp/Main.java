@@ -11,6 +11,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -55,31 +56,23 @@ public class Main extends Application {
    */
   private static Account getPlaceHolderAccount(){
     Account account = new MainAccount("Account 1");
-    for(Workspace w : generatePlaceholderWorkspaces(5)){
-      account.addWorkspace(w);
-      // Being public doesn't give access, so the placeholder profile has to join the channels.
-      for(Channel c : w.getAllChannels()){
-        w.joinChannel(account.getProfile(w), c);
-      }
-    }
+    generatePlaceholderWorkspaces(5, account);
     return account;
   }
 
-  public static List<Workspace> generatePlaceholderWorkspaces(int amount){
-    List<Workspace> workspaces = new ArrayList<>();
+  public static void generatePlaceholderWorkspaces(int amount, Account account){
     for (int i = 0; i < amount; i++) {
-      workspaces.add(generatePlaceholderWorkspace("workspace " + i, 5- i));
+      generatePlaceholderWorkspace("workspace " + i, account, 5- i);
     }
-    return workspaces;
   }
 
-  public static Workspace generatePlaceholderWorkspace(String name, int channelAmount){
+  public static void generatePlaceholderWorkspace(String name, Account account,  int channelAmount){
     Workspace workspace = new Workspace(name);
+    account.addWorkspace(workspace);
+    Profile creator = account.getProfile(workspace);
     for (int i = 0; i < channelAmount; i++) {
-      Channel channel = new Channel(workspace.getId() + ": Channel " + i, true);
-      workspace.addChannel(channel);
+      workspace.createChannel(creator, ": Channel " + i, true, List.of());
     }
-    return workspace;
   }
   /////////////////////////////////////////////////////////
 
