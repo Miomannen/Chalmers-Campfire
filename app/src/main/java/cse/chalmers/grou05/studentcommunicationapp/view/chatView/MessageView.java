@@ -17,13 +17,13 @@ import java.time.LocalDate;
  * @author Alfred
  */
 public class MessageView extends HBox {
-    public MessageView(Message message, boolean startsGroup) {
+    public MessageView(Message message, boolean startsGroup, LinkOpener linkOpener) {
         getStyleClass().add("message");
         if (startsGroup) {
             getStyleClass().add("first-in-group");
         }
 
-        MarkdownText text = new MarkdownText(message.getText());
+        MarkdownText text = new MarkdownText(message.getText(), linkOpener);
 
         VBox body = new VBox();
         body.getStyleClass().add("message-body");

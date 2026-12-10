@@ -632,6 +632,21 @@ Also mega AI because what is going on with -fx-shape */
     -fx-padding: 8 10 8 10;
 }
 
+/* Links (see MarkdownText): always underlined, so they don't only differ by color.
+   .md-text too, so these win over the colors of quotes above. */
+.message-text .md-text.md-link,
+.message-text .md-code.md-link {
+    -fx-fill: -accent-ink;
+    -fx-text-fill: -accent-ink;
+}
+
+/* link-hover and not :hover, so all pieces of a link change color together. */
+.message-text .md-text.md-link:link-hover,
+.message-text .md-code.md-link:link-hover {
+    -fx-fill: derive(-accent-ink, -25%);
+    -fx-text-fill: derive(-accent-ink, -25%);
+}
+
 /* An empty line between two lines of text. */
 .message-text .md-blank-line {
     -fx-min-height: 8px;

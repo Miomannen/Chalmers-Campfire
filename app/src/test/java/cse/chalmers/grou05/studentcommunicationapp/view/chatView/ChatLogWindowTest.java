@@ -22,7 +22,7 @@ public class ChatLogWindowTest {
         JavaFxTest.start();
     }
 
-    private final ChatLogWindow window = new ChatLogWindow();
+    private final ChatLogWindow window = new ChatLogWindow(address -> {});
     private final ChatLog chatLog = new ChatLog();
 
     public ChatLogWindowTest() {

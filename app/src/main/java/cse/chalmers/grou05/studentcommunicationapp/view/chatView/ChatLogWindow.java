@@ -36,10 +36,11 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     private final ListView<ChatEntry> listView = new ListView<>(entries);
     private final Button newMessagesButton = new Button("↓ New messages");
 
-    public ChatLogWindow() {
+    // linkOpener opens the links in the messages.
+    public ChatLogWindow(LinkOpener linkOpener) {
         this.setMaxHeight(Double.MAX_VALUE);
         listView.getStyleClass().add("message-list");
-        listView.setCellFactory(list -> new ChatEntryCell());
+        listView.setCellFactory(list -> new ChatEntryCell(linkOpener));
         // Messages are read, not chosen, so the list never takes the focus.
         listView.setFocusTraversable(false);
         // Scrolling down to the newest message yourself also means you have seen them.

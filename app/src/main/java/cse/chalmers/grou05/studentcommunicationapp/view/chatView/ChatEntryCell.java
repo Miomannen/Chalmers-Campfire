@@ -9,7 +9,10 @@ import javafx.scene.layout.VBox;
 
 // Shows one ChatEntry. The list reuses a few cells while scrolling, so long channels stay fast.
 class ChatEntryCell extends ListCell<ChatEntry> {
-    ChatEntryCell() {
+    private final LinkOpener linkOpener;
+
+    ChatEntryCell(LinkOpener linkOpener) {
+        this.linkOpener = linkOpener;
         getStyleClass().add("chat-entry-cell");
         // Lets the list decide the width, so long messages wrap instead of making the list wider.
         setPrefWidth(0);
@@ -22,10 +25,10 @@ class ChatEntryCell extends ListCell<ChatEntry> {
         setGraphic(empty || entry == null ? null : viewFor(entry));
     }
 
-    private static Node viewFor(ChatEntry entry) {
+    private Node viewFor(ChatEntry entry) {
         return switch (entry) {
             case ChatEntry.Intro intro -> createIntro(intro.channelName(), intro.isPrivate());
-            case ChatEntry.Text text -> new MessageView(text.message(), text.startsGroup());
+            case ChatEntry.Text text -> new MessageView(text.message(), text.startsGroup(), linkOpener);
         };
     }
 
