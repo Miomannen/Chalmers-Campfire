@@ -2,15 +2,14 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
-import cse.chalmers.grou05.studentcommunicationapp.view.cannelView.ChannelViewListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 
 /**
  * Controller for the channel list.
  * Selects the clicked channel in the {@link Model} and opens its conversation in the {@link ConversationDisplay}.
  */
-public class ChannelController implements ChannelViewListener, ProfileListener {
+public class ChannelController implements ChannelViewListener {
     private final Model model;
     private final ConversationDisplay display;
 
@@ -27,12 +26,6 @@ public class ChannelController implements ChannelViewListener, ProfileListener {
             return;
         }
         model.selectChannel(channel);
-        display.showConversation(model.getActiveWorkspace().getName() + " / " + channel.getName(), channel.getChatlog());
-    }
-
-    @Override
-    public void updateOnProfileChange() {
-        Channel channel = model.getActiveChannel();
-        display.showConversation(model.getActiveWorkspace().getName() + " / " + channel.getName(), channel.getChatlog());
+        display.showConversation(channel.getName(), !channel.isPublic(), channel.getChatlog());
     }
 }

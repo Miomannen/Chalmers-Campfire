@@ -7,6 +7,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsForm;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,6 +22,9 @@ public class ProfileSettingsControllerTest {
     private final Workspace first = new Workspace("a", "A");
     private final Workspace second = new Workspace("b", "B");
     private final FakeSettings settings = new FakeSettings();
+    // The profile shown in the sidebar, which has to follow saved changes.
+    private Profile sidebarProfile;
+    private final WorkspaceSummaryDisplay summary = (workspaceName, profile) -> sidebarProfile = profile;
     private final Model model;
     private final Profile firstProfile;
     private final Profile secondProfile;
@@ -32,7 +36,7 @@ public class ProfileSettingsControllerTest {
         secondProfile = account.getProfile(second);
         model = new Model(account);
         model.selectWorkspace(first);
-        new ProfileSettingsController(model, settings);
+        new ProfileSettingsController(model, settings, summary);
     }
 
     @Test
@@ -48,6 +52,7 @@ public class ProfileSettingsControllerTest {
         assertTrue(settings.saved);
         assertSame(firstProfile, settings.profile);
         assertSame(account, settings.account);
+        assertSame(firstProfile, sidebarProfile);
     }
 
     @Test
@@ -58,6 +63,7 @@ public class ProfileSettingsControllerTest {
 
         assertNotNull(settings.error);
         assertFalse(settings.saved);
+        assertNull(sidebarProfile);
         assertEquals("", account.getEmail());
         assertEquals("Account", firstProfile.getName());
         assertEquals(List.of("Student"), firstProfile.getTitles());
@@ -102,6 +108,18 @@ public class ProfileSettingsControllerTest {
         assertEquals("a@example.com", model.getActiveAccount().getEmail());
     }
 
+    @Test
+    public void openingShowsTheSavedSettingsWithoutOldMessages() {
+        save("New name", "not an email", List.of());
+        model.selectWorkspace(second);
+
+        settings.onOpen.run();
+
+        assertNull(settings.error);
+        assertSame(secondProfile, settings.profile);
+        assertSame(account, settings.account);
+    }
+
     private void save(String displayName, String email, List<String> titles) {
         settings.onSave.accept(new ProfileSettingsForm(displayName, email, titles));
     }
@@ -112,6 +130,7 @@ public class ProfileSettingsControllerTest {
         String error;
         boolean saved;
         Consumer<ProfileSettingsForm> onSave;
+        Runnable onOpen;
 
         @Override
         public void showProfile(Profile profile) { this.profile = profile; }
@@ -126,6 +145,12 @@ public class ProfileSettingsControllerTest {
         public void showSaved() { this.saved = true; }
 
         @Override
+        public void clearStatus() { this.error = null; }
+
+        @Override
         public void setOnSave(Consumer<ProfileSettingsForm> handler) { this.onSave = handler; }
+
+        @Override
+        public void setOnOpen(Runnable handler) { this.onOpen = handler; }
     }
 }

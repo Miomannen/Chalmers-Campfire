@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -470,5 +471,32 @@ class WorkspaceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> workspace.inviteToChannel(alice, bob, privateChannel));
+    }
+
+    @Test
+    void adminCanPromoteMember() {
+        ChannelAccess access = new ChannelAccess();
+        Workspace workspaceWithAdmin = new Workspace("w2", "Admins", access);
+        workspaceWithAdmin.addProfile(alice);
+        workspaceWithAdmin.addProfile(bob);
+        workspaceWithAdmin.addChannel(publicChannel);
+        workspaceWithAdmin.joinChannel(alice, publicChannel);
+        workspaceWithAdmin.joinChannel(bob, publicChannel);
+        access.addFirstAdmin(alice, publicChannel);
+
+        workspaceWithAdmin.promoteToAdmin(alice, bob, publicChannel);
+
+        assertTrue(workspaceWithAdmin.isAdmin(bob, publicChannel));
+    }
+
+    @Test
+    void memberCannotPromoteThemselves() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.promoteToAdmin(alice, alice, publicChannel));
+        assertFalse(workspace.isAdmin(alice, publicChannel));
     }
 }
