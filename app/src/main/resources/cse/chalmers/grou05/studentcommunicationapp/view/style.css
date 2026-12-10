@@ -8,7 +8,7 @@
  * has a contrast of 4.7, keep it above 4.5 (WCAG AA) if the accent is changed.
  */
 /*
- * Font: Comic Sans MS. It comes with macOS and Windows but can't be bundled with the app
+ * Font: Comic Sans MS ofc. It comes with macOS and Windows but can't be bundled with the app
  * (Microsoft owns the license), so other systems fall back to their default font.
  */
 .root {
