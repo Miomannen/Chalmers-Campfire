@@ -24,4 +24,8 @@ public interface HandlesChannels {
 
     // Ignores case and surrounding spaces. Names of deleted channels are free.
     boolean isNameTaken(String name);
+
+    // Active channels whose name contains the query, ignoring case and surrounding spaces.
+    // An empty query matches every active channel.
+    List<Channel> searchActiveChannels(String query);
 }
