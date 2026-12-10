@@ -1,15 +1,19 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HasProfileListeners;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Set;
 
-public class Profile {
+public class Profile implements HasProfileListeners {
     private final String id;
     // The display name in this workspace. The person's real name is in Account and can't be changed.
     private String name;
     private final List<String> titles;
+    private final List<ProfileListener> listeners = new ArrayList<>();
 
     // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
     public Profile(String id, String name) {
@@ -29,6 +33,7 @@ public class Profile {
     // Surrounding spaces are removed, and a name of only spaces isn't allowed.
     public void setName(String newName) {
         this.name = checkName(newName);
+        updateListeners();
     }
 
     public List<String> getTitles() {
@@ -41,6 +46,7 @@ public class Profile {
             throw new IllegalArgumentException("Title already exists for this profile");
         } else {
             titles.add(title);
+            updateListeners();
         }
     }
 
@@ -49,6 +55,7 @@ public class Profile {
             throw new IllegalArgumentException("Title does not exist for this profile");
         } else {
             titles.remove(removeTitle);
+            updateListeners();
         }
     }
 
@@ -92,5 +99,21 @@ public class Profile {
             throw new IllegalArgumentException("A title can't be empty");
         }
         return title.strip();
+    }
+
+    @Override
+    public void addListener(ProfileListener listener) {
+        listeners.add(listener);
+    }
+
+    @Override
+    public void removeListener(ProfileListener listener) {
+        listeners.remove(listener);
+    }
+
+    private void updateListeners(){
+        for (ProfileListener l : listeners){
+            l.updateOnProfileChange();
+        }
     }
 }

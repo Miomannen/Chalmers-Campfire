@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLogListener;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import org.junit.jupiter.api.Test;
 
 class ChatLogTest {
@@ -18,7 +19,8 @@ class ChatLogTest {
     @Test
     void addMessageStoresTheMessage() {
         ChatLog log = new ChatLog();
-        Message message = new Message("hej", "Alice");
+        Profile alice = new Profile("a", "Alice");
+        Message message = new Message("hej", alice);
 
         log.addMessage(message);
 
@@ -30,8 +32,9 @@ class ChatLogTest {
         ChatLog log = new ChatLog();
         List<Message> received = new ArrayList<>();
         log.addListener(received::add);
+        Profile alice = new Profile("a", "Alice");
 
-        Message message = new Message("hej", "Alice");
+        Message message = new Message("hej", alice);
         log.addMessage(message);
 
         assertEquals(1, received.size());
@@ -45,8 +48,9 @@ class ChatLogTest {
         List<Message> second = new ArrayList<>();
         log.addListener(first::add);
         log.addListener(second::add);
+        Profile alice = new Profile("a", "Alice");
 
-        log.addMessage(new Message("hej", "Alice"));
+        log.addMessage(new Message("hej", alice));
 
         assertEquals(1, first.size());
         assertEquals(1, second.size());
@@ -59,8 +63,9 @@ class ChatLogTest {
         ChatLogListener listener = received::add;
         log.addListener(listener);
         log.removeListener(listener);
+        Profile alice = new Profile("a", "Alice");
 
-        log.addMessage(new Message("hej", "Alice"));
+        log.addMessage(new Message("hej", alice));
 
         assertTrue(received.isEmpty());
     }
@@ -69,6 +74,7 @@ class ChatLogTest {
     void listenerCanRemoveItselfWhileBeingNotified() {
         ChatLog log = new ChatLog();
         List<Message> received = new ArrayList<>();
+        Profile alice = new Profile("a", "Alice");
         ChatLogListener[] holder = new ChatLogListener[1];
         holder[0] = message -> {
             received.add(message);
@@ -76,8 +82,8 @@ class ChatLogTest {
         };
         log.addListener(holder[0]);
 
-        log.addMessage(new Message("ett", "Alice"));
-        log.addMessage(new Message("två", "Alice"));
+        log.addMessage(new Message("ett", alice));
+        log.addMessage(new Message("två", alice));
 
         assertEquals(1, received.size());
     }
@@ -85,7 +91,8 @@ class ChatLogTest {
     @Test
     void containsMessageIsTrueForAddedMessage() {
         ChatLog log = new ChatLog();
-        Message message = new Message("hej", "Alice");
+        Profile alice = new Profile("a", "Alice");
+        Message message = new Message("hej", alice);
         log.addMessage(message);
 
         assertTrue(log.containsMessage(message.getId()));
@@ -94,7 +101,8 @@ class ChatLogTest {
     @Test
     void containsMessageIsFalseForUnknownId() {
         ChatLog log = new ChatLog();
-        log.addMessage(new Message("hej", "Alice"));
+        Profile alice = new Profile("a", "Alice");
+        log.addMessage(new Message("hej", alice));
 
         assertFalse(log.containsMessage("missing"));
     }
@@ -107,8 +115,10 @@ class ChatLogTest {
     @Test
     void getMessageReturnsMessageWithId() {
         ChatLog log = new ChatLog();
-        Message first = new Message("hej", "Alice");
-        Message second = new Message("hej", "Bob");
+        Profile alice = new Profile("a", "Alice");
+        Profile bob = new Profile("b", "bob");
+        Message first = new Message("hej", alice);
+        Message second = new Message("hej", bob);
         log.addMessage(first);
         log.addMessage(second);
 
@@ -118,7 +128,8 @@ class ChatLogTest {
     @Test
     void getMessageThrowsForMissingId() {
         ChatLog log = new ChatLog();
-        log.addMessage(new Message("hej", "Alice"));
+        Profile alice = new Profile("a", "Alice");
+        log.addMessage(new Message("hej", alice));
 
         assertThrows(NoSuchElementException.class, () -> log.getMessage("missing"));
     }

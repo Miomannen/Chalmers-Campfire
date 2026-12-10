@@ -1,28 +1,37 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.ArrayList;
 import java.util.List;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 class MessageTest {
+    private final Profile alice = new Profile("a", "Alice");
+    private final Profile bob = new Profile("b", "Bob");
+    private final String text = "Test";
 
     @Test
-    void messageWithoutTitlesHasEmptyTitleList() {
-        Message message = new Message("hej", "Alice");
+    void canGetProfileFromMessage(){
+        Message m1 = new Message(text, alice);
+        Message m2 = new Message(text, bob);
 
-        assertTrue(message.getSenderTitles().isEmpty());
+        assertEquals(alice.getId(), m1.getSender().getId());
+        assertEquals(bob.getId(), m2.getSender().getId());
+        assertNotEquals(m1.getSender().getId(), m2.getSender().getId());
     }
 
     @Test
-    void senderTitlesAreCopiedWhenMessageIsCreated() {
-        List<String> titles = new ArrayList<>(List.of("TA"));
-        Message message = new Message("hej", "Alice", titles);
+    void canGetTitlesFromSenderInMessage(){
+        Message m = new Message(text, alice);
+        String title = "Title";
+        assertTrue(m.getSender().getTitles().isEmpty());
 
-        titles.add("Student");
+        alice.addTitle(title);
 
-        assertEquals(List.of("TA"), message.getSenderTitles());
+        assertEquals(List.of(title), m.getSender().getTitles());
     }
+
+
 }

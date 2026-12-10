@@ -12,9 +12,13 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import java.util.NoSuchElementException;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+
 import org.junit.jupiter.api.Test;
 
 class ChannelTest {
+    private final Profile alice = new Profile("a", "Alice");
+    private final Profile bob = new Profile("b", "Bob");
 
     @Test
     void gettersReturnConstructorValues() {
@@ -69,14 +73,14 @@ class ChannelTest {
         Channel second = new Channel("c2", "random", true);
 
         assertNotSame(first.getChatlog(), second.getChatlog());
-        first.getChatlog().addMessage(new Message("hej", "Alice"));
+        first.getChatlog().addMessage(new Message("hej", alice));
         assertTrue(second.getChatlog().getMessages().isEmpty());
     }
 
     @Test
     void containsMessageIsTrueForAddedMessage() {
         Channel channel = new Channel("c1", "general", true);
-        Message message = new Message("hej", "Alice");
+        Message message = new Message("hej", alice);
         channel.getChatlog().addMessage(message);
 
         assertTrue(channel.containsMessage(message.getId()));
@@ -85,7 +89,7 @@ class ChannelTest {
     @Test
     void containsMessageIsFalseForUnknownId() {
         Channel channel = new Channel("c1", "general", true);
-        channel.getChatlog().addMessage(new Message("hej", "Alice"));
+        channel.getChatlog().addMessage(new Message("hej", alice));
 
         assertFalse(channel.containsMessage("missing"));
     }
@@ -93,8 +97,8 @@ class ChannelTest {
     @Test
     void getMessageReturnsMessageWithId() {
         Channel channel = new Channel("c1", "general", true);
-        Message first = new Message("hej", "Alice");
-        Message second = new Message("hej", "Bob");
+        Message first = new Message("hej", alice);
+        Message second = new Message("hej", bob);
         channel.getChatlog().addMessage(first);
         channel.getChatlog().addMessage(second);
 

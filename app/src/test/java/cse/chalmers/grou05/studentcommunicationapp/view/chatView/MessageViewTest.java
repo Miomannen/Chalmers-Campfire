@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import javafx.scene.control.Label;
@@ -17,7 +18,14 @@ public class MessageViewTest {
         JavaFxTest.start();
     }
 
-    private final Message message = new Message("Hello!", "Alice Andersson", List.of("TA", "Student"));
+    private static final Profile alice = new Profile("id", "Alice Andersson");
+    private final Message message = new Message("Hello!", alice);
+
+    @BeforeAll
+    static void setUp(){
+        alice.addTitle("TA");
+        alice.addTitle("Student");
+    }
 
     @Test
     public void theFirstMessageOfAGroupShowsWhoSentItAndWhen() {
@@ -53,7 +61,7 @@ public class MessageViewTest {
 
     @Test
     public void theTextIsShownWithItsMarkdown() {
-        Message bold = new Message("Read **this**", "Alice Andersson", List.of());
+        Message bold = new Message("Read **this**", alice);
         MessageView view = new MessageView(bold, true);
 
         Text boldText = (Text) view.lookup(".md-bold");
