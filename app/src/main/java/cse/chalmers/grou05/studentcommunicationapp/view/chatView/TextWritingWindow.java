@@ -1,7 +1,10 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -14,9 +17,14 @@ import javafx.scene.text.Text;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+// The box to write messages in. Send is on the same row, so the text wraps before it.
 public class TextWritingWindow extends StackPane implements MessageInput {
     private final TextArea textArea = new TextArea();
     private final Button sendButton = new Button("Send");
+    // Made here instead of with the TextArea's prompt text, which can't show the lock.
+    private final ChannelSymbol placeholderSymbol = new ChannelSymbol();
+    private final Label placeholderName = new Label();
+    private final HBox placeholder = new HBox();
     private Region textAreaContent;
 
     //Does nothing until a controller registers a real handler
@@ -47,11 +55,35 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         sendButton.setOnAction(e -> send());
         textArea.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
 
-        HBox row = new HBox(textArea, sendButton);
-        row.setSpacing(10);
-        HBox.setHgrow(textArea, Priority.ALWAYS);
+        getStyleClass().add("composer-area");
+        textArea.getStyleClass().add("composer-text");
+        sendButton.getStyleClass().add("primary");
 
-        this.getChildren().addAll(row);
+        Label placeholderStart = new Label("Message");
+        placeholder.getChildren().addAll(placeholderStart, placeholderSymbol, placeholderName);
+        placeholder.getStyleClass().add("composer-placeholder");
+        // Clicks go through to the text area, and it's only shown while nothing is written.
+        placeholder.setMouseTransparent(true);
+        placeholder.visibleProperty().bind(textArea.textProperty().isEmpty());
+        StackPane.setAlignment(placeholder, Pos.TOP_LEFT);
+        StackPane text = new StackPane(textArea, placeholder);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        text.setMinWidth(0);
+
+        Label hint = new Label("Shift + Enter for a new line");
+        hint.getStyleClass().add("composer-hint");
+
+        HBox row = new HBox(text, hint, sendButton);
+        row.getStyleClass().add("composer-row");
+
+        // On top of the box's right edge, not in the row, so it never takes space from the text.
+        TextAreaScrollBar scrollBar = new TextAreaScrollBar(textArea);
+        StackPane.setAlignment(scrollBar, Pos.CENTER_RIGHT);
+
+        StackPane card = new StackPane(row, scrollBar);
+        card.getStyleClass().add("composer");
+
+        this.getChildren().add(card);
     }
 
     private void updateTextAreaHeight() {
@@ -75,6 +107,23 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         int lines = Math.max(1, (int) Math.round(textHeight / lineHeight));
 
         textArea.setPrefRowCount(Math.min(lines, 15));
+    }
+
+    void startTyping(String text) {
+        textArea.requestFocus();
+        textArea.appendText(text);
+        textArea.end();
+    }
+
+    void showPlaceholder(String channelName, boolean isPrivate) {
+        placeholderSymbol.show(isPrivate);
+        placeholderName.setText(channelName);
+        placeholder.setOpacity(1);
+    }
+
+    // When there is no channel, the box is empty and disabled.
+    void hidePlaceholder() {
+        placeholder.setOpacity(0);
     }
 
     // The handler is called with the trimmed text whenever the user sends a non-empty message
