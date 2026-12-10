@@ -1,9 +1,9 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 interface MessageMethods {
@@ -14,26 +14,22 @@ interface MessageMethods {
     LocalDateTime getTime();
 }
 
-public final class Message implements MessageMethods {
+public final class Message implements MessageMethods, ProfileListener {
 
     private final String id;
     private final String message;
     private final Profile sender;
     private final LocalDateTime time;
 
-//    public Message(String message, Profile sender) {
-//
-//        this(message, sender);
-//    }
 
-    // The sender's titles are copied when the message is created, just like the name,
-    // so the message shows the titles the sender had when it was sent.
+
     public Message(String message, Profile sender) {
         // UUID så att varje meddelande har ett unikt id, även om två har samma text.
         this.id = UUID.randomUUID().toString();
         this.message = message;
         this.sender = sender;
         this.time = LocalDateTime.now();
+        sender.addListener(this);
     }
 
     @Override
@@ -56,4 +52,8 @@ public final class Message implements MessageMethods {
         return this.time;
     }
 
+    @Override
+    public void updateOnProfileChange() {
+        // Will have updateMessageListeners Here
+    }
 }

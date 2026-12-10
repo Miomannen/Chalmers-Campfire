@@ -13,12 +13,12 @@ import java.util.NoSuchElementException;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import org.junit.jupiter.api.BeforeEach;
+
 import org.junit.jupiter.api.Test;
 
 class ChannelTest {
-    Profile alice = new Profile("a", "Alice");
-    Profile bob = new Profile("b", "Bob");
+    private final Profile alice = new Profile("a", "Alice");
+    private final Profile bob = new Profile("b", "Bob");
 
     @Test
     void gettersReturnConstructorValues() {
