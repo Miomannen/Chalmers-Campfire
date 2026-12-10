@@ -42,7 +42,12 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return channels.getArchivedChannels();
     }
 
-
+    // The registry matches the names and the access decides what the profile may see.
+    public List<Channel> searchChannels(Profile profile, String query) {
+        return channels.searchActiveChannels(query).stream()
+                .filter(channel -> canSee(profile, channel))
+                .toList();
+    }
 
     public void setName(String newName) {
         this.name = newName;
@@ -147,6 +152,11 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
+    }
+
+    @Override
+    public boolean canSee(Profile profile, Channel channel) {
+        return channelAccess.canSee(profile, channel);
     }
 
     @Override

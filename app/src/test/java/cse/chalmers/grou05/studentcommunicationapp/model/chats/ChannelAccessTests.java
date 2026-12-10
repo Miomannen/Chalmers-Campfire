@@ -390,4 +390,30 @@ public class ChannelAccessTests {
         assertTrue(channelAccess.hasProfileAccess(alice, privateChannel));
         assertFalse(channelAccess.isAdmin(alice, privateChannel));
     }
+
+    // --- seeing channels ---
+
+    @Test
+    void everyProfileCanSeePublicChannelsWithoutJoining() {
+        channelAccess.addProfile(alice);
+
+        assertTrue(channelAccess.canSee(alice, publicChannel));
+    }
+
+    @Test
+    void onlyProfilesWithAccessCanSeePrivateChannels() {
+        channelAccess.addProfile(alice);
+        channelAccess.addProfile(bob);
+        channelAccess.addProfileAccess(alice, privateChannel);
+
+        assertTrue(channelAccess.canSee(alice, privateChannel));
+        assertFalse(channelAccess.canSee(bob, privateChannel));
+    }
+
+    @Test
+    void unknownOrMissingProfileCanSeeNothing() {
+        assertFalse(channelAccess.canSee(alice, publicChannel));
+        assertFalse(channelAccess.canSee(null, publicChannel));
+        assertFalse(channelAccess.canSee(alice, null));
+    }
 }

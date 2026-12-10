@@ -499,4 +499,43 @@ class WorkspaceTest {
                 () -> workspace.promoteToAdmin(alice, alice, publicChannel));
         assertFalse(workspace.isAdmin(alice, publicChannel));
     }
+
+    // --- searching channels ---
+    // The matching is tested in ChannelRegistryTest and the visibility in ChannelAccessTests,
+    // these check that Workspace combines them.
+
+    @Test
+    void searchReturnsMatchingChannelsTheProfileMaySee() {
+        Channel hidden = new Channel("c3", "secret plans", false);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.addChannel(hidden);
+        workspace.addProfileAccess(alice, privateChannel);
+
+        assertEquals(List.of(publicChannel, privateChannel), workspace.searchChannels(alice, ""));
+        assertEquals(List.of(privateChannel), workspace.searchChannels(alice, " SECRET "));
+    }
+
+    @Test
+    void searchSkipsArchivedAndDeletedChannels() {
+        Channel archived = new Channel("c3", "general archive", true);
+        Channel deleted = new Channel("c4", "general old", true);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(archived);
+        workspace.addChannel(deleted);
+
+        workspace.archiveChannel(archived);
+        workspace.removeChannel(deleted);
+
+        assertEquals(List.of(publicChannel), workspace.searchChannels(alice, "general"));
+    }
+
+    @Test
+    void searchFindsNothingForProfileOutsideTheWorkspace() {
+        workspace.addChannel(publicChannel);
+
+        assertTrue(workspace.searchChannels(alice, "").isEmpty());
+    }
 }
