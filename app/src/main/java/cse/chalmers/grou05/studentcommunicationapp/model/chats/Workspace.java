@@ -13,7 +13,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
 
     private final List<String> allTitles = new ArrayList<>();
     private final HandlesChannels channels = new ChannelRegistry();
-    private final HandlesChannelAccess channelAccess = new ChannelAccess();
+    private HandlesChannelAccess channelAccess = new ChannelAccess();
 
     public Workspace(String id, String name) {
         this(id, name, new ChannelAccess());
