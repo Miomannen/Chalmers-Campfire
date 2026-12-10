@@ -6,8 +6,11 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -15,12 +18,13 @@ public class ChannelControllerTest {
     private final Account account = new MainAccount("Account");
     private final Workspace workspace = new Workspace("Workspace");
     private final Channel channel = new Channel("Channel", true);
+    private final Profile profile = new Profile("Profile");
     private final FakeDisplay display = new FakeDisplay();
     private final Model model;
     private final ChannelController controller;
 
     public ChannelControllerTest() {
-        workspace.addChannel(channel);
+        workspace.createChannel(profile, "new channel", true, List.of());
         account.addWorkspace(workspace);
         model = new Model(account);
         controller = new ChannelController(model, display);
