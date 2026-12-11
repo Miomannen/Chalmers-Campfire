@@ -26,11 +26,12 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
 
     @Override
     public void removeProfile(Profile profile){
-        if (!containsProfile(profile.getId())) {
+        if (this.containsProfile(profile.getId())) {
+            profiles.remove(profile.getId());
+        } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");
         }
-        profiles.remove(profile.getId());
-        }
+    }
 
     @Override
     public boolean containsProfile(String profileId){

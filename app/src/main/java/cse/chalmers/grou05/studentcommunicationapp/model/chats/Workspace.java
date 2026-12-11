@@ -137,7 +137,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if(!profiles.containsKey(profile.getId())){
+        if(profile == null || profiles.get(profile.getId()) != profile){
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
