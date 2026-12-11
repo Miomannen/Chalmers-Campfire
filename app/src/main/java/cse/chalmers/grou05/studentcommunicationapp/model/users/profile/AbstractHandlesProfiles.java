@@ -1,36 +1,33 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users.profile;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
 
 public abstract class AbstractHandlesProfiles implements HandlesProfiles {
-    protected List<Profile> profiles = new ArrayList<>();
+    //Uses a LinkedHashMap to return profiles in the same order that they were added
+    protected Map<String, Profile> profiles = new LinkedHashMap<>();
 
     @Override
     public void addProfile(Profile profile){
         if (containsProfile(profile.getId())) {
             throw new IllegalArgumentException("Profile is already in this workspace");
         }
-        profiles.add(profile);
+        profiles.put(profile.getId(), profile);
     }
 
     @Override
     public Profile getProfile(String profileId) {
-        for (Profile profile : profiles) {
-            if (profile.getId().equals(profileId)) {
-                return profile;
-            }
+        Profile profile = profiles.get(profileId);
+        if (profile == null) {
+            throw new IllegalArgumentException("No profile with id: " + profileId);
         }
-        throw new IllegalArgumentException("No profile with id: " + profileId);
+        return profile;
     }
 
     @Override
     public void removeProfile(Profile profile){
         if (this.containsProfile(profile.getId())) {
-            profiles.remove(profile);
+            profiles.remove(profile.getId());
         } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");
         }
@@ -38,17 +35,11 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
 
     @Override
     public boolean containsProfile(String profileId){
-        for (Profile p : profiles) {
-            if (p.getId().equals(profileId)) {
-                return true;
-            }
-        }
-        return false;
+        return profiles.containsKey(profileId);
     }
 
     @Override
     public List<Profile> getProfiles(){
-        return List.copyOf(profiles);
+        return List.copyOf(profiles.values());
     }
-
 }
