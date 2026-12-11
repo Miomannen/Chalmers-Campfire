@@ -11,6 +11,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+// AI-ÄNDRING (Claude Code) 2026-12-11: the dialog's name is given to the profiles
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.network.client.NetworkChatService;
 import cse.chalmers.grou05.studentcommunicationapp.network.server.ChatServer;
 import cse.chalmers.grou05.studentcommunicationapp.network.server.LocalAddresses;
@@ -88,12 +90,21 @@ final class ChatSetup {
         }
     };
 
+    // AI-ÄNDRING (Claude Code) 2026-12-11 start
+    // The name the profiles were last given from the dialog. Starts as the account's name, since
+    // that is what every profile is created with (see MainAccount.addWorkspace).
+    private String profileName;
+    // AI-ÄNDRING (Claude Code) slut
+
     /**
      * The name chosen in the connection dialog is the user's identity on the server (the user
      * list, and the check for taken names); it doesn't change while connected. The name and
      * titles shown on messages are the active workspace's profile's, put in the Message by the
-     * group's MessageInputController, so the profiles (which start with the account's name) are
-     * never changed here.
+     * group's NetworkMessageInputController.
+     *
+     * <p>AI-ÄNDRING (Claude Code) 2026-12-11: the chosen name is now also given to the profiles
+     * (see {@link #useNameOnProfiles}). Before, it was only used on the server, so messages and
+     * the profile card still said the account's name ("John Doe").
      */
     ChatSetup(Stage stage, Model model, View view) {
         this.stage = stage;
@@ -101,6 +112,8 @@ final class ChatSetup {
         this.view = view;
         this.lastChoice = new Choice(Mode.JOIN, model.getActiveAccount().getName(),
                 "ws://localhost:" + ChatServer.DEFAULT_PORT, ChatServer.DEFAULT_PORT, true);
+        // AI-ÄNDRING (Claude Code) 2026-12-11
+        this.profileName = model.getActiveAccount().getName();
     }
 
     /** The service the controller sends through. */
@@ -153,6 +166,8 @@ final class ChatSetup {
                 startSession(new LocalChatService(), model.getActiveAccount().getName(), "Offline");
             }
             case JOIN -> {
+                // AI-ÄNDRING (Claude Code) 2026-12-11: the dialog's name is shown on messages too
+                useNameOnProfiles(choice.name());
                 showChat();
                 startSession(new NetworkChatService(choice.address(), Platform::runLater),
                         choice.name(), "Connected to " + choice.address());
@@ -163,6 +178,8 @@ final class ChatSetup {
                     return error;
                 }
                 if (choice.hostJoins()) {
+                    // AI-ÄNDRING (Claude Code) 2026-12-11: the dialog's name is shown on messages too
+                    useNameOnProfiles(choice.name());
                     showChat();
                     // The addresses also go in the window title, since the open channel (where
                     // system notices are shown) may change or not exist yet.
@@ -178,6 +195,34 @@ final class ChatSetup {
         }
         return null;
     }
+
+    // AI-ÄNDRING (Claude Code) 2026-12-11 start
+    /**
+     * Gives the name from the dialog to the account's profiles, so it is shown on sent messages
+     * and in the profile card, not just in the server's user list.
+     *
+     * <p>Only profiles that still have the name they last got from here (at first the account's
+     * name) are changed. A name set in a workspace's profile settings is kept, also when the
+     * dialog opens again after a disconnect. The account's own name can't be changed
+     * (MainAccount has no setter, and it comes from main), so only the profiles are renamed.
+     */
+    private void useNameOnProfiles(String newName) {
+        if (newName.equals(profileName)) {
+            return;
+        }
+        for (Workspace workspace : model.getWorkspaces()) {
+            Profile profile = model.getActiveAccount().getProfile(workspace);
+            if (profile.getName().equals(profileName)) {
+                profile.setName(newName);
+            }
+        }
+        profileName = newName;
+        // The profile card was drawn with the old name before the dialog opened, so it is drawn
+        // again, the same way ProfileSettingsController does after a save.
+        view.getWorkspaceSummaryDisplay().showWorkspace(model.getActiveWorkspace().getName(),
+                model.getActiveProfile());
+    }
+    // AI-ÄNDRING (Claude Code) slut
 
     private void startSession(ChatService newService, String userName, String status) {
         service = newService;
