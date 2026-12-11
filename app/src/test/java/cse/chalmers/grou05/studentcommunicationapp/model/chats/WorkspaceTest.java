@@ -110,10 +110,10 @@ class WorkspaceTest {
 
     @Test
     void addedChannelCanBeFoundById() {
-        workspace.createChannel(alice, "new channel", true, List.of());
+        Channel channel = workspace.createChannel(alice, "new channel", true, List.of());
 
-        assertTrue(workspace.containsChannel(publicChannel.getId()));
-        assertSame(publicChannel, workspace.getChannel(publicChannel.getId()));
+        assertTrue(workspace.containsChannel(channel.getId()));
+        assertSame(channel, workspace.getChannel(channel.getId()));
     }
 
     @Test

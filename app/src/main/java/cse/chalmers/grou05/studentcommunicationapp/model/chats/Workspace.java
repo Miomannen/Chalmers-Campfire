@@ -61,13 +61,14 @@ public class Workspace extends AbstractHasIdName implements HandlesProfiles {
 
     /** Channel methods  **/
 
-    public void createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees){
+    public Channel createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees){
         Channel channel = new Channel(name, isPublic);
         addChannel(channel);
         addProfileAccess(creator, channel);
         for(Profile invitee: invitees){
             inviteToChannel(creator, invitee, channel);
         }
+        return channel;
     }
 
     private void addChannel(Channel channel) throws IllegalArgumentException{
