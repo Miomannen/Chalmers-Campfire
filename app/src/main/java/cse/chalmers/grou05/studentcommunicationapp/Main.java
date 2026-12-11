@@ -13,6 +13,10 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
+// AI-ÄNDRING (Claude Code) start: needed for the network (Offline/Join/Host dialog at startup)
+import cse.chalmers.grou05.studentcommunicationapp.controller.NetworkMessageInputController;
+import javafx.application.Platform;
+// AI-ÄNDRING (Claude Code) slut
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -26,6 +30,10 @@ import java.util.Set;
 
 public class Main extends Application {
 
+  // AI-ÄNDRING (Claude Code) start: kept so stop() can disconnect and stop a hosted server.
+  private ChatSetup chatSetup;
+  // AI-ÄNDRING (Claude Code) slut
+
   public static void main(String[] args) throws IOException {
     launch(args);
   }
@@ -37,7 +45,15 @@ public class Main extends Application {
 
     Model model = new Model(placeHolderAccount);
     View view = new View(model);
-    new MessageInputController(model, view.getMessageInput());
+    // AI-ÄNDRING (Claude Code) start
+    // Was: new MessageInputController(model, view.getMessageInput());
+    // Messages are now sent through a ChatService: offline, join or host is chosen in a dialog at
+    // startup (see ChatSetup). NetworkMessageInputController has the same checks as
+    // MessageInputController (open channel, canPost), which is left unchanged. The messages come
+    // back into the channel's ChatLog, so the chat view shows them exactly as before.
+    chatSetup = new ChatSetup(stage, model, view);
+    new NetworkMessageInputController(model, view.getMessageInput(), chatSetup.chatService());
+    // AI-ÄNDRING (Claude Code) slut
     new ProfileSettingsController(model, view.getProfileSettingsDisplay(), view.getWorkspaceSummaryDisplay());
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay(), view.getWorkspaceSummaryDisplay()));
@@ -48,8 +64,25 @@ public class Main extends Application {
     stage.setMinHeight(405);
 
     stage.setScene(scene);
+    // AI-ÄNDRING (Claude Code) start: ask Offline/Join/Host (+ also chat); Cancel quits the app.
+    // The scene must be set first, since ChatSetup may swap its root (host-only server view).
+    if (!chatSetup.start()) {
+      Platform.exit();
+      return;
+    }
+    // AI-ÄNDRING (Claude Code) slut
     stage.show();
   }
+
+  // AI-ÄNDRING (Claude Code) start: leave the chat and stop a hosted server when the window closes,
+  // otherwise the server thread would keep the program running.
+  @Override
+  public void stop() {
+    if (chatSetup != null) {
+      chatSetup.shutdown();
+    }
+  }
+  // AI-ÄNDRING (Claude Code) slut
 
 
   ///////////////////////////////////////////////////
