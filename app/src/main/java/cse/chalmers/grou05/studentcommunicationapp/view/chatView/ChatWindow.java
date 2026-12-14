@@ -1,48 +1,64 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
-import javafx.geometry.Insets;
-import javafx.scene.layout.Priority;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+// The chat to the right of the sidebar: the open channel's name, its messages and the box to write in.
 public class ChatWindow extends VBox implements ConversationDisplay {
-    // Shows which workspace and channel is open.
-    private final Label titleLabel = new Label();
+    private final ChannelSymbol channelSymbol = new ChannelSymbol();
+    private final Label channelName = new Label();
     private final TextWritingWindow textWritingWindow = new TextWritingWindow();
-    private final ChatLogWindow chatLogWindow;
+    private final ChatLogWindow chatLogWindow = new ChatLogWindow();
 
     // Depends on the conversation interface, not on a concrete ChatLog or on other views.
     public ChatWindow(){
-        int spacing = 20;
-
-        this.setPadding(new Insets(20)); // padding ontop of chat-window
-        this.setSpacing(spacing);
+        getStyleClass().add("chat-area");
         this.setMaxHeight(Double.MAX_VALUE);
 
-        chatLogWindow = new ChatLogWindow(null);
-        showNoConversation();
+        channelName.getStyleClass().add("chat-header-title");
+        HBox header = new HBox(channelSymbol, channelName);
+        header.getStyleClass().add("chat-header");
 
-        this.getChildren().addAll(titleLabel, chatLogWindow, textWritingWindow);
         VBox.setVgrow(chatLogWindow, Priority.ALWAYS);
+        this.getChildren().addAll(header, chatLogWindow, textWritingWindow);
+
+        showNoConversation();
     }
 
     @Override
-    public void showConversation(String title, ObservableConversation conversation) {
-        titleLabel.setText(title);
-        chatLogWindow.showConversation(conversation);
+    public void showConversation(String name, boolean isPrivate, ObservableConversation conversation) {
+        channelSymbol.setVisible(true);
+        channelSymbol.show(isPrivate);
+        channelName.setText(name);
+        chatLogWindow.showConversation(name, isPrivate, conversation);
+        textWritingWindow.showPlaceholder(name, isPrivate);
         textWritingWindow.setDisable(false);
     }
 
     // There is nowhere to send messages, so the input is disabled.
     @Override
     public void showNoConversation() {
-        titleLabel.setText("No channel selected");
-        chatLogWindow.showConversation(null);
+        channelSymbol.setVisible(false);
+        channelName.setText("No channel selected");
+        chatLogWindow.showConversation(null, false, null);
+        textWritingWindow.hidePlaceholder();
         textWritingWindow.setDisable(true);
     }
 
-    public TextWritingWindow getTextWritingWindow() {
+    // Returns false if there is nowhere to write, e.g. no channel is open.
+    public boolean startTyping(String text) {
+        if (textWritingWindow.isDisabled()) {
+            return false;
+        }
+        textWritingWindow.startTyping(text);
+        return true;
+    }
+
+    public MessageInput getMessageInput() {
         return textWritingWindow;
     }
 }

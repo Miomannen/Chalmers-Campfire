@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -470,5 +471,71 @@ class WorkspaceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> workspace.inviteToChannel(alice, bob, privateChannel));
+    }
+
+    @Test
+    void adminCanPromoteMember() {
+        ChannelAccess access = new ChannelAccess();
+        Workspace workspaceWithAdmin = new Workspace("w2", "Admins", access);
+        workspaceWithAdmin.addProfile(alice);
+        workspaceWithAdmin.addProfile(bob);
+        workspaceWithAdmin.addChannel(publicChannel);
+        workspaceWithAdmin.joinChannel(alice, publicChannel);
+        workspaceWithAdmin.joinChannel(bob, publicChannel);
+        access.addFirstAdmin(alice, publicChannel);
+
+        workspaceWithAdmin.promoteToAdmin(alice, bob, publicChannel);
+
+        assertTrue(workspaceWithAdmin.isAdmin(bob, publicChannel));
+    }
+
+    @Test
+    void memberCannotPromoteThemselves() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.promoteToAdmin(alice, alice, publicChannel));
+        assertFalse(workspace.isAdmin(alice, publicChannel));
+    }
+
+    // --- searching channels ---
+    // The matching is tested in ChannelRegistryTest and the visibility in ChannelAccessTests,
+    // these check that Workspace combines them.
+
+    @Test
+    void searchReturnsMatchingChannelsTheProfileMaySee() {
+        Channel hidden = new Channel("c3", "secret plans", false);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.addChannel(hidden);
+        workspace.addProfileAccess(alice, privateChannel);
+
+        assertEquals(List.of(publicChannel, privateChannel), workspace.searchChannels(alice, ""));
+        assertEquals(List.of(privateChannel), workspace.searchChannels(alice, " SECRET "));
+    }
+
+    @Test
+    void searchSkipsArchivedAndDeletedChannels() {
+        Channel archived = new Channel("c3", "general archive", true);
+        Channel deleted = new Channel("c4", "general old", true);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(archived);
+        workspace.addChannel(deleted);
+
+        workspace.archiveChannel(archived);
+        workspace.removeChannel(deleted);
+
+        assertEquals(List.of(publicChannel), workspace.searchChannels(alice, "general"));
+    }
+
+    @Test
+    void searchFindsNothingForProfileOutsideTheWorkspace() {
+        workspace.addChannel(publicChannel);
+
+        assertTrue(workspace.searchChannels(alice, "").isEmpty());
     }
 }
