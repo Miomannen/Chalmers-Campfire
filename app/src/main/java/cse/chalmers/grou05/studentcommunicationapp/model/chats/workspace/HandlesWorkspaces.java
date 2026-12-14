@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface HandlesWorkspaces {
     public void addWorkspace(Workspace workspace);
-    public void removeWorkspace(Workspace workspace);
+    public void removeWorkspace(String workspaceId);
     public boolean containsWorkspace(String workspaceId);
     public Workspace getWorkspace(String workspaceId);
     public List<Workspace> getWorkspaces();
