@@ -416,4 +416,46 @@ public class ChannelAccessTests {
         assertFalse(channelAccess.canSee(null, publicChannel));
         assertFalse(channelAccess.canSee(alice, null));
     }
+
+    // --- a different object with the same id as a profile in the space ---
+    @Test
+    void addingAccessForCopyWithSameIdThrowsAndGivesNoAccess() {
+        channelAccess.addProfile(alice);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.addProfileAccess(copy, publicChannel));
+        assertTrue(channelAccess.getPermittedProfiles(publicChannel).isEmpty());
+    }
+
+    @Test
+    void addingAccessForNullProfileThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> channelAccess.addProfileAccess(null, publicChannel));
+    }
+
+    @Test
+    void copyWithSameIdCanSeeNothing() {
+        channelAccess.addProfile(alice);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertTrue(channelAccess.canSee(alice, publicChannel));
+        assertFalse(channelAccess.canSee(copy, publicChannel));
+    }
+
+    @Test
+    void removingCopyWithSameIdThrowsAndKeepsRealProfile() {
+        channelAccess.addProfile(alice);
+        channelAccess.addProfileAccess(alice, publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertThrows(IllegalArgumentException.class, () -> channelAccess.removeProfile(copy));
+        assertTrue(channelAccess.containsProfile("p1"));
+        assertTrue(channelAccess.hasProfileAccess(alice, publicChannel));
+    }
+
+    @Test
+    void removingNullProfileThrows() {
+        assertThrows(IllegalArgumentException.class, () -> channelAccess.removeProfile(null));
+    }
 }

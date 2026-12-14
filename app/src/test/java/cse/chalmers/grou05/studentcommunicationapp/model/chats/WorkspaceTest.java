@@ -302,6 +302,55 @@ class WorkspaceTest {
         assertFalse(workspace.hasProfileAccess(bob, publicChannel));
     }
 
+    // --- a different object with the same id as a profile in the workspace ---
+
+    @Test
+    void hasProfileAccessIsFalseForCopyWithSameId() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertTrue(workspace.hasProfileAccess(alice, publicChannel));
+        assertFalse(workspace.hasProfileAccess(copy, publicChannel));
+    }
+
+    @Test
+    void hasProfileAccessIsFalseForNullProfile() {
+        workspace.addChannel(publicChannel);
+
+        assertFalse(workspace.hasProfileAccess(null, publicChannel));
+    }
+
+    @Test
+    void addProfileAccessThrowsForCopyWithSameId() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.addProfileAccess(copy, publicChannel));
+        assertTrue(workspace.getPermittedProfiles(publicChannel).isEmpty());
+    }
+
+    @Test
+    void removingCopyWithSameIdThrowsAndKeepsProfileAndAccess() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertThrows(IllegalArgumentException.class, () -> workspace.removeProfile(copy));
+
+        assertSame(alice, workspace.getProfile("p1"));
+        assertTrue(workspace.getPermittedProfiles(publicChannel).contains(alice));
+    }
+
+    @Test
+    void removingNullProfileThrows() {
+        assertThrows(IllegalArgumentException.class, () -> workspace.removeProfile(null));
+    }
+
     // A public channel in the workspace does not by itself give access.
     @Test
     void publicChannelDoesNotGiveAccessWithoutJoining() {
