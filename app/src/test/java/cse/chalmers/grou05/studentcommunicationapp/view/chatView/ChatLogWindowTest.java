@@ -3,10 +3,15 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
+import javafx.event.Event;
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.skin.VirtualFlow;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -212,6 +217,23 @@ public class ChatLogWindowTest {
 
         assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
         assertFalse(window.isNewMessagesButtonShown());
+    }
+
+    // Pressing the mouse used to select the message, and the list then rebuilt it. The link under the
+    // mouse was replaced before the button was released, so the first click on a link was lost.
+    @Test
+    public void pressingALinkKeepsTheSameLinkUnderTheMouse() {
+        chatLog.addMessage(new Message("See [the docs](https://example.com)", "Alice"));
+        window.showConversation("general", false, chatLog);
+        layout();
+        Node link = window.lookup(".md-link");
+        Point2D center = link.localToScene(link.getBoundsInLocal().getCenterX(), link.getBoundsInLocal().getCenterY());
+
+        Event.fireEvent(link, new MouseEvent(MouseEvent.MOUSE_PRESSED, center.getX(), center.getY(), 0, 0,
+                MouseButton.PRIMARY, 1, false, false, false, false, true, false, false, false, false, true, null));
+        layout();
+
+        assertSame(link, window.lookup(".md-link"));
     }
 
     // Alice and Bob in turns, so none are grouped. Much taller than the window.

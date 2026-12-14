@@ -43,6 +43,9 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         listView.setCellFactory(list -> new ChatEntryCell(linkOpener));
         // Messages are read, not chosen, so the list never takes the focus.
         listView.setFocusTraversable(false);
+        // and can't be selected either. Selecting a message rebuilt it while the mouse button was down,
+        // so the link under the mouse was replaced and the first click on a link was lost.
+        listView.setSelectionModel(null);
         // Scrolling down to the newest message yourself also means you have seen them.
         listView.skinProperty().addListener((obs, oldSkin, newSkin) -> {
             if (flow() != null) {
