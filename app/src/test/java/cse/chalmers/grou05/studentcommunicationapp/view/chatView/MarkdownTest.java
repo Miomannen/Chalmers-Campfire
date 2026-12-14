@@ -68,6 +68,95 @@ public class MarkdownTest {
         assertEquals(List.of(plain("*not italic*")), Markdown.parseInline("\\*not italic\\*"));
     }
 
+    private static Span link(String text, String address, Style... styles) {
+        return new Span(text, Set.of(styles), address);
+    }
+
+    @Test
+    public void addressesWrittenAsTheyAreAreLinks() {
+        assertEquals(List.of(plain("See "), link("https://chalmers.se", "https://chalmers.se"), plain(" now")),
+                Markdown.parseInline("See https://chalmers.se now"));
+        assertEquals(List.of(link("http://a.se/x?y=1#z", "http://a.se/x?y=1#z")),
+                Markdown.parseInline("http://a.se/x?y=1#z"));
+    }
+
+    @Test
+    public void wwwAddressesOpenWithHttps() {
+        assertEquals(List.of(link("www.chalmers.se", "https://www.chalmers.se")),
+                Markdown.parseInline("www.chalmers.se"));
+    }
+
+    @Test
+    public void punctuationAfterAnAddressIsNotPartOfIt() {
+        assertEquals(List.of(plain("Go to "), link("https://a.se", "https://a.se"), plain(".")),
+                Markdown.parseInline("Go to https://a.se."));
+        assertEquals(List.of(plain("("), link("www.a.se", "https://www.a.se"), plain(")")),
+                Markdown.parseInline("(www.a.se)"));
+        assertEquals(List.of(link("https://en.wikipedia.org/wiki/Java_(language)",
+                        "https://en.wikipedia.org/wiki/Java_(language)"), plain("!")),
+                Markdown.parseInline("https://en.wikipedia.org/wiki/Java_(language)!"));
+        assertEquals(List.of(plain("[see "), link("https://a.se", "https://a.se"), plain("]")),
+                Markdown.parseInline("[see https://a.se]"));
+    }
+
+    @Test
+    public void markdownInsideAnAddressIsNotRead() {
+        assertEquals(List.of(link("https://a.se/my_page_name", "https://a.se/my_page_name")),
+                Markdown.parseInline("https://a.se/my_page_name"));
+    }
+
+    @Test
+    public void onlyWholeWordsAreAddresses() {
+        assertEquals(List.of(plain("awww.a.se")), Markdown.parseInline("awww.a.se"));
+        assertEquals(List.of(plain("https:// and www. alone")), Markdown.parseInline("https:// and www. alone"));
+    }
+
+    @Test
+    public void aMarkdownLinkShowsItsText() {
+        assertEquals(List.of(plain("Read "), link("the course page", "https://chalmers.se/tda367"), plain("!")),
+                Markdown.parseInline("Read [the course page](https://chalmers.se/tda367)!"));
+    }
+
+    @Test
+    public void theTextOfAMarkdownLinkCanHaveStyles() {
+        assertEquals(List.of(link("very ", "https://a.se"), link("important", "https://a.se", Style.BOLD)),
+                Markdown.parseInline("[very **important**](https://a.se)"));
+        assertEquals(List.of(link("bold link", "https://a.se", Style.BOLD)),
+                Markdown.parseInline("**[bold link](https://a.se)**"));
+    }
+
+    @Test
+    public void anAddressInTheTextOfAMarkdownLinkGoesWhereTheLinkGoes() {
+        assertEquals(List.of(link("https://bank.se", "https://evil.example")),
+                Markdown.parseInline("[https://bank.se](https://evil.example)"));
+    }
+
+    @Test
+    public void linksThatAreNotHttpOrHttpsAreJustText() {
+        assertEquals(List.of(plain("[click](javascript:alert(1))")),
+                Markdown.parseInline("[click](javascript:alert(1))"));
+        assertEquals(List.of(plain("[file](file:///etc/passwd)")),
+                Markdown.parseInline("[file](file:///etc/passwd)"));
+        assertEquals(List.of(plain("ftp://a.se and mailto:a@b.se")),
+                Markdown.parseInline("ftp://a.se and mailto:a@b.se"));
+    }
+
+    @Test
+    public void unfinishedMarkdownLinksAreJustText() {
+        assertEquals(List.of(plain("[no address]")), Markdown.parseInline("[no address]"));
+        // Without a text it isn't a markdown link, but the address is still a link.
+        assertEquals(List.of(plain("[]("), link("https://a.se", "https://a.se"), plain(")")),
+                Markdown.parseInline("[](https://a.se)"));
+        assertEquals(List.of(plain("[spaces](my page)")), Markdown.parseInline("[spaces](my page)"));
+    }
+
+    @Test
+    public void linksInsideCodeAreNotLinks() {
+        assertEquals(List.of(styled("https://a.se", Style.CODE)), Markdown.parseInline("`https://a.se`"));
+        assertEquals(List.of(styled("[a](https://a.se)", Style.CODE)), Markdown.parseInline("`[a](https://a.se)`"));
+        assertEquals(List.of(new CodeBlock("https://a.se")), Markdown.parse("```\nhttps://a.se\n```"));
+    }
+
     @Test
     public void everyLineIsItsOwnBlock() {
         List<Block> blocks = Markdown.parse("# Title\n> quoted\n- item\n2. second\nplain\n\nafter");
