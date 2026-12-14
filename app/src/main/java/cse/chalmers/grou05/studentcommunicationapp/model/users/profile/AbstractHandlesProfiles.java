@@ -5,7 +5,7 @@ import java.util.*;
 
 public abstract class AbstractHandlesProfiles implements HandlesProfiles {
     //Uses a LinkedHashMap to return profiles in the same order that they were added
-    protected Map<String, Profile> profiles = new LinkedHashMap<>();
+    protected final Map<String, Profile> profiles = new LinkedHashMap<>();
 
     @Override
     public void addProfile(Profile profile){
@@ -26,7 +26,7 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
 
     @Override
     public void removeProfile(Profile profile){
-        if (this.containsProfile(profile.getId())) {
+        if (isSameProfile(profile)) {
             profiles.remove(profile.getId());
         } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");
@@ -42,4 +42,13 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
     public List<Profile> getProfiles(){
         return List.copyOf(profiles.values());
     }
+
+    /**
+     * Checks that the given profile is the same object that is stored in this
+     * workspace, not just a profile with the same id.
+     */
+    protected boolean isSameProfile(Profile profile) {
+        return profile != null && profiles.get(profile.getId()) == profile;
+    }
+
 }

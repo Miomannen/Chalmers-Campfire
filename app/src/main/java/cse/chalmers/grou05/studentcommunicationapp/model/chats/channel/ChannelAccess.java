@@ -51,7 +51,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //private-channels: only profiles with access can see them
     @Override
     public boolean canSee(Profile profile, Channel channel) {
-        if (profile == null || channel == null || profiles.get(profile.getId()) != profile) {
+        if (channel == null || !isSameProfile(profile)) {
             return false;
         }
         return channel.isPublic() || hasProfileAccess(profile, channel);
@@ -88,7 +88,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
     @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
-        if (profile == null || profiles.get(profile.getId()) != profile) {
+        if (!isSameProfile(profile)) {
             throw new IllegalArgumentException("ChannelAccess doesn't recognize profile");
         }
         profileToRoles.get(profile).putIfAbsent(channel, ChannelRole.MEMBER);
