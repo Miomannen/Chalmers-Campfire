@@ -140,7 +140,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
 
     private boolean startsGroup(Message message) {
         return lastMessage == null
-                || startsGroup(lastMessage.getSender(), lastMessage.getTime(), message.getSender(), message.getTime());
+                || startsGroup(lastMessage.getSender().getName(), lastMessage.getTime(), message.getSender().getName(), message.getTime());
     }
 
     // Takes the values instead of two Messages, so it can be tested with any times

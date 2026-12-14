@@ -29,7 +29,7 @@ public class MessageInputController {
         if(!model.getActiveWorkspace().canPost(model.getActiveProfile(), model.getActiveChannel())) {
             throw new IllegalArgumentException("Can't post to channel");
         } else {
-            model.getActiveChannel().getChatlog().addMessage(new Message(text, sender.getName(), sender.getTitles()));
+            model.getActiveChannel().getChatlog().addMessage(new Message(text, sender));
         }
     }
 }
