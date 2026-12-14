@@ -292,6 +292,23 @@
     -fx-opacity: 1;
 }
 
+/* "Find people" above the profile card. Prefixed with .sidebar so it wins over the general .button rules. */
+.sidebar .find-people-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0 8 0 8;
+    -fx-border-color: -side-line;
+    -fx-border-insets: 0 8 0 8;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: -side-text;
+    -fx-padding: 8 18 8 18;
+}
+
+.sidebar .find-people-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 8px;
+}
+
 /* The card at the bottom with your profile in the open workspace.
    8px margin to the sidebar's edges (the background insets) and 16px space inside the card.
    Prefixed with .sidebar so these win over the general .button rules, which would otherwise
@@ -794,6 +811,46 @@ Also mega AI because what is going on with -fx-shape */
 
 .settings-columns {
     -fx-spacing: 28;
+}
+
+/* Finding other people (UserSearchView.java), in the same kind of card as the settings. */
+.user-search {
+    -fx-padding: 22;
+    -fx-spacing: 14;
+    -fx-pref-width: 520px;
+}
+
+/* A fixed height, so the card doesn't jump while the results change. */
+.user-search-results {
+    -fx-pref-height: 320px;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.user-search-results .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.user-search-results .placeholder .label {
+    -fx-text-fill: -text-faint;
+}
+
+.user-search-cell-content {
+    -fx-padding: 8 6 8 6;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.user-search-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.user-search-shared {
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 12.5px;
 }
 
 /* Half of what is left of .profile-settings' width after its padding and the space between the

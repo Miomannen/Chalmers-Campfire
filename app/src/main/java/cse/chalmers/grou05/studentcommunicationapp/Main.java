@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceOrderController;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
@@ -38,7 +39,7 @@ public class Main extends Application {
     HandlesAccounts accounts = getPlaceholderAccounts();
     Account placeHolderAccount = accounts.getAccount(LOGGED_IN_ACCOUNT_ID);
 
-    Model model = new Model(placeHolderAccount);
+    Model model = new Model(placeHolderAccount, accounts);
     // Links in messages open in the computer's web browser.
     View view = new View(model, getHostServices()::showDocument);
     new MessageInputController(model, view.getMessageInput());
@@ -46,6 +47,7 @@ public class Main extends Application {
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay(), view.getWorkspaceSummaryDisplay()));
     new WorkspaceOrderController(model, view.getWorkspaceListDisplay());
+    new UserSearchController(model, view.getUserSearchDisplay());
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);
