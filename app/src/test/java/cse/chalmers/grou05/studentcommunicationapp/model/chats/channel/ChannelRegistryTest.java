@@ -180,4 +180,43 @@ class ChannelRegistryTest {
         assertThrows(NullPointerException.class, () -> registry.addChannel(channelWithoutId));
         assertThrows(NullPointerException.class, () -> registry.isNameTaken(null));
     }
+
+    // --- searching ---
+
+    @Test
+    void searchMatchesPartOfTheNameIgnoringCaseAndSpaces() {
+        assertEquals(List.of(general), registry.searchActiveChannels("  GEN "));
+        assertEquals(List.of(random), registry.searchActiveChannels("ndo"));
+        assertTrue(registry.searchActiveChannels("missing").isEmpty());
+    }
+
+    @Test
+    void emptySearchReturnsEveryActiveChannel() {
+        assertEquals(List.of(general, random), registry.searchActiveChannels(""));
+        assertEquals(List.of(general, random), registry.searchActiveChannels("   "));
+    }
+
+    @Test
+    void searchSkipsArchivedAndDeletedChannels() {
+        Channel old = new Channel("c3", "General old", true);
+        registry.addChannel(old);
+
+        registry.archiveChannel("c1");
+        registry.deleteChannel("c3");
+
+        assertTrue(registry.searchActiveChannels("general").isEmpty());
+    }
+
+    @Test
+    void searchFindsRenamedChannelByItsNewName() {
+        general.setName("Announcements");
+
+        assertEquals(List.of(general), registry.searchActiveChannels("announce"));
+        assertTrue(registry.searchActiveChannels("general").isEmpty());
+    }
+
+    @Test
+    void searchWithNullQueryThrows() {
+        assertThrows(NullPointerException.class, () -> registry.searchActiveChannels(null));
+    }
 }

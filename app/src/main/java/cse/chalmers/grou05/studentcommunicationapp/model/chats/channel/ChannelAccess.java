@@ -47,6 +47,16 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
         return profileToRoles.getOrDefault(profile, Map.of()).containsKey(channel);
     }
 
+    //public-channels: every profile in the space can see them, so that they can find and join them
+    //private-channels: only profiles with access can see them
+    @Override
+    public boolean canSee(Profile profile, Channel channel) {
+        if (profile == null || channel == null || !profiles.contains(profile)) {
+            return false;
+        }
+        return channel.isPublic() || hasProfileAccess(profile, channel);
+    }
+
     @Override
     public void revokeAccess(Profile profile, Channel channel) {
         if (profile == null) {
