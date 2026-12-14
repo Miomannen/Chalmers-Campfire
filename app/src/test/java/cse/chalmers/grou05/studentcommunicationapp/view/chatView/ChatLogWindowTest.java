@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog;
@@ -29,16 +30,20 @@ public class ChatLogWindowTest {
 
     private final ChatLogWindow window = new ChatLogWindow(address -> {});
     private final ChatLog chatLog = new ChatLog();
+    private final Profile alice = new Profile("a", "Alice");
+    private final Profile bob = new Profile("b", "Bob");
 
     public ChatLogWindowTest() {
         new Scene(window, 400, 300);
     }
+    
+    
 
     @Test
     public void messagesInARowFromTheSameSenderAreOneGroup() {
-        chatLog.addMessage(new Message("Hi", "Alice"));
-        chatLog.addMessage(new Message("Are you there?", "Alice"));
-        chatLog.addMessage(new Message("Yes", "Bob"));
+        chatLog.addMessage(new Message("Hi", alice));
+        chatLog.addMessage(new Message("Are you there?", alice));
+        chatLog.addMessage(new Message("Yes", bob));
 
         window.showConversation("general", false, chatLog);
 
@@ -49,8 +54,8 @@ public class ChatLogWindowTest {
     public void newMessagesContinueTheLastGroup() {
         window.showConversation("general", false, chatLog);
 
-        chatLog.addMessage(new Message("Hi", "Alice"));
-        chatLog.addMessage(new Message("Again", "Alice"));
+        chatLog.addMessage(new Message("Hi", alice));
+        chatLog.addMessage(new Message("Again", alice));
 
         assertEquals(List.of(true, false), groupStarts());
     }
@@ -58,8 +63,8 @@ public class ChatLogWindowTest {
     @Test
     public void anotherConversationStartsANewGroup() {
         ChatLog other = new ChatLog();
-        chatLog.addMessage(new Message("Hi", "Alice"));
-        other.addMessage(new Message("Hello", "Alice"));
+        chatLog.addMessage(new Message("Hi", alice));
+        other.addMessage(new Message("Hello", alice));
         window.showConversation("general", false, chatLog);
 
         window.showConversation("random", false, other);
@@ -85,6 +90,7 @@ public class ChatLogWindowTest {
     @Test
     public void anotherSenderStartsANewGroupRightAway() {
         LocalDateTime first = LocalDateTime.of(2026, 12, 8, 12, 0);
+        String name = "Alice";
 
         assertTrue(ChatLogWindow.startsGroup("Alice", first, "Bob", first));
     }
@@ -101,7 +107,7 @@ public class ChatLogWindowTest {
         window.showConversation("general", false, chatLog);
         window.showConversation("random", false, new ChatLog());
 
-        chatLog.addMessage(new Message("Hi", "Alice"));
+        chatLog.addMessage(new Message("Hi", alice));
 
         assertTrue(groupStarts().isEmpty());
     }
@@ -118,7 +124,7 @@ public class ChatLogWindowTest {
     @Test
     public void onlyTheVisibleMessagesGetViews() {
         for (int i = 0; i < 500; i++) {
-            chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? "Alice" : "Bob"));
+            chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? alice : bob));
         }
         window.showConversation("general", false, chatLog);
         layout();
@@ -138,7 +144,7 @@ public class ChatLogWindowTest {
     public void atTheBottomNewMessagesScrollIntoView() {
         showLongConversation();
 
-        chatLog.addMessage(new Message("New", "Bob"));
+        chatLog.addMessage(new Message("New", bob));
         layout();
 
         assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
@@ -151,7 +157,7 @@ public class ChatLogWindowTest {
         flow().scrollPixels(-20);
         layout();
 
-        chatLog.addMessage(new Message("New", "Bob"));
+        chatLog.addMessage(new Message("New", bob));
         layout();
 
         assertEquals(lastIndex(), flow().getLastVisibleCell().getIndex());
@@ -165,7 +171,7 @@ public class ChatLogWindowTest {
         layout();
         int firstShown = flow().getFirstVisibleCell().getIndex();
 
-        chatLog.addMessage(new Message("New", "Bob"));
+        chatLog.addMessage(new Message("New", bob));
         layout();
 
         assertEquals(firstShown, flow().getFirstVisibleCell().getIndex());
@@ -177,7 +183,7 @@ public class ChatLogWindowTest {
         showLongConversation();
         list().scrollTo(0);
         layout();
-        chatLog.addMessage(new Message("New", "Bob"));
+        chatLog.addMessage(new Message("New", bob));
         layout();
 
         newMessagesButton().fire();
@@ -192,7 +198,7 @@ public class ChatLogWindowTest {
         showLongConversation();
         list().scrollTo(0);
         layout();
-        chatLog.addMessage(new Message("New", "Bob"));
+        chatLog.addMessage(new Message("New", bob));
         layout();
 
         list().scrollTo(lastIndex());
@@ -206,10 +212,10 @@ public class ChatLogWindowTest {
         showLongConversation();
         list().scrollTo(0);
         layout();
-        chatLog.addMessage(new Message("New", "Bob"));
+        chatLog.addMessage(new Message("New", bob));
         ChatLog other = new ChatLog();
         for (int i = 0; i < 30; i++) {
-            other.addMessage(new Message("Other " + i, i % 2 == 0 ? "Alice" : "Bob"));
+            other.addMessage(new Message("Other " + i, i % 2 == 0 ? alice : bob));
         }
 
         window.showConversation("random", false, other);
@@ -223,7 +229,7 @@ public class ChatLogWindowTest {
     // mouse was replaced before the button was released, so the first click on a link was lost.
     @Test
     public void pressingALinkKeepsTheSameLinkUnderTheMouse() {
-        chatLog.addMessage(new Message("See [the docs](https://example.com)", "Alice"));
+        chatLog.addMessage(new Message("See [the docs](https://example.com)", alice));
         window.showConversation("general", false, chatLog);
         layout();
         Node link = window.lookup(".md-link");
@@ -239,7 +245,7 @@ public class ChatLogWindowTest {
     // Alice and Bob in turns, so none are grouped. Much taller than the window.
     private void showLongConversation() {
         for (int i = 0; i < 30; i++) {
-            chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? "Alice" : "Bob"));
+            chatLog.addMessage(new Message("Message " + i, i % 2 == 0 ? alice : bob));
         }
         window.showConversation("general", false, chatLog);
         layout();

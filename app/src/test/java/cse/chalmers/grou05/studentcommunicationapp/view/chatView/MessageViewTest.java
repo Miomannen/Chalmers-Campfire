@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import javafx.css.PseudoClass;
@@ -24,7 +25,14 @@ public class MessageViewTest {
         JavaFxTest.start();
     }
 
-    private final Message message = new Message("Hello!", "Alice Andersson", List.of("TA", "Student"));
+    private static final Profile alice = new Profile("id", "Alice Andersson");
+    private final Message message = new Message("Hello!", alice);
+
+    @BeforeAll
+    static void setUp(){
+        alice.addTitle("TA");
+        alice.addTitle("Student");
+    }
 
     @Test
     public void theFirstMessageOfAGroupShowsWhoSentItAndWhen() {
@@ -60,7 +68,7 @@ public class MessageViewTest {
 
     @Test
     public void theTextIsShownWithItsMarkdown() {
-        Message bold = new Message("Read **this**", "Alice Andersson", List.of());
+        Message bold = new Message("Read **this**", alice);
         MessageView view = new MessageView(bold, true, address -> {});
 
         Text boldText = (Text) view.lookup(".md-bold");
@@ -78,7 +86,7 @@ public class MessageViewTest {
     @Test
     public void clickingALinkOpensItsAddress() {
         List<String> opened = new ArrayList<>();
-        Message withLink = new Message("Read [this](https://chalmers.se)", "Alice Andersson", List.of());
+        Message withLink = new Message("Read [this](https://chalmers.se)", alice);
         MessageView view = new MessageView(withLink, true, opened::add);
 
         Text link = (Text) view.lookup(".md-link");
@@ -91,7 +99,7 @@ public class MessageViewTest {
     @Test
     public void onlyTheLeftButtonOpensALink() {
         List<String> opened = new ArrayList<>();
-        MessageView view = new MessageView(new Message("www.chalmers.se", "Alice", List.of()), true, opened::add);
+        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add);
 
         click(view.lookup(".md-link"), MouseButton.SECONDARY);
 
@@ -101,7 +109,7 @@ public class MessageViewTest {
     @Test
     public void aDoubleClickOpensALinkOnce() {
         List<String> opened = new ArrayList<>();
-        MessageView view = new MessageView(new Message("www.chalmers.se", "Alice", List.of()), true, opened::add);
+        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add);
         Node link = view.lookup(".md-link");
 
         click(link, MouseButton.PRIMARY, 1);
@@ -112,7 +120,7 @@ public class MessageViewTest {
 
     @Test
     public void hoveringOnePieceOfALinkMarksTheWholeLink() {
-        Message withLink = new Message("[very **important**](https://a.se) text", "Alice", List.of());
+        Message withLink = new Message("[very **important**](https://a.se) text", alice);
         MessageView view = new MessageView(withLink, true, address -> {});
         List<Node> pieces = List.copyOf(view.lookupAll(".md-link"));
         assertEquals(2, pieces.size());
