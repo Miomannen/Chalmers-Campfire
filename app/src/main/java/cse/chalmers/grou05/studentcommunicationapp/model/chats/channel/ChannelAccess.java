@@ -51,7 +51,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //private-channels: only profiles with access can see them
     @Override
     public boolean canSee(Profile profile, Channel channel) {
-        if (profile == null || channel == null || !profiles.contains(profile)) {
+        if (profile == null || channel == null || profiles.get(profile.getId()) != profile) {
             return false;
         }
         return channel.isPublic() || hasProfileAccess(profile, channel);
