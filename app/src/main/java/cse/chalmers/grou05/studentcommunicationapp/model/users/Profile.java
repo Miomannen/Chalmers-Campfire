@@ -19,6 +19,12 @@ public class Profile extends AbstractHasIdName {
         this.titles = new ArrayList<>();
     }
 
+    // for creating object from database
+    public Profile(String id, String name) {
+        super(id, name);
+        titles = new ArrayList<>();
+    }
+
     public List<String> getTitles() {
         return List.copyOf(titles);
     }

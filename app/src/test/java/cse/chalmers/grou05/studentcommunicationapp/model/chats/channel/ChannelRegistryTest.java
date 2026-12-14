@@ -79,10 +79,12 @@ class ChannelRegistryTest {
 
     @Test
     void deletedChannelCannotBeArchived() {
-        registry.deleteChannel(generalId);
+        Channel delChannel = new Channel("d", "Delete", true);
+        registry.addChannel(delChannel);
+        registry.deleteChannel("d");
 
-        assertThrows(IllegalStateException.class, () -> registry.archiveChannel(generalId));
-        assertEquals(ChannelStatus.DELETED, registry.getStatus(""));
+        assertThrows(IllegalStateException.class, () -> registry.archiveChannel("d"));
+        assertEquals(ChannelStatus.DELETED, registry.getStatus("d"));
     }
 
     @Test
@@ -160,9 +162,6 @@ class ChannelRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> registry.deleteChannel("unknown"));
     }
 
-    /**
-     *
-     * No way to inject id into Channel with new implementation
     @Test
     void duplicateIdThrowsAndKeepsOriginal() {
         Channel duplicate = new Channel(generalId, "Other", true);
@@ -170,7 +169,7 @@ class ChannelRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> registry.addChannel(duplicate));
         assertSame(general, registry.getChannel(generalId));
     }
-     **/
+
 
     @Test
     void idOfDeletedChannelCannotBeReused() {
@@ -180,9 +179,6 @@ class ChannelRegistryTest {
         assertEquals(ChannelStatus.DELETED, registry.getStatus(generalId));
     }
 
-/**
- *
- * No way to inject id into Channel with new implementation
     @Test
     void nullArgumentsThrow() {
         Channel channelWithoutId = new Channel(null, "Other", true);
@@ -191,5 +187,5 @@ class ChannelRegistryTest {
         assertThrows(NullPointerException.class, () -> registry.addChannel(channelWithoutId));
         assertThrows(NullPointerException.class, () -> registry.isNameTaken(null));
     }
-    **/
+
 }

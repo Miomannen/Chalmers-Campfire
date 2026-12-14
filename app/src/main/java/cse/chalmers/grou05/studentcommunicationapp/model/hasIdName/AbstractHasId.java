@@ -9,6 +9,7 @@ public abstract class AbstractHasId implements HasId{
         id = UUID.randomUUID().toString();
     }
 
+    // for creating object from database
     public AbstractHasId(String id){
         this.id=id;
     }

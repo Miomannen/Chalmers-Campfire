@@ -14,8 +14,14 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
     private final HandlesChannels channels = new ChannelRegistry();
     private final HandlesChannelAccess channelAccess = new ChannelAccess();
 
+
     public Workspace(String name) {
         super(name);
+    }
+
+    // for creating object from database
+    public Workspace(String id, String name) {
+        super(id, name);
     }
 
     /** Profile methods  **/

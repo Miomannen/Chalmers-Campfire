@@ -26,6 +26,7 @@ public class MainAccount extends AbstractHasIdName implements Account {
         this.workspaces = new LinkedHashMap<>();
     }
 
+    // for creating object from database
     public MainAccount(String id, String name, String email) {
         this(name);
         setEmail(email);

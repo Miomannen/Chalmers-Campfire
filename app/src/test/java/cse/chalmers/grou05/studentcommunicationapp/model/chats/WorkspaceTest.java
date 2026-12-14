@@ -24,6 +24,7 @@ class WorkspaceTest {
         workspace = new Workspace("TDA367");
         alice = new Profile("Alice");
         bob = new Profile("Bob");
+
         publicChannel = new Channel("general", true);
         privateChannel = new Channel("secret", false);
     }
@@ -76,16 +77,16 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.addProfile(alice));
     }
 
-    /**
-     * No longer adds Id in constructor
+
     @Test
     void addingDifferentProfileWithSameIdThrows() {
+        alice = new Profile("a", "Alice");
         workspace.addProfile(alice);
 
         assertThrows(IllegalArgumentException.class,
-                () -> workspace.addProfile(new Profile("Other")));
+                () -> workspace.addProfile(new Profile("a", "Other")));
     }
-     **/
+
 
     @Test
     void getProfileThrowsForMissingId() {
@@ -145,16 +146,16 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.addChannel(publicChannel));
     }
 
-/**
- * No longer adds Id in constructor
+
     @Test
     void addingDifferentChannelWithSameIdThrows() {
+        publicChannel = new Channel("p", "Public", true);
         workspace.addChannel(publicChannel);
 
         assertThrows(IllegalArgumentException.class,
-                () -> workspace.addChannel(new Channel("other", false)));
+                () -> workspace.addChannel(new Channel("p", "other", false)));
     }
- */
+
 
     @Test
     void getChannelThrowsForMissingId() {
