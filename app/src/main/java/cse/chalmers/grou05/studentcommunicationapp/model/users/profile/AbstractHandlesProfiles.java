@@ -26,7 +26,7 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
 
     @Override
     public void removeProfile(Profile profile){
-        if (profiles.get(profile.getId()).equals(profile)) {
+        if ((profile != null) && profile.equals(profiles.get(profile.getId()))) {
             profiles.remove(profile.getId());
         } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");

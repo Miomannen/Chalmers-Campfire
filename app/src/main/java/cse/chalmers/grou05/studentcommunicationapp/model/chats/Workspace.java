@@ -2,7 +2,6 @@ package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasChannelRegistry;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasProfileRegistry;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.UseChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -93,8 +92,8 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     //the channels are read first, since the profile has no access to look up once it is removed
     @Override
     public void removeProfile(Profile profile) {
-        List<Channel> left = channelAccess.getProfileAccess(profile);
         profiles.removeProfile(profile);
+        List<Channel> left = channelAccess.getProfileAccess(profile);
         channelAccess.removeProfile(profile);
         for (Channel channel : left) {
             deleteIfAbandoned(channel);
@@ -195,7 +194,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if (!profiles.getProfile(profile.getId()).equals(profile)) {
+        if ((profile == null) || !profile.equals(profiles.getProfile(profile.getId()))) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
@@ -220,6 +219,13 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     @Override
     public void promoteToAdmin(Profile admin, Profile member, Channel channel) {
         channelAccess.promoteToAdmin(admin, member, channel);
+    }
+
+    @Override
+    public boolean canPost(Profile profile, Channel channel){
+        return  channelAccess.hasProfileAccess(profile, channel) && (
+                (channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE)
+        );
     }
 
     @Override

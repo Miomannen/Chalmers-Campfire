@@ -27,16 +27,18 @@ public class MainAccount extends AbstractHasId implements Account {
     }
 
     // for creating object from database
-    public MainAccount(String name, String email) {
+    public MainAccount(String id, String name) {
+        super(id);
         this.name = name;
-        setEmail(email);
     }
 
+    // for creating object from database
     public MainAccount(String id, String name, String email) {
         super(id);
         this.name = name;
         setEmail(email);
     }
+
 
     public String getName(){
         return name;
