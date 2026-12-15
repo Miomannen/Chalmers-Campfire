@@ -751,7 +751,8 @@ Also mega AI because what is going on with -fx-shape */
     -fx-alignment: center-left;
 }
 
-.button.format-button {
+.button.format-button,
+.button.attach-button {
     -fx-background-color: transparent;
     -fx-background-radius: 6px;
     -fx-padding: 3 0 3 0;
@@ -759,7 +760,8 @@ Also mega AI because what is going on with -fx-shape */
     -fx-pref-width: 28px;
 }
 
-.button.format-button:hover {
+.button.format-button:hover,
+.button.attach-button:hover {
     -fx-background-color: -main-hover;
 }
 
@@ -826,6 +828,134 @@ Also mega AI because what is going on with -fx-shape */
 
 .composer-placeholder .channel-lock {
     -fx-background-color: -text-faint;
+}
+
+/* ---------- Files (see AttachmentView, TextWritingWindow) ---------- */
+
+.attach-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -text-secondary;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-cap: round;
+}
+
+.attach-button:hover .attach-icon {
+    -fx-stroke: -text;
+}
+
+/* A sheet of paper with a folded corner. */
+.file-icon {
+    -fx-shape: "M0 0 H9 L13 4 V16 H0 Z M9 0 V4 H13";
+    -fx-background-color: -accent;
+    -fx-min-width: 13px;
+    -fx-max-width: 13px;
+    -fx-min-height: 16px;
+    -fx-max-height: 16px;
+}
+
+/* While a file is dragged over the chat (ChatWindow.java): a frame just inside the edges.
+   Drawn with two backgrounds, which (unlike a border) don't move the chat. */
+.chat-area:drag-over {
+    -fx-background-color: -main-bg, -accent, -accent-soft;
+    -fx-background-insets: 0, 6, 8;
+    -fx-background-radius: 0, 12, 10;
+}
+
+/* The picked files in a row above the text, before they are sent. */
+.picked-files {
+    -fx-padding: 8 14 4 14;
+    -fx-hgap: 10;
+    -fx-vgap: 10;
+    -fx-alignment: center-left;
+}
+
+/* A picked file that isn't an image. */
+.attachment-chip {
+    -fx-background-color: -chip-bg;
+    -fx-background-radius: 8px;
+    -fx-padding: 6 6 6 10;
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.attachment-name {
+    -fx-font-weight: bold;
+    -fx-font-size: 13.5px;
+}
+
+.attachment-size {
+    -fx-text-fill: -text-faint;
+    -fx-font-size: 12px;
+}
+
+.button.attachment-remove {
+    -fx-background-color: transparent;
+    -fx-padding: 0 6 0 6;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 15px;
+}
+
+.button.attachment-remove:hover {
+    -fx-text-fill: -error;
+}
+
+/* A picked image is a small square with an × in its corner (see .thumbnail-remove). */
+.button.thumbnail-remove {
+    -fx-background-color: -text;
+    -fx-background-radius: 10px;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-padding: 0;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-width: 20px;
+    -fx-max-height: 20px;
+    -fx-translate-x: 6;
+    -fx-translate-y: -6;
+}
+
+.button.thumbnail-remove:hover {
+    -fx-background-color: -error;
+}
+
+/* E.g. that the file is too large, just above the box. */
+.composer-error {
+    -fx-text-fill: -error;
+    -fx-font-size: 12.5px;
+    -fx-padding: 0 4 6 4;
+}
+
+/* The files in a sent message, side by side. */
+.message-attachments {
+    -fx-hgap: 8;
+    -fx-vgap: 8;
+    -fx-padding: 4 0 2 0;
+}
+
+/* One file in a sent message: an image preview, or a card. */
+.attachment {
+    -fx-spacing: 6;
+}
+
+.attachment-card {
+    -fx-background-color: -input-bg;
+    -fx-background-radius: 10px;
+    -fx-border-color: -main-line;
+    -fx-border-radius: 10px;
+    -fx-padding: 10 12 10 14;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-min-width: 260px;
+    -fx-max-width: 420px;
+}
+
+.attachment-card .attachment-name {
+    -fx-font-size: 14px;
+}
+
+.button.attachment-save {
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12.5px;
 }
 
 .composer-hint {

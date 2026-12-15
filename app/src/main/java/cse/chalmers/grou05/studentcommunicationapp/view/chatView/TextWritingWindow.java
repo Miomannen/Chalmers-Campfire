@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput.PickedFile;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,11 +19,17 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
 import javafx.scene.text.Text;
 import javafx.scene.transform.Shear;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 // The box to write messages in. Send is on the same row, so the text wraps before it.
 // What is written can use markdown (see Markdown), which is shown when the message is sent.
@@ -40,8 +47,14 @@ public class TextWritingWindow extends StackPane implements MessageInput {
     private final HBox placeholder = new HBox();
     private Region textAreaContent;
 
+    // The picked files above the text, and errors such as a too large file. Hidden until needed.
+    private final PickedFilesRow pickedFiles = new PickedFilesRow(index -> this.onRemoveAttachment.accept(index));
+    private final Label errorLabel = new Label();
+
     //Does nothing until a controller registers a real handler
     private Consumer<String> onSend = text -> {};
+    private Consumer<List<Path>> onAttach = files -> {};
+    private IntConsumer onRemoveAttachment = index -> {};
 
     public TextWritingWindow() {
         this.setMaxHeight(Region.USE_PREF_SIZE);
@@ -95,10 +108,40 @@ public class TextWritingWindow extends StackPane implements MessageInput {
 
         StackPane textPart = new StackPane(row, scrollBar);
 
-        VBox card = new VBox(createToolbar(), textPart);
+        VBox card = new VBox(createToolbar(), pickedFiles, textPart);
         card.getStyleClass().add("composer");
+        showAttachments(List.of());
 
-        this.getChildren().add(card);
+        errorLabel.getStyleClass().add("composer-error");
+        errorLabel.setWrapText(true);
+        hideError();
+
+        this.getChildren().add(new VBox(errorLabel, card));
+    }
+
+    // Opens the computer's file picker, where several files can be chosen at once.
+    // Nothing happens if it's cancelled.
+    private void pickFiles() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Send files");
+        List<File> files = chooser.showOpenMultipleDialog(getScene() == null ? null : getScene().getWindow());
+        if (files != null && !files.isEmpty()) {
+            attach(files.stream().map(File::toPath).toList());
+        }
+        textArea.requestFocus();
+    }
+
+    // Files dragged onto the chat (see ChatWindow) are picked like with the paperclip.
+    void filesDropped(List<Path> files) {
+        if (!files.isEmpty()) {
+            attach(files);
+        }
+        textArea.requestFocus();
+    }
+
+    private void attach(List<Path> files) {
+        hideError();
+        onAttach.accept(files);
     }
 
     private HBox createToolbar() {
@@ -107,7 +150,23 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         for (TextFormat format : TextFormat.values()) {
             toolbar.getChildren().add(createFormatButton(format));
         }
+        toolbar.getChildren().add(createAttachButton());
         return toolbar;
+    }
+
+    // A paperclip, like the attach button in most chat apps. A line, so it's an SVGPath and not a
+    // Region with -fx-shape, which can only be filled. Its color is in style.css.
+    private Button createAttachButton() {
+        SVGPath clip = new SVGPath();
+        clip.setContent("M10.5 4 V11 A3 3 0 0 1 4.5 11 V3.5 A2 2 0 0 1 8.5 3.5 V10.5 A1 1 0 0 1 6.5 10.5 V5");
+        clip.getStyleClass().add("attach-icon");
+        Button button = new Button();
+        button.setGraphic(clip);
+        button.getStyleClass().add("attach-button");
+        button.setTooltip(new Tooltip("Send files"));
+        button.setFocusTraversable(false);
+        button.setOnAction(e -> pickFiles());
+        return button;
     }
 
     // Shows what the format looks like, e.g. a bold B, like in Slack and Word.
@@ -179,10 +238,47 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         placeholder.setOpacity(0);
     }
 
-    // The handler is called with the trimmed text whenever the user sends a non-empty message
     @Override
     public void setOnSend(Consumer<String> handler) {
         this.onSend = Objects.requireNonNull(handler);
+    }
+
+    @Override
+    public void setOnAttach(Consumer<List<Path>> handler) {
+        this.onAttach = Objects.requireNonNull(handler);
+    }
+
+    @Override
+    public void setOnRemoveAttachment(IntConsumer handler) {
+        this.onRemoveAttachment = Objects.requireNonNull(handler);
+    }
+
+    @Override
+    public void showAttachments(List<PickedFile> files) {
+        pickedFiles.show(files);
+    }
+
+    @Override
+    public void showError(String message) {
+        errorLabel.setText(message);
+        setShown(errorLabel, true);
+    }
+
+    private void hideError() {
+        setShown(errorLabel, false);
+    }
+
+    @Override
+    public void messageSent() {
+        textArea.clear();
+        showAttachments(List.of());
+        hideError();
+    }
+
+    // managed=false too, so a hidden part takes no space.
+    private static void setShown(Region region, boolean shown) {
+        region.setVisible(shown);
+        region.setManaged(shown);
     }
 
     private void onKeyPressed(KeyEvent event) {
@@ -283,11 +379,8 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         return true;
     }
 
+    // Also with no text, since a file can be sent alone. The controller empties the box once sent.
     private void send() {
-        String text = textArea.getText().strip();
-        if (text.isEmpty())
-            return;
-        onSend.accept(text);
-        textArea.clear();
+        onSend.accept(textArea.getText().strip());
     }
 }

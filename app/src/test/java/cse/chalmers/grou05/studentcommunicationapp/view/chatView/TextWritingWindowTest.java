@@ -1,15 +1,25 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput.PickedFile;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import javafx.scene.control.Button;
 import javafx.event.Event;
 import javafx.scene.Scene;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -170,5 +180,79 @@ public class TextWritingWindowTest {
         pressShortcutBackspace();
 
         assertTrue(textArea.getText().startsWith("first\n"), textArea.getText());
+    }
+
+    // --- dropped files ---
+
+    @Test
+    public void droppedFilesArePickedLikeWithThePaperclip() {
+        List<List<Path>> attached = new ArrayList<>();
+        window.setOnAttach(attached::add);
+
+        window.filesDropped(List.of(Path.of("a.txt"), Path.of("b.txt")));
+
+        assertEquals(List.of(List.of(Path.of("a.txt"), Path.of("b.txt"))), attached);
+    }
+
+    // --- the picked files above the text ---
+
+    private static byte[] png() throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(40, 20, BufferedImage.TYPE_INT_RGB), "png", out);
+        return out.toByteArray();
+    }
+
+    @Test
+    public void imagesAreSquarePreviewsAndOtherFilesChips() throws IOException {
+        window.showAttachments(List.of(new PickedFile("photo.png", 100, png()), new PickedFile("notes.txt", 2048, null)));
+
+        assertTrue(window.lookup(".picked-files").isVisible());
+        ImageView thumbnail = (ImageView) window.lookup(".attachment-thumbnail");
+        // The middle of the 40 x 20 image, so it isn't stretched.
+        assertEquals(new Rectangle2D(10, 0, 20, 20), thumbnail.getViewport());
+        assertEquals("notes.txt", ((Label) window.lookup(".attachment-chip .attachment-name")).getText());
+    }
+
+    @Test
+    public void severalImagesGetOnePreviewEach() throws IOException {
+        window.showAttachments(List.of(new PickedFile("a.png", 1, png()), new PickedFile("b.png", 1, png())));
+
+        assertEquals(2, window.lookupAll(".attachment-thumbnail").size());
+    }
+
+    @Test
+    public void anImageThatCantBeShownGetsAChip() {
+        window.showAttachments(List.of(new PickedFile("photo.png", 3, new byte[]{1, 2, 3})));
+
+        assertNull(window.lookup(".attachment-thumbnail"));
+        assertNotNull(window.lookup(".attachment-chip"));
+    }
+
+    @Test
+    public void eachCrossRemovesItsOwnFile() throws IOException {
+        List<Integer> removed = new ArrayList<>();
+        window.setOnRemoveAttachment(removed::add);
+        window.showAttachments(List.of(new PickedFile("a.txt", 1, null), new PickedFile("b.png", 1, png())));
+
+        ((Button) window.lookup(".thumbnail-remove")).fire();
+        ((Button) window.lookup(".attachment-remove")).fire();
+
+        assertEquals(List.of(1, 0), removed);
+    }
+
+    @Test
+    public void noFilesShowsNothingAboveTheText() {
+        window.showAttachments(List.of());
+
+        assertFalse(window.lookup(".picked-files").isVisible());
+    }
+
+    @Test
+    public void sendingHidesTheFiles() throws IOException {
+        window.showAttachments(List.of(new PickedFile("photo.png", 1, png())));
+
+        window.messageSent();
+
+        assertFalse(window.lookup(".picked-files").isVisible());
     }
 }
