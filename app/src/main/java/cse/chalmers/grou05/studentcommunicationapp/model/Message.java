@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.UUID;
 
 interface MessageMethods {
-    // A message contains, id, text body, sender, time and its files (maybe none)
+    // A message contains id, text body, sender, time and a list of files.
+    // The text or the list can be empty, but not both.
     String getId();
     String getText();
     Profile getSender();
