@@ -144,6 +144,12 @@ public class Model{
         return activeWorkspace.searchChannels(getActiveProfile(), query);
     }
 
+    // Joins a public channel in the active workspace. Workspace and ChannelAccess check the rules,
+    // e.g. that private channels need an invite.
+    public void joinChannel(Channel channel){
+        activeWorkspace.joinChannel(getActiveProfile(), channel);
+    }
+
     // The last open channel in the active workspace. Empty if none has been open or the access is gone.
     public Optional<Channel> getLastChannel(){
         return Optional.ofNullable(lastChannels.get(activeWorkspace))

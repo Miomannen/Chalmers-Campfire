@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
@@ -86,6 +87,8 @@ public class View extends StackPane {
     public WorkspaceListDisplay getWorkspaceListDisplay(){return workspaceView;}
 
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
+
+    public ChannelSearchDisplay getChannelSearchDisplay(){return channelView;}
 
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
 

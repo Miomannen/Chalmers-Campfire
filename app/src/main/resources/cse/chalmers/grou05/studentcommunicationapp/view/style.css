@@ -233,6 +233,40 @@
     -fx-spacing: 2;
 }
 
+/* The channel search above the list (ChannelView.java). Prefixed with .sidebar so these win over
+   the general .text-field rules, which are for light backgrounds. */
+.sidebar .channel-search {
+    -fx-background-color: -side-deep;
+    -fx-border-color: -side-line;
+    -fx-text-fill: -side-text;
+    -fx-prompt-text-fill: -side-muted;
+    -fx-highlight-fill: -accent;
+    -fx-highlight-text-fill: white;
+    -fx-padding: 6 10 6 10;
+}
+
+.sidebar .channel-search:focused {
+    -fx-border-color: -accent;
+}
+
+/* "Joined" after a channel you are already a member of, in the search results. */
+.sidebar .channel-joined {
+    -fx-text-fill: -side-muted;
+    -fx-font-size: 12px;
+}
+
+.sidebar .join-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 2 10 2 10;
+    -fx-background-radius: 6px;
+}
+
+.sidebar .join-button:hover {
+    -fx-background-color: derive(-accent, -12%);
+}
+
 /* Small heading above a group of channels, e.g. "Channels". */
 .sidebar .section-heading {
     -fx-padding: 4 8 4 8;

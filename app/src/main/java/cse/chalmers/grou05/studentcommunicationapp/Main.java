@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
@@ -47,6 +48,7 @@ public class Main extends Application {
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay(), view.getWorkspaceSummaryDisplay()));
     new WorkspaceOrderController(model, view.getWorkspaceListDisplay());
+    new ChannelSearchController(model, view.getChannelSearchDisplay(), view.getChannelListDisplay());
     new UserSearchController(model, view.getUserSearchDisplay());
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
@@ -68,6 +70,9 @@ public class Main extends Application {
   // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
   private static final Set<String> PRIVATE_CHANNELS =
           Set.of("group-5", "styrelsen", "betalningar", "projektgruppen", "presidiet");
+  // Public channels the placeholder profile hasn't joined, so there is something to find and join in the search.
+  private static final Set<String> NOT_JOINED_CHANNELS =
+          Set.of("buy-and-sell", "housing", "labs", "photo-walks", "darkroom", "flygning");
 
   private static Map<String, List<String>> placeholderWorkspaces() {
     Map<String, List<String>> workspaces = new LinkedHashMap<>();
@@ -127,7 +132,9 @@ public class Main extends Application {
       // Being public doesn't give access, so the placeholder profile has to join the channels.
       // Private channels can't be joined, so access is given directly, like an invite would.
       for(Channel c : w.getAllChannels()){
-        if (c.isPublic()) {
+        if (NOT_JOINED_CHANNELS.contains(c.getName())) {
+          continue;
+        } else if (c.isPublic()) {
           w.joinChannel(account.getProfile(w), c);
         } else {
           w.addProfileAccess(account.getProfile(w), c);

@@ -168,6 +168,25 @@ public class ModelTest {
     }
 
     @Test
+    public void joinChannelGivesTheActiveProfileAccess(){
+        Channel channel = new Channel("t", "test", true);
+        model.getActiveWorkspace().addChannel(channel);
+
+        model.joinChannel(channel);
+
+        assertTrue(model.getAccessibleChannels().contains(channel));
+    }
+
+    @Test
+    public void joiningAPrivateChannelThrows(){
+        Channel channel = new Channel("t", "test", false);
+        model.getActiveWorkspace().addChannel(channel);
+
+        assertThrows(IllegalArgumentException.class, () -> model.joinChannel(channel));
+        assertFalse(model.getAccessibleChannels().contains(channel));
+    }
+
+    @Test
     public void saveProfileSettingsSavesEverything(){
         model.saveProfileSettings(" New name ", "a@example.com", List.of("TA", "Student"));
 
