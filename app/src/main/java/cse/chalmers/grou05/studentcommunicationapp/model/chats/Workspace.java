@@ -5,6 +5,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractHandlesProfiles;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class Workspace extends AbstractHandlesProfiles implements HandlesChannelAccess {
@@ -108,6 +109,23 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         } else {
             channels.archiveChannel(channel.getId());
         }
+    }
+/**
+ * Returns the members of a channel together with their roles.
+ * Admins come first, then members.
+ */
+    public List<ChannelMember> getMembers(Channel channel) {
+        List<ChannelMember> members = new ArrayList<>();
+        for (Profile profile : channelAccess.getPermittedProfiles(channel)) {
+            ChannelRole role = channelAccess.isAdmin(profile, channel)
+                    ? ChannelRole.ADMIN
+                    : ChannelRole.MEMBER;
+            members.add(new ChannelMember(profile, role));
+        }
+        members.sort(Comparator
+                .comparing((ChannelMember m) -> m.role() != ChannelRole.ADMIN)
+                .thenComparing(m -> m.profile().getName(), String.CASE_INSENSITIVE_ORDER));
+        return List.copyOf(members);
     }
 
     @Override
