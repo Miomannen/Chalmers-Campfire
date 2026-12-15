@@ -17,13 +17,13 @@ import java.time.LocalDate;
  * @author Alfred
  */
 public class MessageView extends HBox {
-    public MessageView(Message message, boolean startsGroup) {
+    public MessageView(Message message, boolean startsGroup, LinkOpener linkOpener) {
         getStyleClass().add("message");
         if (startsGroup) {
             getStyleClass().add("first-in-group");
         }
 
-        MarkdownText text = new MarkdownText(message.getText());
+        MarkdownText text = new MarkdownText(message.getText(), linkOpener);
 
         VBox body = new VBox();
         body.getStyleClass().add("message-body");
@@ -36,7 +36,7 @@ public class MessageView extends HBox {
 
         if (startsGroup) {
             Avatar avatar = new Avatar();
-            avatar.showName(message.getSender());
+            avatar.showName(message.getSender().getName());
             avatarSlot.getChildren().add(avatar);
             body.getChildren().add(createHeader(message));
         } else {
@@ -51,12 +51,12 @@ public class MessageView extends HBox {
 
     // Name, titles and time on one line, wrapping if there are many titles.
     private FlowPane createHeader(Message message) {
-        Label sender = new Label(message.getSender());
+        Label sender = new Label(message.getSender().getName());
         sender.getStyleClass().add("message-sender");
 
         FlowPane header = new FlowPane(sender);
         header.getStyleClass().add("message-header");
-        for (String title : message.getSenderTitles()) {
+        for (String title : message.getSender().getTitles()) {
             header.getChildren().add(createTitleBadge(title));
         }
         Label time = new Label(MessageTime.format(message.getTime(), LocalDate.now()));

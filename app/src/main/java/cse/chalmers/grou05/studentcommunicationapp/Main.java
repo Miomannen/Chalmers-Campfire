@@ -36,7 +36,8 @@ public class Main extends Application {
     Account placeHolderAccount = getPlaceHolderAccount();
 
     Model model = new Model(placeHolderAccount);
-    View view = new View(model);
+    // Links in messages open in the computer's web browser.
+    View view = new View(model, getHostServices()::showDocument);
     new MessageInputController(model, view.getMessageInput());
     new ProfileSettingsController(model, view.getProfileSettingsDisplay(), view.getWorkspaceSummaryDisplay());
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));

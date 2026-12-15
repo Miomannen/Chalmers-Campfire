@@ -12,10 +12,12 @@ public class ChatWindow extends VBox implements ConversationDisplay {
     private final ChannelSymbol channelSymbol = new ChannelSymbol();
     private final Label channelName = new Label();
     private final TextWritingWindow textWritingWindow = new TextWritingWindow();
-    private final ChatLogWindow chatLogWindow = new ChatLogWindow();
+    private final ChatLogWindow chatLogWindow;
 
     // Depends on the conversation interface, not on a concrete ChatLog or on other views.
-    public ChatWindow(){
+    // linkOpener opens the links in the messages.
+    public ChatWindow(LinkOpener linkOpener){
+        chatLogWindow = new ChatLogWindow(linkOpener);
         getStyleClass().add("chat-area");
         this.setMaxHeight(Double.MAX_VALUE);
 

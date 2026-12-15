@@ -302,6 +302,55 @@ class WorkspaceTest {
         assertFalse(workspace.hasProfileAccess(bob, publicChannel));
     }
 
+    // --- a different object with the same id as a profile in the workspace ---
+
+    @Test
+    void hasProfileAccessIsFalseForCopyWithSameId() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertTrue(workspace.hasProfileAccess(alice, publicChannel));
+        assertFalse(workspace.hasProfileAccess(copy, publicChannel));
+    }
+
+    @Test
+    void hasProfileAccessIsFalseForNullProfile() {
+        workspace.addChannel(publicChannel);
+
+        assertFalse(workspace.hasProfileAccess(null, publicChannel));
+    }
+
+    @Test
+    void addProfileAccessThrowsForCopyWithSameId() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.addProfileAccess(copy, publicChannel));
+        assertTrue(workspace.getPermittedProfiles(publicChannel).isEmpty());
+    }
+
+    @Test
+    void removingCopyWithSameIdThrowsAndKeepsProfileAndAccess() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        Profile copy = new Profile("p1", "Fake");
+
+        assertThrows(IllegalArgumentException.class, () -> workspace.removeProfile(copy));
+
+        assertSame(alice, workspace.getProfile("p1"));
+        assertTrue(workspace.getPermittedProfiles(publicChannel).contains(alice));
+    }
+
+    @Test
+    void removingNullProfileThrows() {
+        assertThrows(IllegalArgumentException.class, () -> workspace.removeProfile(null));
+    }
+
     // A public channel in the workspace does not by itself give access.
     @Test
     void publicChannelDoesNotGiveAccessWithoutJoining() {
@@ -498,5 +547,44 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> workspace.promoteToAdmin(alice, alice, publicChannel));
         assertFalse(workspace.isAdmin(alice, publicChannel));
+    }
+
+    // --- searching channels ---
+    // The matching is tested in ChannelRegistryTest and the visibility in ChannelAccessTests,
+    // these check that Workspace combines them.
+
+    @Test
+    void searchReturnsMatchingChannelsTheProfileMaySee() {
+        Channel hidden = new Channel("c3", "secret plans", false);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.addChannel(hidden);
+        workspace.addProfileAccess(alice, privateChannel);
+
+        assertEquals(List.of(publicChannel, privateChannel), workspace.searchChannels(alice, ""));
+        assertEquals(List.of(privateChannel), workspace.searchChannels(alice, " SECRET "));
+    }
+
+    @Test
+    void searchSkipsArchivedAndDeletedChannels() {
+        Channel archived = new Channel("c3", "general archive", true);
+        Channel deleted = new Channel("c4", "general old", true);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(archived);
+        workspace.addChannel(deleted);
+
+        workspace.archiveChannel(archived);
+        workspace.removeChannel(deleted);
+
+        assertEquals(List.of(publicChannel), workspace.searchChannels(alice, "general"));
+    }
+
+    @Test
+    void searchFindsNothingForProfileOutsideTheWorkspace() {
+        workspace.addChannel(publicChannel);
+
+        assertTrue(workspace.searchChannels(alice, "").isEmpty());
     }
 }

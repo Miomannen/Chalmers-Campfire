@@ -36,12 +36,16 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     private final ListView<ChatEntry> listView = new ListView<>(entries);
     private final Button newMessagesButton = new Button("↓ New messages");
 
-    public ChatLogWindow() {
+    // linkOpener opens the links in the messages.
+    public ChatLogWindow(LinkOpener linkOpener) {
         this.setMaxHeight(Double.MAX_VALUE);
         listView.getStyleClass().add("message-list");
-        listView.setCellFactory(list -> new ChatEntryCell());
+        listView.setCellFactory(list -> new ChatEntryCell(linkOpener));
         // Messages are read, not chosen, so the list never takes the focus.
         listView.setFocusTraversable(false);
+        // and can't be selected either. Selecting a message rebuilt it while the mouse button was down,
+        // so the link under the mouse was replaced and the first click on a link was lost.
+        listView.setSelectionModel(null);
         // Scrolling down to the newest message yourself also means you have seen them.
         listView.skinProperty().addListener((obs, oldSkin, newSkin) -> {
             if (flow() != null) {
@@ -140,7 +144,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
 
     private boolean startsGroup(Message message) {
         return lastMessage == null
-                || startsGroup(lastMessage.getSender(), lastMessage.getTime(), message.getSender(), message.getTime());
+                || startsGroup(lastMessage.getSender().getName(), lastMessage.getTime(), message.getSender().getName(), message.getTime());
     }
 
     // Takes the values instead of two Messages, so it can be tested with any times

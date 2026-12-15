@@ -6,6 +6,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewListener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.LinkOpener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
@@ -30,11 +31,12 @@ public class View extends StackPane {
     private final ModalOverlay settingsOverlay;
 
     // The model is only read for what to show first. After that the controllers update the views.
-    public View(Model model){
+    // linkOpener opens the links in messages, e.g. in the web browser.
+    public View(Model model, LinkOpener linkOpener){
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getAccessibleChannels());
         // Empty until ChannelController opens the selected channel.
-        chatView = new ChatWindow();
+        chatView = new ChatWindow(linkOpener);
         sidebarView = new SidebarView(channelView, this::openProfileSettings,
                 KeyboardShortcuts.OPEN_SETTINGS.getDisplayText());
 

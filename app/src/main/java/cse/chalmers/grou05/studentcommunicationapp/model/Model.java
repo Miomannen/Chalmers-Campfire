@@ -114,6 +114,11 @@ public class Model{
                 .toList();
     }
 
+    // The channels in the active workspace the active profile may see and whose name contains the query.
+    public List<Channel> searchChannels(String query){
+        return activeWorkspace.searchChannels(getActiveProfile(), query);
+    }
+
     // The last open channel in the active workspace. Empty if none has been open or the access is gone.
     public Optional<Channel> getLastChannel(){
         return Optional.ofNullable(lastChannels.get(activeWorkspace))
