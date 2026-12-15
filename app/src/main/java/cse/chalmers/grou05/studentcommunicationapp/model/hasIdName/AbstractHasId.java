@@ -29,6 +29,9 @@ public abstract class AbstractHasId implements HasId{
 
     @Override
     public boolean equals(Object o){
+        if (o == null){
+            return false;
+        }
         if(this == o){
             return true;
         } else if (this.getClass().equals(o.getClass())) {

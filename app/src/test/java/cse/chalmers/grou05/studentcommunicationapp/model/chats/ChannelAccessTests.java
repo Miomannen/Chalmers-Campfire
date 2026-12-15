@@ -445,6 +445,7 @@ public class ChannelAccessTests {
 
     @Test
     void removingCopyWithSameIdThrowsAndKeepsRealProfile() {
+        alice = new Profile("p1", "Alice");
         channelAccess.addProfile(alice);
         channelAccess.addProfileAccess(alice, publicChannel);
         Profile copy = new Profile("p1", "Fake");

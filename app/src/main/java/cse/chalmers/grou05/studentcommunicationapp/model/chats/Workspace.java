@@ -10,7 +10,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Workspace extends AbstractHasIdName implements HandlesChannelAccess, MessageInput {
+public class Workspace extends AbstractHasIdName{
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
@@ -57,7 +57,6 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
 
     /** Profile methods  **/
 
-    @Override
     public void addProfile(Profile profile) {
         profiles.addProfile(profile);
         channelAccess.addProfile(profile);
@@ -65,33 +64,27 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
 
     //when removing a profile you have to remove the access as well,
     //otherwise the saved Channels are stuck under a profile that does not exist
-    @Override
     public void removeProfile(Profile profile) {
         profiles.removeProfile(profile);
         channelAccess.removeProfile(profile);
     }
 
-    @Override
     public Profile getProfile(String profileId) {
         return profiles.getProfile(profileId);
     }
 
-    @Override
     public List<Profile> getProfiles() {
         return profiles.getProfiles();
     }
 
-    @Override
     public List<String> getTitles() {
         return profiles.getTitles();
     }
 
-    @Override
     public boolean containsProfile(String profile) {
         return profiles.containsProfile(profile);
     }
 
-    @Override
     public boolean containsTitle(String title) {
         return profiles.containsTitle(title);
     }
@@ -102,7 +95,6 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         channels.addChannel(channel);
     }
 
-    @Override
     //same thing the other way: channel needs to be removed before profiles that had it saved
     public void removeChannel(Channel channel) throws IllegalArgumentException {
         if(!channels.containsChannel(channel.getId())){
@@ -121,14 +113,12 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         }
     }
 
-    @Override
     public List<Channel> getProfileAccess(Profile profile) {
         return channelAccess.getProfileAccess(profile);
     }
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
-    @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
@@ -139,7 +129,6 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         }
     }
 
-    @Override
     public void joinChannel(Profile profile, Channel channel) throws IllegalArgumentException {
         if (!containsChannel(channel.getId())) {
             throw new IllegalArgumentException("Channel does not exist in this Workspace");
@@ -147,17 +136,14 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         channelAccess.joinChannel(profile, channel);
     }
 
-    @Override
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) {
         channelAccess.inviteToChannel(inviter, invitee, channel);
     }
 
-    @Override
     public List<Profile> getPermittedProfiles(Channel channel) {
         return channelAccess.getPermittedProfiles(channel);
     }
 
-    @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
         if (!profiles.isSameProfile(profile)) {
             return false;
@@ -165,12 +151,10 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         return channelAccess.hasProfileAccess(profile, channel);
     }
 
-    @Override
     public boolean canSee(Profile profile, Channel channel) {
         return channelAccess.canSee(profile, channel);
     }
 
-    @Override
     public void revokeAccess(Profile profile, Channel channel) {
         channelAccess.revokeAccess(profile, channel);}
 
@@ -178,12 +162,10 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
     }
 
-    @Override
     public boolean isAdmin(Profile profile, Channel channel) {
         return channelAccess.isAdmin(profile, channel);
     }
 
-    @Override
     public void promoteToAdmin(Profile admin, Profile member, Channel channel) {
         channelAccess.promoteToAdmin(admin, member, channel);
     }

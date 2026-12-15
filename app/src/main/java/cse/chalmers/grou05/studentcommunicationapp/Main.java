@@ -81,7 +81,7 @@ public class Main extends Application {
   }
 
   private static Account getPlaceHolderAccount(){
-    Account account = new MainAccount("1", "John Doe");
+    Account account = new MainAccount("John Doe");
     for(Workspace w : generatePlaceholderWorkspaces()){
       account.addWorkspace(w);
       // Being public doesn't give access, so the placeholder profile has to join the channels.

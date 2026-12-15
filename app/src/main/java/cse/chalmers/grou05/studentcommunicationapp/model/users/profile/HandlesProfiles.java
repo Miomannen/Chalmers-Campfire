@@ -12,4 +12,5 @@ public interface HandlesProfiles {
     public List<Profile> getProfiles();
     public boolean containsTitle(String title);
     public List<String> getTitles();
+    public boolean isSameProfile(Profile profile);
 }
