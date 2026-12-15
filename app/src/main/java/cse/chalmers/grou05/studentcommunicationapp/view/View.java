@@ -12,6 +12,8 @@ import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSetti
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
@@ -29,6 +31,8 @@ public class View extends StackPane {
     private final SidebarView sidebarView;
     private final ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     private final ModalOverlay settingsOverlay;
+    private final UserSearchView userSearchView = new UserSearchView();
+    private final ModalOverlay userSearchOverlay;
 
     // The model is only read for what to show first. After that the controllers update the views.
     // linkOpener opens the links in messages, e.g. in the web browser.
@@ -48,20 +52,28 @@ public class View extends StackPane {
         chatView.setMaxHeight(Double.MAX_VALUE);
 
         settingsOverlay = new ModalOverlay(profileSettingsView, appLayout);
+        userSearchOverlay = new ModalOverlay(userSearchView, appLayout);
+        sidebarView.setOnFindPeople(this::openUserSearch);
 
-        // No shortcuts while the settings are open: the workspace mustn't change under them.
-        new KeyboardShortcuts(settingsOverlay::isOpen, this::openProfileSettings,
+        // No shortcuts while a card is open: the workspace mustn't change under it.
+        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen(), this::openProfileSettings,
                 workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
                 .installOn(this);
 
         getStylesheets().add(STYLESHEET);
-        getChildren().addAll(appLayout, settingsOverlay);
+        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay);
     }
 
     private void openProfileSettings() {
         // Lets the controller fill in the saved values before they are shown.
         profileSettingsView.aboutToOpen();
         settingsOverlay.open();
+    }
+
+    private void openUserSearch() {
+        userSearchView.aboutToOpen();
+        userSearchOverlay.open();
+        userSearchView.focusSearchField();
     }
 
     // Returned as small interfaces, so the controllers don't depend on the whole views.
@@ -76,6 +88,8 @@ public class View extends StackPane {
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
 
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
+
+    public UserSearchDisplay getUserSearchDisplay(){return userSearchView;}
 
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);
