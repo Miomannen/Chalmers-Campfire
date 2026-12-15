@@ -5,14 +5,15 @@ import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Workspace extends AbstractHasIdName implements HandlesChannelAccess, HandlesProfiles {
+public class Workspace extends AbstractHasIdName implements HandlesChannelAccess, MessageInput {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
-    private final HandlesChannelAccess channelAccess = new ChannelAccess();
+    private HandlesChannelAccess channelAccess = new ChannelAccess();
 
 
     public Workspace(String name) {
@@ -21,7 +22,37 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
 
     // for creating object from database
     public Workspace(String id, String name) {
+        this(id, name, new ChannelAccess());
+    }
+
+    //package-private so that tests can prepare the access
+    Workspace(String id, String name, HandlesChannelAccess channelAccess) {
         super(id, name);
+
+        this.channelAccess = channelAccess;
+    }
+
+    public List<Channel> getAllChannels() {
+        return channels.getActiveChannels();
+    }
+
+    public List<Channel> getArchivedChannels(){
+        return channels.getArchivedChannels();
+    }
+
+    // The registry matches the names and the access decides what the profile may see.
+    public List<Channel> searchChannels(Profile profile, String query) {
+        return channels.searchActiveChannels(query).stream()
+                .filter(channel -> canSee(profile, channel))
+                .toList();
+    }
+
+    public boolean containsChannel(String channelId) {
+        return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
+    }
+
+    public Channel getChannel(String channelId) {
+        return channels.getChannel(channelId);
     }
 
     /** Profile methods  **/
@@ -90,23 +121,10 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
         }
     }
 
-    public Channel getChannel(String channelId) {
-        return channels.getChannel(channelId);
+    @Override
+    public List<Channel> getProfileAccess(Profile profile) {
+        return channelAccess.getProfileAccess(profile);
     }
-
-    public List<Channel> getAllChannels() {
-        return channels.getActiveChannels();
-    }
-
-    public List<Channel> getArchivedChannels(){
-        return channels.getArchivedChannels();
-    }
-
-    public boolean containsChannel(String channelId) {
-        return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
-    }
-
-    /** Channel access methods **/
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
@@ -135,30 +153,39 @@ public class Workspace extends AbstractHasIdName implements HandlesChannelAccess
     }
 
     @Override
-    public void revokeAccess(Profile profile, Channel channel) {
-        channelAccess.revokeAccess(profile, channel);
-    }
-
-    @Override
-    public List<Channel> getProfileAccess(Profile profile) {
-        return channelAccess.getProfileAccess(profile);
-    }
-
-    @Override
     public List<Profile> getPermittedProfiles(Channel channel) {
         return channelAccess.getPermittedProfiles(channel);
     }
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if(!containsProfile(profile.getId())){
+        if (!profiles.isSameProfile(profile)) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
     }
 
+    @Override
+    public boolean canSee(Profile profile, Channel channel) {
+        return channelAccess.canSee(profile, channel);
+    }
+
+    @Override
+    public void revokeAccess(Profile profile, Channel channel) {
+        channelAccess.revokeAccess(profile, channel);}
+
     public boolean canPost(Profile profile, Channel channel){
         return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
+    }
+
+    @Override
+    public boolean isAdmin(Profile profile, Channel channel) {
+        return channelAccess.isAdmin(profile, channel);
+    }
+
+    @Override
+    public void promoteToAdmin(Profile admin, Profile member, Channel channel) {
+        channelAccess.promoteToAdmin(admin, member, channel);
     }
 
     @Override

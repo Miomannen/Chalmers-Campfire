@@ -143,6 +143,30 @@ public class ModelTest {
     }
 
     @Test
+    public void searchChannelsFindsVisibleChannelsInTheActiveWorkspace(){
+        Workspace workspace = model.getActiveWorkspace();
+        Channel notJoined = new Channel("n", "Study group", true);
+        Channel privateChannel = new Channel("p", "study secrets", false);
+        workspace.addChannel(notJoined);
+        workspace.addChannel(privateChannel);
+
+        assertEquals(List.of(notJoined), model.searchChannels(" STUDY "));
+
+        workspace.addProfileAccess(model.getActiveProfile(), privateChannel);
+
+        assertEquals(List.of(notJoined, privateChannel), model.searchChannels("study"));
+    }
+
+    @Test
+    public void searchChannelsFollowsTheActiveWorkspace(){
+        Workspace other = model.getWorkspaces().get(1);
+
+        model.selectWorkspace(other);
+
+        assertEquals(other.getAllChannels(), model.searchChannels(""));
+    }
+
+    @Test
     public void saveProfileSettingsSavesEverything(){
         model.saveProfileSettings(" New name ", "a@example.com", List.of("TA", "Student"));
 

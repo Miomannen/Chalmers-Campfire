@@ -3,36 +3,35 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.HasId;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
+
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+
+
 
 interface MessageMethods extends HasId {
     // A message contains, id, textbody, sender, time
     String getText();
-    String getSender();
-    List<String> getSenderTitles();
+    Profile getSender();
     LocalDateTime getTime();
 }
 
-public final class Message extends AbstractHasId implements MessageMethods {
+public final class Message extends AbstractHasId implements MessageMethods, ProfileListener {
+
+
     private final String message;
-    private final String sender;
-    private final List<String> senderTitles;
+    private final Profile sender;
     private final LocalDateTime time;
 
-    public Message(String message, String sender) {
-        this(message, sender, List.of());
-    }
 
-    // The sender's titles are copied when the message is created, just like the name,
-    // so the message shows the titles the sender had when it was sent.
-    public Message(String message, String sender, List<String> senderTitles) {
+
+    public Message(String message, Profile sender) {
         // UUID så att varje meddelande har ett unikt id, även om två har samma text.
         this.message = message;
         this.sender = sender;
-        this.senderTitles = List.copyOf(senderTitles);
         this.time = LocalDateTime.now();
+        sender.addListener(this);
     }
 
     @Override
@@ -41,13 +40,8 @@ public final class Message extends AbstractHasId implements MessageMethods {
     }
 
     @Override
-    public String getSender() {
+    public Profile getSender() {
         return this.sender;
-    }
-
-    @Override
-    public List<String> getSenderTitles() {
-        return this.senderTitles;
     }
 
     @Override
@@ -55,4 +49,8 @@ public final class Message extends AbstractHasId implements MessageMethods {
         return this.time;
     }
 
+    @Override
+    public void updateOnProfileChange() {
+        // Will have updateMessageListeners Here
+    }
 }

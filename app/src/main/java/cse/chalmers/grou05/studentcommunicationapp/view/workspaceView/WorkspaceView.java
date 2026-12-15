@@ -1,8 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
+import cse.chalmers.grou05.studentcommunicationapp.view.ListNavigation;
+import cse.chalmers.grou05.studentcommunicationapp.view.Listeners;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
@@ -10,18 +10,15 @@ import javafx.scene.control.ListView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
+// The rail of workspace icons on the far left.
 public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, WorkspaceListDisplay {
-    ObservableList<Workspace> workspaces = FXCollections.observableArrayList();
-    List<WorkspaceViewListener> listeners = new ArrayList<>();
-
-    ListView<Workspace> listView = new ListView<>();
-
-    String viewTitle = "Workspaces";
+    private final ObservableList<Workspace> workspaces = FXCollections.observableArrayList();
+    private final Listeners<WorkspaceViewListener> listeners = new Listeners<>();
+    private final ListView<Workspace> listView = new ListView<>(workspaces);
 
     // Does nothing until a controller registers a real handler
     private BiConsumer<Workspace, Integer> onMoveWorkspace = (workspace, index) -> {};
@@ -30,25 +27,21 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, Wo
 
     public WorkspaceView(List<Workspace> modelWorkspaces) {
         workspaces.addAll(modelWorkspaces);
-        listView.setItems(workspaces);
         listView.setCellFactory(list -> new WorkspaceCell((workspace, index) -> onMoveWorkspace.accept(workspace, index)));
         new DragAutoScroller(listView);
-        listView.setPlaceholder(new Label("No workspaces"));
-        Label title = new Label(viewTitle);
+        ListNavigation.disableKeyboardNavigation(listView);
+        listView.setPlaceholder(new Label("None"));
         VBox.setVgrow(listView, Priority.ALWAYS);
-        this.setMaxWidth(75);
-        this.setMinWidth(75);
+        getStyleClass().add("workspace-rail");
         this.setMaxHeight(Double.MAX_VALUE);
-        this.getChildren().addAll(title, listView);
-        listView.getSelectionModel().selectedItemProperty().addListener(
-                new ChangeListener<Workspace>() {
-                    @Override
-                    public void changed(ObservableValue<? extends Workspace> observableValue, Workspace oldVal, Workspace newVal) {
-                        if (!isUpdatingList) {
-                            updateListeners(newVal);
-                        }
-                    }
-                });
+        // No title: the icons show their full name on hover.
+        this.getChildren().add(listView);
+
+        listView.getSelectionModel().selectedItemProperty().addListener((observable, oldWorkspace, newWorkspace) -> {
+            if (!isUpdatingList) {
+                updateListeners(newWorkspace);
+            }
+        });
         listView.getSelectionModel().select(0);
     }
 
@@ -83,9 +76,11 @@ public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, Wo
         }
     }
 
+    public void selectRelative(int steps) {
+        ListNavigation.selectRelative(listView, steps);
+    }
+
     private void updateListeners(Workspace workspace) {
-        for (WorkspaceViewListener l : listeners){
-            l.updateWorkspaceChoice(workspace);
-        }
+        listeners.forEach(listener -> listener.updateWorkspaceChoice(workspace));
     }
 }

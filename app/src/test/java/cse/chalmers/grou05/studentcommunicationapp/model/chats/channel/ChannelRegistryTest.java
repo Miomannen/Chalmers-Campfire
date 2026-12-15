@@ -16,92 +16,86 @@ class ChannelRegistryTest {
     private HandlesChannels registry;
     private Channel general;
     private Channel random;
-    private String generalId;
-    private String randomId;
 
     @BeforeEach
     void setUp() {
         registry = new ChannelRegistry();
-        general = new Channel("General", true);
-        random = new Channel("Random", false);
+        general = new Channel("c1", "General", true);
+        random = new Channel("c2", "Random", false);
         registry.addChannel(general);
         registry.addChannel(random);
-        generalId = general.getId();
-        randomId = random.getId();
     }
 
     @Test
     void channelIsFoundById() {
-        assertTrue(registry.containsChannel(generalId));
-        assertSame(general, registry.getChannel(generalId));
+        assertTrue(registry.containsChannel("c1"));
+        assertSame(general, registry.getChannel("c1"));
         assertFalse(registry.containsChannel("unknown"));
     }
 
     @Test
     void newChannelIsActive() {
-        assertEquals(ChannelStatus.ACTIVE, registry.getStatus(generalId));
+        assertEquals(ChannelStatus.ACTIVE, registry.getStatus("c1"));
         assertEquals(List.of(general, random), registry.getActiveChannels());
         assertTrue(registry.getArchivedChannels().isEmpty());
     }
 
     @Test
     void activeChannelCanBeArchived() {
-        registry.archiveChannel(generalId);
+        registry.archiveChannel("c1");
 
-        assertEquals(ChannelStatus.ARCHIVED, registry.getStatus(generalId));
+        assertEquals(ChannelStatus.ARCHIVED, registry.getStatus("c1"));
         assertEquals(List.of(random), registry.getActiveChannels());
         assertEquals(List.of(general), registry.getArchivedChannels());
     }
 
     @Test
     void activeChannelCanBeDeleted() {
-        registry.deleteChannel(generalId);
+        registry.deleteChannel("c1");
 
-        assertEquals(ChannelStatus.DELETED, registry.getStatus(generalId));
+        assertEquals(ChannelStatus.DELETED, registry.getStatus("c1"));
     }
 
     @Test
     void archivedChannelCanBeDeleted() {
-        registry.archiveChannel(generalId);
+        registry.archiveChannel("c1");
 
-        registry.deleteChannel(generalId);
+        registry.deleteChannel("c1");
 
-        assertEquals(ChannelStatus.DELETED, registry.getStatus(generalId));
+        assertEquals(ChannelStatus.DELETED, registry.getStatus("c1"));
     }
 
     @Test
     void archivedChannelCannotBeArchivedAgain() {
-        registry.archiveChannel(generalId);
+        registry.archiveChannel("c1");
 
-        assertThrows(IllegalStateException.class, () -> registry.archiveChannel(generalId));
-        assertEquals(ChannelStatus.ARCHIVED, registry.getStatus(generalId));
+        assertThrows(IllegalStateException.class, () -> registry.archiveChannel("c1"));
+        assertEquals(ChannelStatus.ARCHIVED, registry.getStatus("c1"));
     }
 
     @Test
     void deletedChannelCannotBeArchived() {
-        Channel delChannel = new Channel("d", "Delete", true);
-        registry.addChannel(delChannel);
-        registry.deleteChannel("d");
+        registry.deleteChannel("c1");
 
-        assertThrows(IllegalStateException.class, () -> registry.archiveChannel("d"));
-        assertEquals(ChannelStatus.DELETED, registry.getStatus("d"));
+        assertThrows(IllegalStateException.class, () -> registry.archiveChannel("c1"));
+        assertEquals(ChannelStatus.DELETED, registry.getStatus("c1"));
     }
 
     @Test
     void deletedChannelCannotBeDeletedAgain() {
-        registry.deleteChannel(generalId);
+        registry.deleteChannel("c1");
 
-        assertThrows(IllegalStateException.class, () -> registry.deleteChannel(generalId));
+        assertThrows(IllegalStateException.class, () -> registry.deleteChannel("c1"));
     }
 
     @Test
     void deletedChannelIsInNeitherListButIsKept() {
-        registry.deleteChannel(generalId);
+        registry.deleteChannel("c1");
 
         assertEquals(List.of(random), registry.getActiveChannels());
         assertTrue(registry.getArchivedChannels().isEmpty());
-        assertTrue(registry.containsChannel(generalId));
-        assertSame(general, registry.getChannel(generalId));
+        assertTrue(registry.containsChannel("c1"));
+        assertSame(general, registry.getChannel("c1"));
     }
 
     @Test
@@ -118,7 +112,7 @@ class ChannelRegistryTest {
 
     @Test
     void nameComparisonIgnoresCaseAndSurroundingSpaces() {
-        registry.addChannel(new Channel("  Labs ", true));
+        registry.addChannel(new Channel("c3", "  Labs ", true));
 
         assertTrue(registry.isNameTaken("  gENERAL "));
         assertTrue(registry.isNameTaken("labs"));
@@ -126,22 +120,22 @@ class ChannelRegistryTest {
 
     @Test
     void nameOfArchivedChannelIsTaken() {
-        registry.archiveChannel(generalId);
+        registry.archiveChannel("c1");
 
         assertTrue(registry.isNameTaken("General"));
     }
 
     @Test
     void nameOfDeletedChannelIsFree() {
-        registry.deleteChannel(generalId);
+        registry.deleteChannel("c1");
 
         assertFalse(registry.isNameTaken("General"));
     }
 
     @Test
     void nameIsTakenIfOneOfTheChannelsWithThatNameIsNotDeleted() {
-        registry.deleteChannel(generalId);
-        registry.addChannel(new Channel("General", true));
+        registry.deleteChannel("c1");
+        registry.addChannel(new Channel("c3", "General", true));
 
         assertTrue(registry.isNameTaken("General"));
     }
@@ -164,19 +158,18 @@ class ChannelRegistryTest {
 
     @Test
     void duplicateIdThrowsAndKeepsOriginal() {
-        Channel duplicate = new Channel(generalId, "Other", true);
+        Channel duplicate = new Channel("c1", "Other", true);
 
         assertThrows(IllegalArgumentException.class, () -> registry.addChannel(duplicate));
-        assertSame(general, registry.getChannel(generalId));
+        assertSame(general, registry.getChannel("c1"));
     }
-
 
     @Test
     void idOfDeletedChannelCannotBeReused() {
-        registry.deleteChannel(generalId);
+        registry.deleteChannel("c1");
 
         assertThrows(IllegalArgumentException.class, () -> registry.addChannel(general));
-        assertEquals(ChannelStatus.DELETED, registry.getStatus(generalId));
+        assertEquals(ChannelStatus.DELETED, registry.getStatus("c1"));
     }
 
     @Test
@@ -188,4 +181,42 @@ class ChannelRegistryTest {
         assertThrows(NullPointerException.class, () -> registry.isNameTaken(null));
     }
 
+    // --- searching ---
+
+    @Test
+    void searchMatchesPartOfTheNameIgnoringCaseAndSpaces() {
+        assertEquals(List.of(general), registry.searchActiveChannels("  GEN "));
+        assertEquals(List.of(random), registry.searchActiveChannels("ndo"));
+        assertTrue(registry.searchActiveChannels("missing").isEmpty());
+    }
+
+    @Test
+    void emptySearchReturnsEveryActiveChannel() {
+        assertEquals(List.of(general, random), registry.searchActiveChannels(""));
+        assertEquals(List.of(general, random), registry.searchActiveChannels("   "));
+    }
+
+    @Test
+    void searchSkipsArchivedAndDeletedChannels() {
+        Channel old = new Channel("c3", "General old", true);
+        registry.addChannel(old);
+
+        registry.archiveChannel("c1");
+        registry.deleteChannel("c3");
+
+        assertTrue(registry.searchActiveChannels("general").isEmpty());
+    }
+
+    @Test
+    void searchFindsRenamedChannelByItsNewName() {
+        general.setName("Announcements");
+
+        assertEquals(List.of(general), registry.searchActiveChannels("announce"));
+        assertTrue(registry.searchActiveChannels("general").isEmpty());
+    }
+
+    @Test
+    void searchWithNullQueryThrows() {
+        assertThrows(NullPointerException.class, () -> registry.searchActiveChannels(null));
+    }
 }
