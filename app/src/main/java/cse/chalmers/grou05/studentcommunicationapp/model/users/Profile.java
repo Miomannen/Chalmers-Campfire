@@ -17,7 +17,7 @@ public class Profile extends AbstractHasIdName implements HasProfileListeners {
     private final List<String> titles;
     private final List<ProfileListener> listeners = new ArrayList<>();
 
-    // The display name in this workspace. The person's real name is in Account and can't be changed.
+    // The display name in this workspace. The person's real name is in Account.
     // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
     public Profile(String name) {
         super(name);
@@ -30,6 +30,11 @@ public class Profile extends AbstractHasIdName implements HasProfileListeners {
         titles = new ArrayList<>();
     }
 
+    @Override
+    public void setName(String name){
+        super.setName(name);
+        updateListeners();
+    }
     public List<String> getTitles() {
         return List.copyOf(titles);
     }

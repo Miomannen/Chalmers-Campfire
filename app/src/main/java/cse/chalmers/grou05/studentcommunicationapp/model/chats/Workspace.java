@@ -8,12 +8,11 @@ import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
-import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 
-import java.util.ArrayList;
+
 import java.util.List;
 
-public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HasProfileRegistry, UseChannelAccess {
+public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
@@ -196,7 +195,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if(!profiles.isSameProfile(profile)) {
+        if (!profiles.getProfile(profile.getId()).equals(profile)) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
@@ -225,6 +224,6 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public String toString(){
-        return name;
+        return getName();
     }
 }

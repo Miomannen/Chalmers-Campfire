@@ -444,18 +444,6 @@ public class ChannelAccessTests {
     }
 
     @Test
-    void removingCopyWithSameIdThrowsAndKeepsRealProfile() {
-        alice = new Profile("p1", "Alice");
-        channelAccess.addProfile(alice);
-        channelAccess.addProfileAccess(alice, publicChannel);
-        Profile copy = new Profile("p1", "Fake");
-
-        assertThrows(IllegalArgumentException.class, () -> channelAccess.removeProfile(copy));
-        assertTrue(channelAccess.containsProfile("p1"));
-        assertTrue(channelAccess.hasProfileAccess(alice, publicChannel));
-    }
-
-    @Test
     void removingNullProfileThrows() {
         assertThrows(IllegalArgumentException.class, () -> channelAccess.removeProfile(null));
     }

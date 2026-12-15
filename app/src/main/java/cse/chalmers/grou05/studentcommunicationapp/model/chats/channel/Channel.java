@@ -43,6 +43,6 @@ public class Channel extends AbstractHasIdName {
 
     @Override
     public String toString() {
-        return name;
+        return getName();
     }
 }
