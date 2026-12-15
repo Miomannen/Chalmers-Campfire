@@ -4,6 +4,8 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -11,14 +13,24 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Model{
     private Account activeAccount;
+    // Every account in the app, so that other people can be found.
+    private final HandlesAccounts accounts;
     private Workspace activeWorkspace;
     private Channel activeChannel;
     // The channel that was last open in each workspace, so switching back returns to it.
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
 
+    // With no other accounts: only the given one is known.
     public Model(Account account){
+        this(account, new AccountDirectory());
+        accounts.addAccount(account);
+    }
+
+    // accounts is every account in the app, the given one included or not.
+    public Model(Account account, HandlesAccounts accounts){
         activeAccount = account;
+        this.accounts = Objects.requireNonNull(accounts);
 
         // Starts in the first workspace of the list
         activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
@@ -72,6 +84,19 @@ public class Model{
 
     public Account getActiveAccount(){
         return activeAccount;
+    }
+
+    // Other people whose name or email contains the query. The active account is never in the results.
+    public List<Account> searchAccounts(String query){
+        return accounts.searchAccounts(query, activeAccount);
+    }
+
+    // The active account's workspaces that the other account is also a member of, in the active account's order.
+    public List<Workspace> getSharedWorkspaces(Account other){
+        Set<Workspace> theirs = other.getAllWorkspaces().keySet();
+        return getWorkspaces().stream()
+                .filter(theirs::contains)
+                .toList();
     }
 
     // The account's profile in the active workspace. Read it when it's needed instead of storing it,
