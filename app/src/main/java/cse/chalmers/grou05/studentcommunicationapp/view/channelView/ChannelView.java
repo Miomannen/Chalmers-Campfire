@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.channelView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.Confirmation;
 import cse.chalmers.grou05.studentcommunicationapp.view.ListNavigation;
 import cse.chalmers.grou05.studentcommunicationapp.view.Listeners;
 import javafx.collections.FXCollections;
@@ -9,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -16,9 +18,13 @@ import java.util.List;
 import java.util.function.Consumer;
 
 // The open workspace's channels, and a search field that shows other channels in their place.
-public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay, ChannelSearchDisplay {
+public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay, ChannelSearchDisplay, ChannelLeaveDisplay {
     private static final String TITLE = "Channels";
     private static final String RESULTS_TITLE = "Search results";
+    private static final String LEAVE_TEXT = "Are you sure you want to leave the channel? "
+            + "If you leave, you need an invite to join again.";
+    private static final String LEAVE_AND_DELETE_TEXT = "You are the last member, so the conversation will be deleted. "
+            + "Its content is kept and can be read if it is reported.";
 
     private final ObservableList<Channel> channels = FXCollections.observableArrayList();
     private final Listeners<ChannelViewListener> listeners = new Listeners<>();
@@ -28,14 +34,18 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
     private final Label title = new Label(TITLE);
     private final ObservableList<ChannelSearchResult> results = FXCollections.observableArrayList();
     private final ListView<ChannelSearchResult> resultsView = new ListView<>(results);
+    private final Confirmation confirmation;
     // Do nothing until a controller sets them.
     private Consumer<String> onSearch = query -> {};
     private Consumer<Channel> onJoin = channel -> {};
     private Consumer<Channel> onOpen = channel -> {};
+    private Consumer<Channel> onLeave = channel -> {};
 
-    public ChannelView(List<Channel> workspaceChannels){
+    // confirmation asks the user before a private channel is left.
+    public ChannelView(List<Channel> workspaceChannels, Confirmation confirmation){
+        this.confirmation = confirmation;
         channels.addAll(workspaceChannels);
-        listView.setCellFactory(list -> new ChannelCell());
+        listView.setCellFactory(list -> new ChannelCell(channel -> onLeave.accept(channel)));
         ListNavigation.disableKeyboardNavigation(listView);
         listView.setPlaceholder(new Label("No joined channels"));
         title.getStyleClass().add("section-heading");
@@ -127,6 +137,28 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
     @Override
     public void setOnOpen(Consumer<Channel> handler) {
         onOpen = handler;
+    }
+
+    @Override
+    public void setOnLeave(Consumer<Channel> handler) {
+        onLeave = handler;
+    }
+
+    @Override
+    public void confirmLeave(String channelName, boolean deletesChannel, Runnable onConfirm) {
+        confirmation.ask(leaveTitle(channelName),
+                deletesChannel ? LEAVE_AND_DELETE_TEXT : LEAVE_TEXT,
+                deletesChannel ? "Leave and delete" : "Leave",
+                onConfirm);
+    }
+
+    // "Leave", the lock and the name, like the channel is shown in the list. Only private channels are asked about.
+    private static HBox leaveTitle(String channelName) {
+        ChannelSymbol lock = new ChannelSymbol();
+        lock.show(true);
+        HBox title = new HBox(new Label("Leave"), lock, new Label(channelName + "?"));
+        title.getStyleClass().add("leave-title");
+        return title;
     }
 
     public void selectRelative(int steps) {

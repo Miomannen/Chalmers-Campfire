@@ -1129,6 +1129,91 @@ Also mega AI because what is going on with -fx-shape */
     -fx-text-fill: -success;
 }
 
+/* A yes/no question, e.g. before leaving a private channel (ConfirmDialog.java). */
+.confirm-dialog {
+    -fx-padding: 28 28 24 28;
+    -fx-spacing: 26;
+    -fx-pref-width: 480px;
+}
+
+.confirm-dialog .dialog-subtitle {
+    -fx-font-size: 14px;
+    -fx-line-spacing: 2px;
+}
+
+/* The title can be any node (see Confirmation.java). Kept clear of the card's close button. */
+.confirm-title {
+    -fx-alignment: center-left;
+    -fx-padding: 0 28 0 0;
+}
+
+.confirm-title .label {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* "Leave", the lock and the channel's name. */
+.leave-title {
+    -fx-alignment: center-left;
+    -fx-spacing: 6;
+}
+
+.leave-title .channel-lock {
+    -fx-background-color: -text;
+    -fx-min-width: 13px;
+    -fx-max-width: 13px;
+    -fx-min-height: 16px;
+    -fx-max-height: 16px;
+}
+
+.confirm-dialog .dialog-heading {
+    -fx-spacing: 10;
+}
+
+.confirm-dialog .button {
+    -fx-padding: 9 18 9 18;
+}
+
+.confirm-buttons {
+    -fx-spacing: 8;
+}
+
+/* ---------- Right-click menus ---------- */
+
+/* The menu is its own window, which doesn't get the colors from .root, so they are written out here. */
+.context-menu.app-menu {
+    -fx-background-color: #fafcfe;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d5d8db;
+    -fx-border-radius: 8px;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(4, 11, 24, 0.25), 16, 0, 0, 4);
+}
+
+.app-menu .menu-item {
+    -fx-background-radius: 5px;
+    -fx-padding: 6 22 6 10;
+}
+
+.app-menu .menu-item .label {
+    -fx-font-family: "Comic Sans MS";
+    -fx-font-size: 13px;
+    -fx-text-fill: #1b2026;
+}
+
+/* Something that can't easily be undone, like leaving a channel: red, and filled red on hover. */
+.app-menu .menu-item.danger-item .label {
+    -fx-text-fill: #c5221f;
+}
+
+.app-menu .menu-item.danger-item:focused {
+    -fx-background-color: #c5221f;
+}
+
+.app-menu .menu-item.danger-item:focused .label {
+    -fx-text-fill: white;
+}
+
 /* ---------- Dialogs on top of the app ---------- */
 
 /* Darkens the app behind a dialog, so it's clear the dialog is on top. */
@@ -1241,6 +1326,20 @@ Also mega AI because what is going on with -fx-shape */
 
 .button.primary:focused {
     -fx-border-color: derive(-accent, 40%);
+}
+
+/* A confirm button for something that can't easily be undone, e.g. leaving a channel. */
+.button.danger {
+    -fx-background-color: -error;
+    -fx-text-fill: white;
+}
+
+.button.danger:hover {
+    -fx-background-color: derive(-error, -15%);
+}
+
+.button.danger:focused {
+    -fx-border-color: derive(-error, 45%);
 }
 
 .text-field,

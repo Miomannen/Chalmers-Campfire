@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelLeaveDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelView;
@@ -19,6 +20,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
+import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
@@ -35,12 +37,14 @@ public class View extends StackPane {
     private final ModalOverlay settingsOverlay;
     private final UserSearchView userSearchView = new UserSearchView();
     private final ModalOverlay userSearchOverlay;
+    private final ConfirmDialog confirmDialog;
+    private final ModalOverlay confirmOverlay;
 
     // The model is only read for what to show first. After that the controllers update the views.
     // linkOpener opens the links in messages, e.g. in the web browser.
     public View(Model model, LinkOpener linkOpener){
         workspaceView = new WorkspaceView(model.getWorkspaces());
-        channelView = new ChannelView(model.getAccessibleChannels());
+        channelView = new ChannelView(model.getAccessibleChannels(), this::confirm);
         // Empty until ChannelController opens the selected channel.
         chatView = new ChatWindow(linkOpener, new AttachmentSaveDialog(this));
         sidebarView = new SidebarView(channelView, this::openProfileSettings,
@@ -55,15 +59,28 @@ public class View extends StackPane {
 
         settingsOverlay = new ModalOverlay(profileSettingsView, appLayout);
         userSearchOverlay = new ModalOverlay(userSearchView, appLayout);
+        confirmDialog = new ConfirmDialog(this::closeConfirm);
+        confirmOverlay = new ModalOverlay(confirmDialog, appLayout);
         sidebarView.setOnFindPeople(this::openUserSearch);
 
         // No shortcuts while a card is open: the workspace mustn't change under it.
-        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen(), this::openProfileSettings,
+        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen() || confirmOverlay.isOpen(),
+                this::openProfileSettings,
                 workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
                 .installOn(this);
 
         getStylesheets().add(STYLESHEET);
-        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay);
+        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, confirmOverlay);
+    }
+
+    private void confirm(Node title, String text, String confirmText, Runnable onConfirm) {
+        confirmDialog.show(title, text, confirmText, onConfirm);
+        confirmOverlay.open();
+        confirmDialog.focusCancel();
+    }
+
+    private void closeConfirm() {
+        confirmOverlay.close();
     }
 
     private void openProfileSettings() {
@@ -90,6 +107,8 @@ public class View extends StackPane {
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
 
     public ChannelSearchDisplay getChannelSearchDisplay(){return channelView;}
+
+    public ChannelLeaveDisplay getChannelLeaveDisplay(){return channelView;}
 
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
 
