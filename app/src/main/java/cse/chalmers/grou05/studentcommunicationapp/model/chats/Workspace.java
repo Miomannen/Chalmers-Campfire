@@ -1,6 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessage;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessageRegistry;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractHandlesProfiles;
 
@@ -14,6 +16,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     private final List<String> allTitles = new ArrayList<>();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
+    private final DirectMessageRegistry directMessages = new DirectMessageRegistry();
 
     public Workspace(String id, String name) {
         this(id, name, new ChannelAccess());
@@ -119,6 +122,27 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
      */
     public boolean isLastMember(Profile profile, Channel channel) {
         return hasProfileAccess(profile, channel) && getPermittedProfiles(channel).size() == 1;
+    }
+
+    /**
+     * Returns the direct message between the two profiles, in either order, or starts one the first time.
+     * Only the two profiles take part in it.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, or both are the same profile
+     */
+    public DirectMessage getOrCreateDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+        if (!isSameProfile(profile) || !isSameProfile(other)) {
+            throw new IllegalArgumentException("Both profiles must be in this workspace");
+        }
+        return directMessages.getOrCreate(profile, other);
+    }
+
+    /** The direct messages the profile takes part in. Empty for a profile that is not in this workspace. */
+    public List<DirectMessage> getDirectMessages(Profile profile) {
+        if (!isSameProfile(profile)) {
+            return List.of();
+        }
+        return directMessages.getDirectMessages(profile);
     }
 
     // Public channels are kept even when empty, since anyone in the workspace can join them again.
