@@ -28,7 +28,7 @@ public class ChatLogWindowTest {
         JavaFxTest.start();
     }
 
-    private final ChatLogWindow window = new ChatLogWindow(address -> {});
+    private final ChatLogWindow window = new ChatLogWindow(address -> {}, attachment -> {});
     private final ChatLog chatLog = new ChatLog();
     private final Profile alice = new Profile("a", "Alice");
     private final Profile bob = new Profile("b", "Bob");

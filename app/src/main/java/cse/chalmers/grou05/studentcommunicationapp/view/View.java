@@ -4,6 +4,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelView;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewListener;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.AttachmentSaveDialog;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.LinkOpener;
@@ -36,7 +37,7 @@ public class View extends StackPane {
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getAccessibleChannels());
         // Empty until ChannelController opens the selected channel.
-        chatView = new ChatWindow(linkOpener);
+        chatView = new ChatWindow(linkOpener, new AttachmentSaveDialog(this));
         sidebarView = new SidebarView(channelView, this::openProfileSettings,
                 KeyboardShortcuts.OPEN_SETTINGS.getDisplayText());
 

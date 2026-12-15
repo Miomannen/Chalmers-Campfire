@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.Attachment;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.view.Avatar;
 import javafx.scene.control.Label;
@@ -17,13 +18,12 @@ import java.time.LocalDate;
  * @author Alfred
  */
 public class MessageView extends HBox {
-    public MessageView(Message message, boolean startsGroup, LinkOpener linkOpener) {
+    // saver saves a copy of one of the message's files.
+    public MessageView(Message message, boolean startsGroup, LinkOpener linkOpener, AttachmentSaver saver) {
         getStyleClass().add("message");
         if (startsGroup) {
             getStyleClass().add("first-in-group");
         }
-
-        MarkdownText text = new MarkdownText(message.getText(), linkOpener);
 
         VBox body = new VBox();
         body.getStyleClass().add("message-body");
@@ -45,11 +45,27 @@ public class MessageView extends HBox {
             hoverTime.getStyleClass().add("message-hover-time");
             avatarSlot.getChildren().add(hoverTime);
         }
-        body.getChildren().add(text);
+        // A message with only a file has no text to show.
+        if (!message.getText().isBlank()) {
+            body.getChildren().add(new MarkdownText(message.getText(), linkOpener));
+        }
+        if (!message.getAttachments().isEmpty()) {
+            body.getChildren().add(createAttachments(message, saver));
+        }
         getChildren().addAll(avatarSlot, body);
     }
 
-    // Name, titles and time on one line, wrapping if there are many titles.
+    // The files side by side, wrapping to the next row when they don't fit.
+    private FlowPane createAttachments(Message message, AttachmentSaver saver) {
+        FlowPane attachments = new FlowPane();
+        attachments.getStyleClass().add("message-attachments");
+        for (Attachment attachment : message.getAttachments()) {
+            attachments.getChildren().add(new AttachmentView(attachment, saver));
+        }
+        return attachments;
+    }
+
+        // Name, titles and time on one line, wrapping if there are many titles.
     private FlowPane createHeader(Message message) {
         Label sender = new Label(message.getSender().getName());
         sender.getStyleClass().add("message-sender");
