@@ -1,6 +1,9 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasChannelRegistry;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasProfileRegistry;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.UseChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
@@ -10,7 +13,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Workspace extends AbstractHasIdName{
+public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HasProfileRegistry, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
@@ -31,6 +34,31 @@ public class Workspace extends AbstractHasIdName{
 
         this.channelAccess = channelAccess;
     }
+
+    /** ChannelRegistry methods  **/
+
+    public void addChannel(Channel channel) throws IllegalArgumentException{
+        channels.addChannel(channel);
+    }
+
+    //same thing the other way: channel needs to be removed before profiles that had it saved
+    public void removeChannel(Channel channel) throws IllegalArgumentException {
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
+        } else {
+            channels.deleteChannel(channel.getId());
+            channelAccess.removeChannel(channel);
+        }
+    }
+
+    public void archiveChannel(Channel channel) throws IllegalArgumentException {
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
+        } else {
+            channels.archiveChannel(channel.getId());
+        }
+    }
+
 
     public List<Channel> getAllChannels() {
         return channels.getActiveChannels();
@@ -55,7 +83,7 @@ public class Workspace extends AbstractHasIdName{
         return channels.getChannel(channelId);
     }
 
-    /** Profile methods  **/
+    /** ProfileRegistry methods  **/
 
     public void addProfile(Profile profile) {
         profiles.addProfile(profile);
@@ -89,29 +117,8 @@ public class Workspace extends AbstractHasIdName{
         return profiles.containsTitle(title);
     }
 
-    /** Channel methods  **/
 
-    public void addChannel(Channel channel) throws IllegalArgumentException{
-        channels.addChannel(channel);
-    }
-
-    //same thing the other way: channel needs to be removed before profiles that had it saved
-    public void removeChannel(Channel channel) throws IllegalArgumentException {
-        if(!channels.containsChannel(channel.getId())){
-            throw new IllegalArgumentException("Channel not in workspace");
-        } else {
-            channels.deleteChannel(channel.getId());
-            channelAccess.removeChannel(channel);
-        }
-    }
-
-    public void archiveChannel(Channel channel) throws IllegalArgumentException {
-        if(!channels.containsChannel(channel.getId())){
-            throw new IllegalArgumentException("Channel not in workspace");
-        } else {
-            channels.archiveChannel(channel.getId());
-        }
-    }
+    /** ChannelAccess methods  **/
 
     public List<Channel> getProfileAccess(Profile profile) {
         return channelAccess.getProfileAccess(profile);
