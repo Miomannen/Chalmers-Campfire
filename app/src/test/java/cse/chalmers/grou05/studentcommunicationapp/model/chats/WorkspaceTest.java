@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -586,5 +587,152 @@ class WorkspaceTest {
         workspace.addChannel(publicChannel);
 
         assertTrue(workspace.searchChannels(alice, "").isEmpty());
+    }
+
+    // --- deleting a private channel when its last member leaves ---
+
+    // Alice and Bob are members of the private channel and Alice is also in the public one.
+    private void twoMembersInPrivateChannel() {
+        workspace.addProfile(alice);
+        workspace.addProfile(bob);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.addProfileAccess(alice, publicChannel);
+        workspace.addProfileAccess(alice, privateChannel);
+        workspace.addProfileAccess(bob, privateChannel);
+    }
+
+    private void assertDeleted(Channel channel) {
+        assertFalse(workspace.containsChannel(channel.getId()));
+        assertFalse(workspace.getAllChannels().contains(channel));
+        assertFalse(workspace.getArchivedChannels().contains(channel));
+    }
+
+    @Test
+    void leavingRemovesAccessButKeepsChannelWhileOthersRemain() {
+        twoMembersInPrivateChannel();
+
+        workspace.leaveChannel(alice, privateChannel);
+
+        assertFalse(workspace.hasProfileAccess(alice, privateChannel));
+        assertTrue(workspace.containsChannel(privateChannel.getId()));
+        assertEquals(List.of(bob), workspace.getPermittedProfiles(privateChannel));
+    }
+
+    @Test
+    void lastMemberLeavingDeletesPrivateChannel() {
+        twoMembersInPrivateChannel();
+
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertDeleted(privateChannel);
+    }
+
+    @Test
+    void deletedChannelIsKeptWithItsChatLog() {
+        twoMembersInPrivateChannel();
+        ObservableConversation chatLog = privateChannel.getChatlog();
+
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertSame(privateChannel, workspace.getChannel(privateChannel.getId()));
+        assertSame(chatLog, privateChannel.getChatlog());
+    }
+
+    @Test
+    void nobodyCanAccessDeletedChannel() {
+        twoMembersInPrivateChannel();
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertFalse(workspace.canSee(alice, privateChannel));
+        assertFalse(workspace.canPost(alice, privateChannel));
+        assertTrue(workspace.searchChannels(alice, "secret").isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> workspace.addProfileAccess(alice, privateChannel));
+        assertThrows(IllegalArgumentException.class, () -> workspace.inviteToChannel(bob, alice, privateChannel));
+    }
+
+    @Test
+    void lastMemberLeavingArchivedPrivateChannelDeletesIt() {
+        twoMembersInPrivateChannel();
+        workspace.archiveChannel(privateChannel);
+
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertDeleted(privateChannel);
+    }
+
+    @Test
+    void emptyPublicChannelIsNotDeleted() {
+        twoMembersInPrivateChannel();
+
+        workspace.leaveChannel(alice, publicChannel);
+
+        assertTrue(workspace.containsChannel(publicChannel.getId()));
+        assertTrue(workspace.getPermittedProfiles(publicChannel).isEmpty());
+    }
+
+    @Test
+    void leavingWithoutAccessDoesNotDeleteEmptyPrivateChannel() {
+        workspace.addProfile(alice);
+        workspace.addChannel(privateChannel);
+
+        workspace.leaveChannel(alice, privateChannel);
+
+        assertTrue(workspace.containsChannel(privateChannel.getId()));
+    }
+
+    @Test
+    void revokingAccessOfLastMemberDeletesPrivateChannel() {
+        twoMembersInPrivateChannel();
+        workspace.revokeAccess(bob, privateChannel);
+
+        workspace.revokeAccess(alice, privateChannel);
+
+        assertDeleted(privateChannel);
+    }
+
+    @Test
+    void removingLastMemberFromWorkspaceDeletesPrivateChannel() {
+        twoMembersInPrivateChannel();
+        workspace.leaveChannel(bob, privateChannel);
+
+        workspace.removeProfile(alice);
+
+        assertDeleted(privateChannel);
+        assertTrue(workspace.containsChannel(publicChannel.getId()));
+    }
+
+    @Test
+    void removingOneOfTwoMembersFromWorkspaceKeepsPrivateChannel() {
+        twoMembersInPrivateChannel();
+
+        workspace.removeProfile(alice);
+
+        assertTrue(workspace.containsChannel(privateChannel.getId()));
+    }
+
+    @Test
+    void isLastMemberOnlyForTheOnlyMember() {
+        twoMembersInPrivateChannel();
+
+        assertFalse(workspace.isLastMember(alice, privateChannel));
+        assertTrue(workspace.isLastMember(alice, publicChannel));
+        assertFalse(workspace.isLastMember(bob, publicChannel));
+
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertTrue(workspace.isLastMember(alice, privateChannel));
+    }
+
+    @Test
+    void isLastMemberIsFalseForCopyWithSameId() {
+        twoMembersInPrivateChannel();
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertFalse(workspace.isLastMember(new Profile("p1", "Fake"), privateChannel));
     }
 }

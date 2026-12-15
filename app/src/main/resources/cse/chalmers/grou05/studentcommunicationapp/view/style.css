@@ -233,6 +233,40 @@
     -fx-spacing: 2;
 }
 
+/* The channel search above the list (ChannelView.java). Prefixed with .sidebar so these win over
+   the general .text-field rules, which are for light backgrounds. */
+.sidebar .channel-search {
+    -fx-background-color: -side-deep;
+    -fx-border-color: -side-line;
+    -fx-text-fill: -side-text;
+    -fx-prompt-text-fill: -side-muted;
+    -fx-highlight-fill: -accent;
+    -fx-highlight-text-fill: white;
+    -fx-padding: 6 10 6 10;
+}
+
+.sidebar .channel-search:focused {
+    -fx-border-color: -accent;
+}
+
+/* "Joined" after a channel you are already a member of, in the search results. */
+.sidebar .channel-joined {
+    -fx-text-fill: -side-muted;
+    -fx-font-size: 12px;
+}
+
+.sidebar .join-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 2 10 2 10;
+    -fx-background-radius: 6px;
+}
+
+.sidebar .join-button:hover {
+    -fx-background-color: derive(-accent, -12%);
+}
+
 /* Small heading above a group of channels, e.g. "Channels". */
 .sidebar .section-heading {
     -fx-padding: 4 8 4 8;
@@ -290,6 +324,23 @@
 .sidebar .channel-cell:selected .channel-lock {
     -fx-background-color: white;
     -fx-opacity: 1;
+}
+
+/* "Find people" above the profile card. Prefixed with .sidebar so it wins over the general .button rules. */
+.sidebar .find-people-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0 8 0 8;
+    -fx-border-color: -side-line;
+    -fx-border-insets: 0 8 0 8;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: -side-text;
+    -fx-padding: 8 18 8 18;
+}
+
+.sidebar .find-people-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 8px;
 }
 
 /* The card at the bottom with your profile in the open workspace.
@@ -700,7 +751,8 @@ Also mega AI because what is going on with -fx-shape */
     -fx-alignment: center-left;
 }
 
-.button.format-button {
+.button.format-button,
+.button.attach-button {
     -fx-background-color: transparent;
     -fx-background-radius: 6px;
     -fx-padding: 3 0 3 0;
@@ -708,7 +760,8 @@ Also mega AI because what is going on with -fx-shape */
     -fx-pref-width: 28px;
 }
 
-.button.format-button:hover {
+.button.format-button:hover,
+.button.attach-button:hover {
     -fx-background-color: -main-hover;
 }
 
@@ -777,6 +830,134 @@ Also mega AI because what is going on with -fx-shape */
     -fx-background-color: -text-faint;
 }
 
+/* ---------- Files (see AttachmentView, TextWritingWindow) ---------- */
+
+.attach-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -text-secondary;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-cap: round;
+}
+
+.attach-button:hover .attach-icon {
+    -fx-stroke: -text;
+}
+
+/* A sheet of paper with a folded corner. */
+.file-icon {
+    -fx-shape: "M0 0 H9 L13 4 V16 H0 Z M9 0 V4 H13";
+    -fx-background-color: -accent;
+    -fx-min-width: 13px;
+    -fx-max-width: 13px;
+    -fx-min-height: 16px;
+    -fx-max-height: 16px;
+}
+
+/* While a file is dragged over the chat (ChatWindow.java): a frame just inside the edges.
+   Drawn with two backgrounds, which (unlike a border) don't move the chat. */
+.chat-area:drag-over {
+    -fx-background-color: -main-bg, -accent, -accent-soft;
+    -fx-background-insets: 0, 6, 8;
+    -fx-background-radius: 0, 12, 10;
+}
+
+/* The picked files in a row above the text, before they are sent. */
+.picked-files {
+    -fx-padding: 8 14 4 14;
+    -fx-hgap: 10;
+    -fx-vgap: 10;
+    -fx-alignment: center-left;
+}
+
+/* A picked file that isn't an image. */
+.attachment-chip {
+    -fx-background-color: -chip-bg;
+    -fx-background-radius: 8px;
+    -fx-padding: 6 6 6 10;
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.attachment-name {
+    -fx-font-weight: bold;
+    -fx-font-size: 13.5px;
+}
+
+.attachment-size {
+    -fx-text-fill: -text-faint;
+    -fx-font-size: 12px;
+}
+
+.button.attachment-remove {
+    -fx-background-color: transparent;
+    -fx-padding: 0 6 0 6;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 15px;
+}
+
+.button.attachment-remove:hover {
+    -fx-text-fill: -error;
+}
+
+/* A picked image is a small square with an × in its corner (see .thumbnail-remove). */
+.button.thumbnail-remove {
+    -fx-background-color: -text;
+    -fx-background-radius: 10px;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-padding: 0;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-width: 20px;
+    -fx-max-height: 20px;
+    -fx-translate-x: 6;
+    -fx-translate-y: -6;
+}
+
+.button.thumbnail-remove:hover {
+    -fx-background-color: -error;
+}
+
+/* E.g. that the file is too large, just above the box. */
+.composer-error {
+    -fx-text-fill: -error;
+    -fx-font-size: 12.5px;
+    -fx-padding: 0 4 6 4;
+}
+
+/* The files in a sent message, side by side. */
+.message-attachments {
+    -fx-hgap: 8;
+    -fx-vgap: 8;
+    -fx-padding: 4 0 2 0;
+}
+
+/* One file in a sent message: an image preview, or a card. */
+.attachment {
+    -fx-spacing: 6;
+}
+
+.attachment-card {
+    -fx-background-color: -input-bg;
+    -fx-background-radius: 10px;
+    -fx-border-color: -main-line;
+    -fx-border-radius: 10px;
+    -fx-padding: 10 12 10 14;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-min-width: 260px;
+    -fx-max-width: 420px;
+}
+
+.attachment-card .attachment-name {
+    -fx-font-size: 14px;
+}
+
+.button.attachment-save {
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12.5px;
+}
+
 .composer-hint {
     -fx-text-fill: -text-faint;
     -fx-font-size: 12px;
@@ -794,6 +975,46 @@ Also mega AI because what is going on with -fx-shape */
 
 .settings-columns {
     -fx-spacing: 28;
+}
+
+/* Finding other people (UserSearchView.java), in the same kind of card as the settings. */
+.user-search {
+    -fx-padding: 22;
+    -fx-spacing: 14;
+    -fx-pref-width: 520px;
+}
+
+/* A fixed height, so the card doesn't jump while the results change. */
+.user-search-results {
+    -fx-pref-height: 320px;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.user-search-results .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.user-search-results .placeholder .label {
+    -fx-text-fill: -text-faint;
+}
+
+.user-search-cell-content {
+    -fx-padding: 8 6 8 6;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.user-search-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.user-search-shared {
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 12.5px;
 }
 
 /* Half of what is left of .profile-settings' width after its padding and the space between the
@@ -908,6 +1129,91 @@ Also mega AI because what is going on with -fx-shape */
     -fx-text-fill: -success;
 }
 
+/* A yes/no question, e.g. before leaving a private channel (ConfirmDialog.java). */
+.confirm-dialog {
+    -fx-padding: 28 28 24 28;
+    -fx-spacing: 26;
+    -fx-pref-width: 480px;
+}
+
+.confirm-dialog .dialog-subtitle {
+    -fx-font-size: 14px;
+    -fx-line-spacing: 2px;
+}
+
+/* The title can be any node (see Confirmation.java). Kept clear of the card's close button. */
+.confirm-title {
+    -fx-alignment: center-left;
+    -fx-padding: 0 28 0 0;
+}
+
+.confirm-title .label {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* "Leave", the lock and the channel's name. */
+.leave-title {
+    -fx-alignment: center-left;
+    -fx-spacing: 6;
+}
+
+.leave-title .channel-lock {
+    -fx-background-color: -text;
+    -fx-min-width: 13px;
+    -fx-max-width: 13px;
+    -fx-min-height: 16px;
+    -fx-max-height: 16px;
+}
+
+.confirm-dialog .dialog-heading {
+    -fx-spacing: 10;
+}
+
+.confirm-dialog .button {
+    -fx-padding: 9 18 9 18;
+}
+
+.confirm-buttons {
+    -fx-spacing: 8;
+}
+
+/* ---------- Right-click menus ---------- */
+
+/* The menu is its own window, which doesn't get the colors from .root, so they are written out here. */
+.context-menu.app-menu {
+    -fx-background-color: #fafcfe;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d5d8db;
+    -fx-border-radius: 8px;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(4, 11, 24, 0.25), 16, 0, 0, 4);
+}
+
+.app-menu .menu-item {
+    -fx-background-radius: 5px;
+    -fx-padding: 6 22 6 10;
+}
+
+.app-menu .menu-item .label {
+    -fx-font-family: "Comic Sans MS";
+    -fx-font-size: 13px;
+    -fx-text-fill: #1b2026;
+}
+
+/* Something that can't easily be undone, like leaving a channel: red, and filled red on hover. */
+.app-menu .menu-item.danger-item .label {
+    -fx-text-fill: #c5221f;
+}
+
+.app-menu .menu-item.danger-item:focused {
+    -fx-background-color: #c5221f;
+}
+
+.app-menu .menu-item.danger-item:focused .label {
+    -fx-text-fill: white;
+}
+
 /* ---------- Dialogs on top of the app ---------- */
 
 /* Darkens the app behind a dialog, so it's clear the dialog is on top. */
@@ -1020,6 +1326,20 @@ Also mega AI because what is going on with -fx-shape */
 
 .button.primary:focused {
     -fx-border-color: derive(-accent, 40%);
+}
+
+/* A confirm button for something that can't easily be undone, e.g. leaving a channel. */
+.button.danger {
+    -fx-background-color: -error;
+    -fx-text-fill: white;
+}
+
+.button.danger:hover {
+    -fx-background-color: derive(-error, -15%);
+}
+
+.button.danger:focused {
+    -fx-border-color: derive(-error, 45%);
 }
 
 .text-field,

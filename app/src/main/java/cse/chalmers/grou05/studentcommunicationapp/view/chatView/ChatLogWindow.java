@@ -36,11 +36,11 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     private final ListView<ChatEntry> listView = new ListView<>(entries);
     private final Button newMessagesButton = new Button("↓ New messages");
 
-    // linkOpener opens the links in the messages.
-    public ChatLogWindow(LinkOpener linkOpener) {
+    // linkOpener opens the links in the messages, and saver saves their files.
+    public ChatLogWindow(LinkOpener linkOpener, AttachmentSaver saver) {
         this.setMaxHeight(Double.MAX_VALUE);
         listView.getStyleClass().add("message-list");
-        listView.setCellFactory(list -> new ChatEntryCell(linkOpener));
+        listView.setCellFactory(list -> new ChatEntryCell(linkOpener, saver));
         // Messages are read, not chosen, so the list never takes the focus.
         listView.setFocusTraversable(false);
         // and can't be selected either. Selecting a message rebuilt it while the mouse button was down,

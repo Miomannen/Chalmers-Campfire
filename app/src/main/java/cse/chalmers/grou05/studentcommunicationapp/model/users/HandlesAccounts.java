@@ -1,0 +1,19 @@
+package cse.chalmers.grou05.studentcommunicationapp.model.users;
+
+import java.util.List;
+
+// Every account in the app, so that other people can be found, e.g. to message them or add them as friends.
+public interface HandlesAccounts {
+    void addAccount(Account account);
+
+    boolean containsAccount(String accountId);
+
+    Account getAccount(String accountId);
+
+    // In the order they were added.
+    List<Account> getAccounts();
+
+    // Accounts whose name or email contains the query, ignoring case and surrounding spaces.
+    // searcher is the one searching, who is never in their own results. An empty query matches everyone else.
+    List<Account> searchAccounts(String query, Account searcher);
+}

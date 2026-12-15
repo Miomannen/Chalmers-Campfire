@@ -1,8 +1,11 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelSearchController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceOrderController;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
@@ -10,6 +13,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.view.View;
 import javafx.application.Application;
@@ -33,9 +38,10 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
-    Account placeHolderAccount = getPlaceHolderAccount();
+    HandlesAccounts accounts = getPlaceholderAccounts();
+    Account placeHolderAccount = accounts.getAccount(LOGGED_IN_ACCOUNT_ID);
 
-    Model model = new Model(placeHolderAccount);
+    Model model = new Model(placeHolderAccount, accounts);
     // Links in messages open in the computer's web browser.
     View view = new View(model, getHostServices()::showDocument);
     new MessageInputController(model, view.getMessageInput());
@@ -43,6 +49,9 @@ public class Main extends Application {
     view.addChannelViewListener(new ChannelController(model, view.getConversationDisplay()));
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay(), view.getWorkspaceSummaryDisplay()));
     new WorkspaceOrderController(model, view.getWorkspaceListDisplay());
+    new ChannelSearchController(model, view.getChannelSearchDisplay(), view.getChannelListDisplay());
+    new LeaveChannelController(model, view.getChannelLeaveDisplay(), view.getChannelListDisplay());
+    new UserSearchController(model, view.getUserSearchDisplay());
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);
@@ -63,6 +72,11 @@ public class Main extends Application {
   // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
   private static final Set<String> PRIVATE_CHANNELS =
           Set.of("group-5", "styrelsen", "betalningar", "projektgruppen", "presidiet");
+  // Public channels the placeholder profile hasn't joined, so there is something to find and join in the search.
+  private static final Set<String> NOT_JOINED_CHANNELS =
+          Set.of("buy-and-sell", "housing", "labs", "photo-walks", "darkroom", "flygning");
+  // The only private channel the other people are members of too, so that leaving it doesn't delete it.
+  private static final String SHARED_PRIVATE_CHANNEL = "group-5";
 
   private static Map<String, List<String>> placeholderWorkspaces() {
     Map<String, List<String>> workspaces = new LinkedHashMap<>();
@@ -80,14 +94,60 @@ public class Main extends Application {
     return workspaces;
   }
 
-  private static Account getPlaceHolderAccount(){
-    Account account = new MainAccount("John Doe");
-    for(Workspace w : generatePlaceholderWorkspaces()){
+  // The account that is logged in, John Doe. The others are people to find.
+  private static final String LOGGED_IN_ACCOUNT_ID = "1";
+
+  // Other people, with the workspaces they are members of (by name, from PLACEHOLDER_WORKSPACES).
+  private record PlaceholderPerson(String name, String email, List<String> workspaces) {}
+
+  private static final List<PlaceholderPerson> PLACEHOLDER_PEOPLE = List.of(
+          new PlaceholderPerson("Alice Andersson", "alice.andersson@student.chalmers.se",
+                  List.of("Chalmers", "TDA367 Objectoriented Programming Project 2026", "IT-sektionen")),
+          new PlaceholderPerson("Omar Lindqvist", "omar.lindqvist@student.chalmers.se",
+                  List.of("Chalmers", "TDA367 Objectoriented Programming Project 2026", "sexIT")),
+          new PlaceholderPerson("Sara Nilsson", "sara.nilsson@chalmers.se",
+                  List.of("TDA367 Objectoriented Programming Project 2026", "MVE055 Flervariabelsanalys 2026")),
+          new PlaceholderPerson("Erik Berg", "erik.berg@student.chalmers.se",
+                  List.of("Chalmers", "CHARM")));
+
+  // All accounts share the same workspaces, so the other people are members of the logged-in account's workspaces.
+  private static HandlesAccounts getPlaceholderAccounts(){
+    List<Workspace> workspaces = generatePlaceholderWorkspaces();
+    HandlesAccounts accounts = new AccountDirectory();
+    accounts.addAccount(getPlaceHolderAccount(workspaces));
+    int id = 2;
+    for (PlaceholderPerson person : PLACEHOLDER_PEOPLE) {
+      Account account = new MainAccount("" + id, person.name(), person.email());
+      for (Workspace w : workspaces) {
+        if (person.workspaces().contains(w.getName())) {
+          account.addWorkspace(w);
+          giveAccessToSharedPrivateChannel(account, w);
+        }
+      }
+      accounts.addAccount(account);
+      id++;
+    }
+    return accounts;
+  }
+
+  private static void giveAccessToSharedPrivateChannel(Account account, Workspace workspace) {
+    for (Channel c : workspace.getAllChannels()) {
+      if (c.getName().equals(SHARED_PRIVATE_CHANNEL)) {
+        workspace.addProfileAccess(account.getProfile(workspace), c);
+      }
+    }
+  }
+
+  private static Account getPlaceHolderAccount(List<Workspace> workspaces){
+    Account account = new MainAccount(LOGGED_IN_ACCOUNT_ID, "John Doe");
+    for(Workspace w : workspaces){
       account.addWorkspace(w);
       // Being public doesn't give access, so the placeholder profile has to join the channels.
       // Private channels can't be joined, so access is given directly, like an invite would.
       for(Channel c : w.getAllChannels()){
-        if (c.isPublic()) {
+        if (NOT_JOINED_CHANNELS.contains(c.getName())) {
+          continue;
+        } else if (c.isPublic()) {
           w.joinChannel(account.getProfile(w), c);
         } else {
           w.addProfileAccess(account.getProfile(w), c);
