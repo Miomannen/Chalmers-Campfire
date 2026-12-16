@@ -40,9 +40,7 @@ public class Main extends Application {
     // Placeholders until there is a logged-in account
     HandlesAccounts accounts = getPlaceholderAccounts();
     Account placeHolderAccount = accounts.getAccount(LOGGED_IN_ACCOUNT_ID);
-    //Account placeHolderAccount = getPlaceHolderAccount();
 
-    Model model = new Model(/*placeHolderAccount*/);
     Model model = new Model(placeHolderAccount, accounts);
     // Links in messages open in the computer's web browser.
     View view = new View(model, getHostServices()::showDocument);
@@ -68,7 +66,6 @@ public class Main extends Application {
   /**
    * These are STILL all placeholders
    */
-  /*
   // Workspaces and their channels, in the order they are shown in the workspace rail.
   private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
   // The channels only invited members can see. All other channels are public.
@@ -181,5 +178,5 @@ public class Main extends Application {
     return workspace;
   }
   /////////////////////////////////////////////////////////
-*/
+
 }

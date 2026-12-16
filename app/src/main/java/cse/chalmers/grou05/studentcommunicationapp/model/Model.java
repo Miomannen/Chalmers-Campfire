@@ -3,9 +3,9 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -17,28 +17,14 @@ public class Model{
     private Account activeAccount;
     // Every account in the app, so that other people can be found.
     private final HandlesAccounts accounts;
+    private final HandlesWorkspaces workspaces;
     private Workspace activeWorkspace;
     private Channel activeChannel;
     // The channel that was last open in each workspace, so switching back returns to it.
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
-    private final WorkspaceDirectory workspaces;
-
-
-
-
-    public Model(){
-        workspaces = new WorkspaceDirectory();
 
     // With no other accounts: only the given one is known.
-        activeAccount = getPlaceHolderAccount();
-
-        // Starts in the first workspace of the list
-        activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
-        activeChannel = null;
-    }
-
-    // For tests
     public Model(Account account){
         this(account, new AccountDirectory());
         accounts.addAccount(account);
@@ -57,10 +43,14 @@ public class Model{
     }
 
     public List<Workspace> getWorkspaces(){
-      return List.copyOf(activeAccount.getAllWorkspaces().keySet());
+        return List.copyOf(activeAccount.getAllWorkspaces().keySet());
     }
     public Workspace getActiveWorkspace(){
         return activeWorkspace;
+    }
+
+    public List<Workspace> searchWorkspaces(String query){
+        return workspaces.searchWorkspaces(query);
     }
 
     public void selectWorkspace(Workspace workspace){
@@ -200,22 +190,5 @@ public class Model{
         } else {
             throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
         }
-    }
-
-    private  Account getPlaceHolderAccount(){
-        Account account = new MainAccount("1", "John Doe");
-        for(Workspace w : workspaces.getWorkspaces()){
-            account.addWorkspace(w);
-            // Being public doesn't give access, so the placeholder profile has to join the channels.
-            // Private channels can't be joined, so access is given directly, like an invite would.
-            for(Channel c : w.getAllChannels()){
-                if (c.isPublic()) {
-                    w.joinChannel(account.getProfile(w), c);
-                } else {
-                    w.addProfileAccess(account.getProfile(w), c);
-                }
-            }
-        }
-        return account;
     }
 }
