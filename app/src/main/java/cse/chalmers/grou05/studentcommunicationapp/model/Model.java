@@ -86,7 +86,7 @@ public class Model{
     }
 
     public Workspace createWorkspace(String workspaceName){
-        workspaces.createWorkspace(activeAccount, workspaceName);
+        return workspaces.createWorkspace(activeAccount, workspaceName);
     }
 
     // Only changes the order, the active workspace and channel stay the same.
