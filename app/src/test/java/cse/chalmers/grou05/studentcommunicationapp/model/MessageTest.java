@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -33,5 +34,50 @@ class MessageTest {
         assertEquals(List.of(title), m.getSender().getTitles());
     }
 
+    // --- files ---
 
+    @Test
+    void aMessageWithoutFilesHasNoAttachments() {
+        assertTrue(new Message(text, alice).getAttachments().isEmpty());
+    }
+
+    @Test
+    void aMessageCanHaveTextAndSeveralFiles() {
+        Attachment first = new Attachment("notes.txt", new byte[]{1});
+        Attachment second = new Attachment("photo.png", new byte[]{2});
+
+        Message message = new Message(text, alice, List.of(first, second));
+
+        assertEquals(text, message.getText());
+        assertEquals(List.of(first, second), message.getAttachments());
+    }
+
+    @Test
+    void aMessageCanHaveFilesAndNoText() {
+        Message message = new Message("", alice, List.of(new Attachment("photo.png", new byte[]{1})));
+
+        assertEquals("", message.getText());
+        assertEquals(1, message.getAttachments().size());
+    }
+
+    @Test
+    void aMessageNeedsTextOrAFile() {
+        assertThrows(IllegalArgumentException.class, () -> new Message("", alice, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new Message("", alice, null));
+        assertThrows(IllegalArgumentException.class, () -> new Message("  ", alice));
+        assertThrows(IllegalArgumentException.class, () -> new Message(null, alice));
+    }
+
+    // The message keeps its own copy of the list, so it can't be changed afterwards.
+    @Test
+    void theFilesCantBeChangedAfterwards() {
+        List<Attachment> files = new ArrayList<>(List.of(new Attachment("a.txt", new byte[]{1})));
+        Message message = new Message("", alice, files);
+
+        files.add(new Attachment("b.txt", new byte[]{2}));
+
+        assertEquals(1, message.getAttachments().size());
+        assertThrows(UnsupportedOperationException.class,
+                () -> message.getAttachments().add(new Attachment("c.txt", new byte[]{3})));
+    }
 }

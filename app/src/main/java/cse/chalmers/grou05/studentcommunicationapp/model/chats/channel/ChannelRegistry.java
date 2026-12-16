@@ -1,11 +1,11 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats.channel;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.SearchText;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -63,10 +63,10 @@ public class ChannelRegistry implements HandlesChannels {
     // Reads the names from the channels instead of storing them, so that renames are always included.
     @Override
     public boolean isNameTaken(String name) {
-        String wanted = normalize(Objects.requireNonNull(name, "name"));
+        String wanted = SearchText.normalize(Objects.requireNonNull(name, "name"));
         for (Entry entry : entries.values()) {
             if (entry.status != ChannelStatus.DELETED
-                    && normalize(entry.channel.getName()).equals(wanted)) {
+                    && SearchText.normalize(entry.channel.getName()).equals(wanted)) {
                 return true;
             }
         }
@@ -76,15 +76,10 @@ public class ChannelRegistry implements HandlesChannels {
     // Like isNameTaken it reads the current names, so a renamed channel is found by its new name.
     @Override
     public List<Channel> searchActiveChannels(String query) {
-        String wanted = normalize(Objects.requireNonNull(query, "query"));
+        String wanted = SearchText.normalize(Objects.requireNonNull(query, "query"));
         return getActiveChannels().stream()
-                .filter(channel -> normalize(channel.getName()).contains(wanted))
+                .filter(channel -> SearchText.normalize(channel.getName()).contains(wanted))
                 .toList();
-    }
-
-    // One place for how names are compared, so that searching and isNameTaken agree.
-    private static String normalize(String name) {
-        return name.trim().toLowerCase(Locale.ROOT);
     }
 
     private void changeStatus(String channelId, ChannelStatus next) {

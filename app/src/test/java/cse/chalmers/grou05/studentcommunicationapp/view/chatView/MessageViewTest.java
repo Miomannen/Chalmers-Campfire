@@ -2,18 +2,26 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
+import cse.chalmers.grou05.studentcommunicationapp.model.Attachment;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import javafx.css.PseudoClass;
 import javafx.event.Event;
 import javafx.event.EventType;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.text.Text;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +44,7 @@ public class MessageViewTest {
 
     @Test
     public void theFirstMessageOfAGroupShowsWhoSentItAndWhen() {
-        MessageView view = new MessageView(message, true, address -> {});
+        MessageView view = new MessageView(message, true, address -> {}, attachment -> {});
 
         assertTrue(view.getStyleClass().contains("first-in-group"));
         assertEquals("AA", ((Label) view.lookup(".avatar")).getText());
@@ -47,7 +55,7 @@ public class MessageViewTest {
 
     @Test
     public void everyTitleGetsABadge() {
-        MessageView view = new MessageView(message, true, address -> {});
+        MessageView view = new MessageView(message, true, address -> {}, attachment -> {});
 
         List<String> badges = view.lookupAll(".title-badge").stream()
                 .map(node -> ((Label) node).getText())
@@ -57,7 +65,7 @@ public class MessageViewTest {
 
     @Test
     public void aMessageThatContinuesAGroupOnlyShowsTheText() {
-        MessageView view = new MessageView(message, false, address -> {});
+        MessageView view = new MessageView(message, false, address -> {}, attachment -> {});
 
         assertFalse(view.getStyleClass().contains("first-in-group"));
         assertNull(view.lookup(".avatar"));
@@ -69,7 +77,7 @@ public class MessageViewTest {
     @Test
     public void theTextIsShownWithItsMarkdown() {
         Message bold = new Message("Read **this**", alice);
-        MessageView view = new MessageView(bold, true, address -> {});
+        MessageView view = new MessageView(bold, true, address -> {}, attachment -> {});
 
         Text boldText = (Text) view.lookup(".md-bold");
         assertEquals("this", boldText.getText());
@@ -78,7 +86,7 @@ public class MessageViewTest {
 
     @Test
     public void aMessageThatContinuesAGroupHasItsTimeForHovering() {
-        MessageView view = new MessageView(message, false, address -> {});
+        MessageView view = new MessageView(message, false, address -> {}, attachment -> {});
 
         assertEquals(MessageTime.timeOnly(message.getTime()), ((Label) view.lookup(".message-hover-time")).getText());
     }
@@ -87,7 +95,7 @@ public class MessageViewTest {
     public void clickingALinkOpensItsAddress() {
         List<String> opened = new ArrayList<>();
         Message withLink = new Message("Read [this](https://chalmers.se)", alice);
-        MessageView view = new MessageView(withLink, true, opened::add);
+        MessageView view = new MessageView(withLink, true, opened::add, attachment -> {});
 
         Text link = (Text) view.lookup(".md-link");
         assertEquals("this", link.getText());
@@ -99,7 +107,7 @@ public class MessageViewTest {
     @Test
     public void onlyTheLeftButtonOpensALink() {
         List<String> opened = new ArrayList<>();
-        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add);
+        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add, attachment -> {});
 
         click(view.lookup(".md-link"), MouseButton.SECONDARY);
 
@@ -109,7 +117,7 @@ public class MessageViewTest {
     @Test
     public void aDoubleClickOpensALinkOnce() {
         List<String> opened = new ArrayList<>();
-        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add);
+        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add, attachment -> {});
         Node link = view.lookup(".md-link");
 
         click(link, MouseButton.PRIMARY, 1);
@@ -121,7 +129,7 @@ public class MessageViewTest {
     @Test
     public void hoveringOnePieceOfALinkMarksTheWholeLink() {
         Message withLink = new Message("[very **important**](https://a.se) text", alice);
-        MessageView view = new MessageView(withLink, true, address -> {});
+        MessageView view = new MessageView(withLink, true, address -> {}, attachment -> {});
         List<Node> pieces = List.copyOf(view.lookupAll(".md-link"));
         assertEquals(2, pieces.size());
 
@@ -138,9 +146,97 @@ public class MessageViewTest {
 
     @Test
     public void textThatIsNotALinkCantBeClicked() {
-        MessageView view = new MessageView(message, true, address -> fail("Nothing should be opened"));
+        MessageView view = new MessageView(message, true, address -> fail("Nothing should be opened"), attachment -> {});
 
         assertNull(view.lookup(".md-link"));
+    }
+
+    // --- files ---
+
+    @Test
+    public void aFileIsShownWithItsNameAndSize() {
+        Message withFile = new Message("Here", alice, List.of(new Attachment("report.pdf", new byte[2048])));
+        MessageView view = new MessageView(withFile, true, address -> {}, attachment -> {});
+
+        assertEquals("report.pdf", ((Label) view.lookup(".attachment-card .attachment-name")).getText());
+        assertEquals("2 KB", ((Label) view.lookup(".attachment-card .attachment-size")).getText());
+        assertNull(view.lookup(".attachment-preview"));
+    }
+
+    @Test
+    public void saveGivesTheFileToTheSaver() {
+        Attachment file = new Attachment("report.pdf", new byte[]{1, 2});
+        List<Attachment> saved = new ArrayList<>();
+        MessageView view = new MessageView(new Message("", alice, List.of(file)), true, address -> {}, saved::add);
+
+        ((Button) view.lookup(".attachment-save")).fire();
+
+        assertEquals(List.of(file), saved);
+    }
+
+    @Test
+    public void aMessageWithOnlyAFileHasNoText() {
+        MessageView view = new MessageView(new Message("", alice, List.of(new Attachment("a.txt", new byte[1]))),
+                true, address -> {}, attachment -> {});
+
+        assertNull(view.lookup(".message-text"));
+        assertNotNull(view.lookup(".attachment-card"));
+    }
+
+    @Test
+    public void everyFileInAMessageIsShown() {
+        Message withFiles = new Message("", alice, List.of(
+                new Attachment("a.pdf", new byte[1]), new Attachment("b.zip", new byte[2])));
+
+        MessageView view = new MessageView(withFiles, true, address -> {}, attachment -> {});
+
+        List<String> names = view.lookupAll(".attachment-card .attachment-name").stream()
+                .map(node -> ((Label) node).getText())
+                .toList();
+        assertEquals(List.of("a.pdf", "b.zip"), names);
+    }
+
+    // Images are saved from a right-click menu later, so they don't get the card.
+    @Test
+    public void anImageIsOnlyAPreview() throws IOException {
+        BufferedImage image = new BufferedImage(4, 3, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+        Message withImage = new Message("", alice, List.of(new Attachment("photo.png", png.toByteArray())));
+
+        MessageView view = new MessageView(withImage, true, address -> {}, attachment -> {});
+
+        assertNotNull(view.lookup(".attachment-preview"));
+        assertNull(view.lookup(".attachment-card"));
+    }
+
+    // A clip the size of the shown image, so only the corners are hidden and the image isn't changed.
+    @Test
+    public void anImageHasRoundedCorners() throws IOException {
+        BufferedImage image = new BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+        MessageView view = new MessageView(new Message("", alice, List.of(new Attachment("photo.png", png.toByteArray()))),
+                true, address -> {}, attachment -> {});
+
+        ImageView preview = (ImageView) view.lookup(".attachment-preview");
+        Rectangle clip = (Rectangle) preview.getClip();
+
+        assertTrue(clip.getArcWidth() > 0);
+        assertEquals(preview.getLayoutBounds().getWidth(), clip.getWidth());
+        assertEquals(preview.getLayoutBounds().getHeight(), clip.getHeight());
+        assertEquals(400, preview.getImage().getWidth());
+    }
+
+    // A file named like an image that isn't one only gets the card, instead of an empty preview.
+    @Test
+    public void aBrokenImageOnlyGetsTheCard() {
+        Message broken = new Message("", alice, List.of(new Attachment("photo.png", new byte[]{1, 2, 3})));
+
+        MessageView view = new MessageView(broken, true, address -> {}, attachment -> {});
+
+        assertNull(view.lookup(".attachment-preview"));
+        assertNotNull(view.lookup(".attachment-card"));
     }
 
     private static void click(Node node, MouseButton button) {

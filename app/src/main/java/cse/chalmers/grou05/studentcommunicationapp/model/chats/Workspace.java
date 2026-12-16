@@ -87,10 +87,49 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
 
     //when removing a profile you have to remove the access as well,
     //otherwise the saved Channels are stuck under a profile that does not exist
+    //the channels are read first, since the profile has no access to look up once it is removed
     @Override
     public void removeProfile(Profile profile) {
+        List<Channel> left = channelAccess.getProfileAccess(profile);
         super.removeProfile(profile);
         channelAccess.removeProfile(profile);
+        for (Channel channel : left) {
+            deleteIfAbandoned(channel);
+        }
+    }
+
+    /**
+     * Removes the profile's access to the channel. If it was the last member of a
+     * private channel, the channel is deleted, since nobody can be invited to it again.
+     * The channel and its chat log are kept so that the content can be read if it is reported.
+     * Leaving a channel the profile has no access to does nothing.
+     *
+     * @throws IllegalArgumentException if the profile or channel is null, or the profile is not in this workspace
+     */
+    public void leaveChannel(Profile profile, Channel channel) throws IllegalArgumentException {
+        boolean wasMember = hasProfileAccess(profile, channel);
+        channelAccess.revokeAccess(profile, channel);
+        if (wasMember) {
+            deleteIfAbandoned(channel);
+        }
+    }
+
+    /**
+     * Tells if the profile is the only one with access to the channel, so that the
+     * controller can warn before a private channel is deleted by leaving it.
+     */
+    public boolean isLastMember(Profile profile, Channel channel) {
+        return hasProfileAccess(profile, channel) && getPermittedProfiles(channel).size() == 1;
+    }
+
+    // Public channels are kept even when empty, since anyone in the workspace can join them again.
+    private void deleteIfAbandoned(Channel channel) {
+        if (!channel.isPublic()
+                && channels.containsChannel(channel.getId())
+                && channels.getStatus(channel.getId()) != ChannelStatus.DELETED
+                && getPermittedProfiles(channel).isEmpty()) {
+            channels.deleteChannel(channel.getId());
+        }
     }
 
     //same thing the other way: channel needs to be removed before profiles that had it saved
@@ -177,9 +216,10 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return channelAccess.canSee(profile, channel);
     }
 
+    // Goes through leaveChannel so that losing access follows the same rules as leaving.
     @Override
     public void revokeAccess(Profile profile, Channel channel) {
-        channelAccess.revokeAccess(profile, channel);
+        leaveChannel(profile, channel);
     }
 
     @Override
