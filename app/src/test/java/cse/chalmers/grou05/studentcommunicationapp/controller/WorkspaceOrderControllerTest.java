@@ -43,7 +43,7 @@ public class WorkspaceOrderControllerTest {
     @Test
     public void newWorkspaceIsShownLast() {
         Workspace added = new Workspace("C");
-
+        model.addWorkspaceToWorkspaces(added);
         model.addWorkspace(added);
 
         assertEquals(List.of(first, second, added), list.workspaces);
