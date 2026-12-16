@@ -85,6 +85,10 @@ public class Model{
         workspaces.addWorkspace(workspace);
     }
 
+    public Workspace createWorkspace(String workspaceName){
+        workspaces.createWorkspace(activeAccount, workspaceName);
+    }
+
     // Only changes the order, the active workspace and channel stay the same.
     public void moveWorkspace(Workspace workspace, int newIndex){
         activeAccount.moveWorkspace(workspace, newIndex);
