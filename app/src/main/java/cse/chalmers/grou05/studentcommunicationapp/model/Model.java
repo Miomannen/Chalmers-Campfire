@@ -26,13 +26,25 @@ public class Model{
 
     // With no other accounts: only the given one is known.
     public Model(Account account){
-        this(account, new AccountDirectory());
+        this(account, new AccountDirectory(), new WorkspaceDirectory(List.of()));
         accounts.addAccount(account);
     }
 
     // accounts is every account in the app, the given one included or not.
+    public Model(Account account, HandlesAccounts accounts, HandlesWorkspaces workspaces){
+        this.workspaces = workspaces;
+
+        activeAccount = account;
+        this.accounts = Objects.requireNonNull(accounts);
+
+        // Starts in the first workspace of the list
+        activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
+        activeChannel = null;
+    }
+
+    // for UserSearchControllerTest
     public Model(Account account, HandlesAccounts accounts){
-        workspaces = new WorkspaceDirectory();
+        this.workspaces = new WorkspaceDirectory();
 
         activeAccount = account;
         this.accounts = Objects.requireNonNull(accounts);
@@ -65,8 +77,12 @@ public class Model{
     }
 
     public void addWorkspace(Workspace workspace){
-        activeAccount.addWorkspace(workspace);
+        workspaces.joinWorkspace(activeAccount, workspace);
         notifyWorkspacesChanged();
+    }
+
+    public void addWorkspaceToWorkspaces(Workspace workspace){
+        workspaces.addWorkspace(workspace);
     }
 
     // Only changes the order, the active workspace and channel stay the same.

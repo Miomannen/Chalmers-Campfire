@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 
 import java.util.*;
 
@@ -9,21 +10,33 @@ public class WorkspaceDirectory implements HandlesWorkspaces{
     Map<String, Workspace> idToWorkspace = new LinkedHashMap<>();
 
 
-    /** Stores all workspaces of the application, and allows the user to search for specific workspaces
-     * Right now also contains placeholder Workspaces that should be removed once a propper database
-     * is implemented. This includes fillDirectory() in constructor.
+    /**
+     * Stores all workspaces of the application, and allows the user to search for specific workspaces
+     * Placeholder constructor that takes the placeholder Workspaces from Main
      * */
-    public WorkspaceDirectory(){
-        // remove after database is implemented
-        fillDirectory();
+    public WorkspaceDirectory(List<Workspace> workspaces){
+        for(Workspace w: workspaces){
+            addWorkspace(w);
+        }
     }
 
+    /**
+     * Stores all workspaces of the application, and allows the user to search for specific workspaces
+     * */
+    public WorkspaceDirectory(){
+    }
+
+    /**
+     * Adds new Workspace to WorkspaceDirectory. Has to be NonNull and not already in WorkspaceDirectory
+     * (Two Workspaces are considered the same if they have the same id)
+     * */
     @Override
     public void addWorkspace(Workspace workspace) {
+        //Implemented as such to mimic ChannelRegistry
         Objects.requireNonNull(workspace, "workspace");
         String id = Objects.requireNonNull(workspace.getId(), "workspace id");
         if (containsWorkspace(id)) {
-            throw new IllegalArgumentException("Channel id is already registered: " + id);
+            throw new IllegalArgumentException("Workspace id is already registered: " + id);
         }
         idToWorkspace.put(id, workspace);
     }
@@ -34,6 +47,20 @@ public class WorkspaceDirectory implements HandlesWorkspaces{
             throw new IllegalArgumentException("No workspace with id: " + workspaceId);
         }
         idToWorkspace.remove(workspaceId);
+    }
+
+    @Override
+    public Workspace createWorkspace(Account creator, String workspaceName) {
+        if(creator == null){
+            throw new IllegalArgumentException("creator is null");
+        }
+        if(workspaceName == null || usedName(workspaceName)){
+            throw new IllegalArgumentException("workspaceName is null or already exists");
+        }
+        Workspace workspace = new Workspace(workspaceName);
+        addWorkspace(workspace);
+        joinWorkspace(creator, workspace);
+        return workspace;
     }
 
     @Override
@@ -59,8 +86,28 @@ public class WorkspaceDirectory implements HandlesWorkspaces{
                 .toList();
     }
 
+    @Override
+    public void joinWorkspace(Account user, Workspace workspace) {
+        if(user == null){
+            throw new IllegalArgumentException("user is null");
+        }
+        if(workspace == null || !containsWorkspace(workspace.getId())){
+            throw new IllegalArgumentException("workspace not in directory or null");
+        }
+        user.addWorkspace(workspace);
+    }
+
     private static String normalize(String name) {
         return name.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean usedName(String name){
+        for(Workspace w : idToWorkspace.values()){
+            if (w.getName().equals(name)){
+                return true;
+            }
+        }
+        return false;
     }
 
 
