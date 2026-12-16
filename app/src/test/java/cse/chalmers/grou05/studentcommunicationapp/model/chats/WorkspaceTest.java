@@ -368,8 +368,7 @@ class WorkspaceTest {
 
         workspace.removeProfile(alice);
 
-        assertThrows(IllegalArgumentException.class,
-                () ->workspace.hasProfileAccess(alice, publicChannel));
+        assertFalse(workspace.hasProfileAccess(alice, publicChannel));
         assertTrue(workspace.getProfileAccess(alice).isEmpty());
     }
 

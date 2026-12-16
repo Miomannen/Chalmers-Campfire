@@ -194,7 +194,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if ((profile == null) || !profile.equals(profiles.getProfile(profile.getId()))) {
+        if ((profile == null) || !profiles.containsProfile(profile.getId())) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);

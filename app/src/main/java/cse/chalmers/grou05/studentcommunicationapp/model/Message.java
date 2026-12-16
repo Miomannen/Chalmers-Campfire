@@ -21,8 +21,6 @@ interface MessageMethods extends HasId{
 }
 
 public final class Message extends AbstractHasId implements MessageMethods, ProfileListener {
-
-
     private final String message;
     private final Profile sender;
     private final LocalDateTime time;
@@ -41,7 +39,7 @@ public final class Message extends AbstractHasId implements MessageMethods, Prof
             throw new IllegalArgumentException("A message needs text or a file");
         }
 
-        this.message = message;
+        this.message = text;
         this.sender = sender;
         this.time = LocalDateTime.now();
         this.attachments = files;

@@ -30,6 +30,7 @@ public class MainAccount extends AbstractHasId implements Account {
     public MainAccount(String id, String name) {
         super(id);
         this.name = name;
+        this.email = "";
     }
 
     // for creating object from database
