@@ -12,6 +12,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
@@ -38,6 +40,7 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
+    HandlesWorkspaces workspaces = new WorkspaceDirectory();
     HandlesAccounts accounts = getPlaceholderAccounts();
     Account placeHolderAccount = accounts.getAccount(LOGGED_IN_ACCOUNT_ID);
 
@@ -66,8 +69,6 @@ public class Main extends Application {
   /**
    * These are STILL all placeholders
    */
-  // Workspaces and their channels, in the order they are shown in the workspace rail.
-  private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
   // The channels only invited members can see. All other channels are public.
   // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
   private static final Set<String> PRIVATE_CHANNELS =
@@ -78,21 +79,7 @@ public class Main extends Application {
   // The only private channel the other people are members of too, so that leaving it doesn't delete it.
   private static final String SHARED_PRIVATE_CHANNEL = "group-5";
 
-  private static Map<String, List<String>> placeholderWorkspaces() {
-    Map<String, List<String>> workspaces = new LinkedHashMap<>();
-    workspaces.put("Chalmers", List.of("announcements", "general", "buy-and-sell", "housing"));
-    workspaces.put("TDA367 Objectoriented Programming Project 2026", List.of("announcements", "general", "questions", "labs", "group-5"));
-    workspaces.put("MVE055 Flervariabelsanalys 2026", List.of("meddelanden", "allmänt", "frågor", "dugga-10-12"));
-    workspaces.put("IT-sektionen", List.of("info", "allmänt", "nyheter", "it25", "mottagningen26", "styrelsen"));
-    workspaces.put("sexIT", List.of("general", "gasque-6-12", "betalningar"));
-    workspaces.put("CFFC", List.of("info", "allmänt", "photo-walks", "darkroom"));
-    workspaces.put("Chalmers Cortège Committee", List.of("info", "allmänt", "dagen-c"));
-    workspaces.put("Chalmers Ballong Corps", List.of("info", "allmänt", "flygning"));
-    workspaces.put("CHARM", List.of("info", "allmänt", "företag", "mässan", "projektgruppen"));
-    workspaces.put("GasqueK", List.of("info", "general"));
-    workspaces.put("Chalmers Studentkår", List.of("info", "motioner", "presidiet"));
-    return workspaces;
-  }
+
 
   // The account that is logged in, John Doe. The others are people to find.
   private static final String LOGGED_IN_ACCOUNT_ID = "1";
@@ -112,7 +99,7 @@ public class Main extends Application {
 
   // All accounts share the same workspaces, so the other people are members of the logged-in account's workspaces.
   private static HandlesAccounts getPlaceholderAccounts(){
-    List<Workspace> workspaces = generatePlaceholderWorkspaces();
+    List<Workspace> workspaces = WorkspaceDirectory.generatePlaceholderWorkspaces();
     HandlesAccounts accounts = new AccountDirectory();
     accounts.addAccount(getPlaceHolderAccount(workspaces));
     int id = 2;
@@ -156,7 +143,7 @@ public class Main extends Application {
     }
     return account;
   }
-
+ /*
   public static List<Workspace> generatePlaceholderWorkspaces(){
     List<Workspace> workspaces = new ArrayList<>();
     int id = 0;
@@ -176,7 +163,7 @@ public class Main extends Application {
       workspace.addChannel(channel);
     }
     return workspace;
-  }
+  }*/
   /////////////////////////////////////////////////////////
 
 }
