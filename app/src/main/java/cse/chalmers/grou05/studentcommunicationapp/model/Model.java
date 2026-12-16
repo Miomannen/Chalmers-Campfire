@@ -5,6 +5,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -19,6 +20,20 @@ public class Model{
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
     private final WorkspaceDirectory workspaces;
 
+
+
+
+    public Model(){
+        workspaces = new WorkspaceDirectory();
+
+        activeAccount = getPlaceHolderAccount();
+
+        // Starts in the first workspace of the list
+        activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
+        activeChannel = null;
+    }
+
+    // For tests
     public Model(Account account){
         workspaces = new WorkspaceDirectory();
 
@@ -138,5 +153,22 @@ public class Model{
         } else {
             throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
         }
+    }
+
+    private  Account getPlaceHolderAccount(){
+        Account account = new MainAccount("1", "John Doe");
+        for(Workspace w : workspaces.getWorkspaces()){
+            account.addWorkspace(w);
+            // Being public doesn't give access, so the placeholder profile has to join the channels.
+            // Private channels can't be joined, so access is given directly, like an invite would.
+            for(Channel c : w.getAllChannels()){
+                if (c.isPublic()) {
+                    w.joinChannel(account.getProfile(w), c);
+                } else {
+                    w.addProfileAccess(account.getProfile(w), c);
+                }
+            }
+        }
+        return account;
     }
 }
