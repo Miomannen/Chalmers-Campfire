@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
@@ -16,8 +17,11 @@ public class Model{
     // The channel that was last open in each workspace, so switching back returns to it.
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
+    private final WorkspaceDirectory workspaces;
 
     public Model(Account account){
+        workspaces = new WorkspaceDirectory();
+
         activeAccount = account;
 
         // Starts in the first workspace of the list

@@ -8,8 +8,14 @@ import java.util.*;
 public class WorkspaceDirectory implements HandlesWorkspaces{
     Map<String, Workspace> idToWorkspace = new LinkedHashMap<>();
 
-    private static void createPlaceHolderWorkspaces(){
 
+    /** Stores all workspaces of the application, and allows the user to search for specific workspaces
+     * Right now also contains placeholder Workspaces that should be removed once a propper database
+     * is implemented. This includes fillDirectory() in constructor.
+     * */
+    public WorkspaceDirectory(){
+        // remove after database is implemented
+        fillDirectory();
     }
 
     @Override
@@ -46,7 +52,7 @@ public class WorkspaceDirectory implements HandlesWorkspaces{
     }
 
     @Override
-    public List<Workspace> searchActiveChannels(String query) {
+    public List<Workspace> searchWorkspaces(String query) {
         String wanted = normalize(Objects.requireNonNull(query, "query"));
         return idToWorkspace.values().stream()
                 .filter(workspace -> normalize(workspace.getName()).contains(wanted))
@@ -57,8 +63,31 @@ public class WorkspaceDirectory implements HandlesWorkspaces{
         return name.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Remove once database is implemented **/
-    private static void placeholderWorkspaces() {
+
+
+
+
+
+
+    /** Remove once database is implemented
+     *
+     * These are all placeholders
+     */
+
+    /***/
+    private void fillDirectory(){
+        for(Workspace w : generatePlaceholderWorkspaces()){
+            this.addWorkspace(w);
+        }
+    }
+    // Workspaces and their channels, in the order they are shown in the workspace rail.
+    private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
+    // The channels only invited members can see. All other channels are public.
+    // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
+    private static final Set<String> PRIVATE_CHANNELS =
+            Set.of("group-5", "styrelsen", "betalningar", "projektgruppen", "presidiet");
+
+    private static Map<String, List<String>> placeholderWorkspaces() {
         Map<String, List<String>> workspaces = new LinkedHashMap<>();
         workspaces.put("Chalmers", List.of("announcements", "general", "buy-and-sell", "housing"));
         workspaces.put("TDA367 Objectoriented Programming Project 2026", List.of("announcements", "general", "questions", "labs", "group-5"));
@@ -71,11 +100,28 @@ public class WorkspaceDirectory implements HandlesWorkspaces{
         workspaces.put("CHARM", List.of("info", "allmänt", "företag", "mässan", "projektgruppen"));
         workspaces.put("GasqueK", List.of("info", "general"));
         workspaces.put("Chalmers Studentkår", List.of("info", "motioner", "presidiet"));
-
-        Workspace workspace;
-        for(String w: workspaces.keySet()){
-            workspace = new Workspace(w, w){}
-        }
-
+        return workspaces;
     }
+
+    public static List<Workspace> generatePlaceholderWorkspaces(){
+        List<Workspace> workspaces = new ArrayList<>();
+        int id = 0;
+        for (Map.Entry<String, List<String>> entry : PLACEHOLDER_WORKSPACES.entrySet()) {
+            workspaces.add(generatePlaceholderWorkspace("" + id, entry.getKey(), entry.getValue()));
+            id++;
+        }
+        return workspaces;
+    }
+
+    public static Workspace generatePlaceholderWorkspace(String id, String name, List<String> channelNames){
+        Workspace workspace = new Workspace(id, name);
+        for (int i = 0; i < channelNames.size(); i++) {
+            // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
+            String channelName = channelNames.get(i);
+            Channel channel = new Channel(id + "-" + i, channelName, !PRIVATE_CHANNELS.contains(channelName));
+            workspace.addChannel(channel);
+        }
+        return workspace;
+    }
+
 }
