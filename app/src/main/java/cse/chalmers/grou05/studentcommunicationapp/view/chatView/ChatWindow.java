@@ -1,48 +1,101 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
-import javafx.geometry.Insets;
-import javafx.scene.layout.Priority;
+import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
+import javafx.css.PseudoClass;
 import javafx.scene.control.Label;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.io.File;
+
+// The chat to the right of the sidebar: the open channel's name, its messages and the box to write in.
 public class ChatWindow extends VBox implements ConversationDisplay {
-    // Shows which workspace and channel is open.
-    private final Label titleLabel = new Label();
+    // Set while a file is dragged over the chat, so it shows that it can be dropped there.
+    private static final PseudoClass DRAG_OVER = PseudoClass.getPseudoClass("drag-over");
+
+    private final ChannelSymbol channelSymbol = new ChannelSymbol();
+    private final Label channelName = new Label();
     private final TextWritingWindow textWritingWindow = new TextWritingWindow();
     private final ChatLogWindow chatLogWindow;
 
     // Depends on the conversation interface, not on a concrete ChatLog or on other views.
-    public ChatWindow(){
-        int spacing = 20;
-
-        this.setPadding(new Insets(20)); // padding ontop of chat-window
-        this.setSpacing(spacing);
+    // linkOpener opens the links in the messages, and saver saves their files.
+    public ChatWindow(LinkOpener linkOpener, AttachmentSaver saver){
+        chatLogWindow = new ChatLogWindow(linkOpener, saver);
+        getStyleClass().add("chat-area");
         this.setMaxHeight(Double.MAX_VALUE);
 
-        chatLogWindow = new ChatLogWindow(null);
-        showNoConversation();
+        channelName.getStyleClass().add("chat-header-title");
+        HBox header = new HBox(channelSymbol, channelName);
+        header.getStyleClass().add("chat-header");
 
-        this.getChildren().addAll(titleLabel, chatLogWindow, textWritingWindow);
         VBox.setVgrow(chatLogWindow, Priority.ALWAYS);
+        this.getChildren().addAll(header, chatLogWindow, textWritingWindow);
+
+        showNoConversation();
+        acceptDroppedFiles();
+    }
+
+    // Files dragged in from another program, e.g. Finder, are picked like with the paperclip.
+    // Only while a channel is open, since there is nowhere to send them otherwise.
+    private void acceptDroppedFiles() {
+        setOnDragOver(event -> {
+            if (canTakeFiles(event)) {
+                event.acceptTransferModes(TransferMode.COPY);
+                pseudoClassStateChanged(DRAG_OVER, true);
+            }
+            event.consume();
+        });
+        setOnDragExited(event -> pseudoClassStateChanged(DRAG_OVER, false));
+        setOnDragDropped(event -> {
+            boolean taken = canTakeFiles(event);
+            if (taken) {
+                textWritingWindow.filesDropped(event.getDragboard().getFiles().stream().map(File::toPath).toList());
+            }
+            pseudoClassStateChanged(DRAG_OVER, false);
+            event.setDropCompleted(taken);
+            event.consume();
+        });
+    }
+
+    private boolean canTakeFiles(DragEvent event) {
+        return event.getDragboard().hasFiles() && !textWritingWindow.isDisabled();
     }
 
     @Override
-    public void showConversation(String title, ObservableConversation conversation) {
-        titleLabel.setText(title);
-        chatLogWindow.showConversation(conversation);
+    public void showConversation(String name, boolean isPrivate, ObservableConversation conversation) {
+        channelSymbol.setVisible(true);
+        channelSymbol.show(isPrivate);
+        channelName.setText(name);
+        chatLogWindow.showConversation(name, isPrivate, conversation);
+        textWritingWindow.showPlaceholder(name, isPrivate);
         textWritingWindow.setDisable(false);
     }
 
     // There is nowhere to send messages, so the input is disabled.
     @Override
     public void showNoConversation() {
-        titleLabel.setText("No channel selected");
-        chatLogWindow.showConversation(null);
+        channelSymbol.setVisible(false);
+        channelName.setText("No channel selected");
+        chatLogWindow.showConversation(null, false, null);
+        textWritingWindow.hidePlaceholder();
         textWritingWindow.setDisable(true);
     }
 
-    public TextWritingWindow getTextWritingWindow() {
+    // Returns false if there is nowhere to write, e.g. no channel is open.
+    public boolean startTyping(String text) {
+        if (textWritingWindow.isDisabled()) {
+            return false;
+        }
+        textWritingWindow.startTyping(text);
+        return true;
+    }
+
+    public MessageInput getMessageInput() {
         return textWritingWindow;
     }
 }

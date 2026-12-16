@@ -1,77 +1,41 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasChannelRegistry;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.UseChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
 
-import java.util.ArrayList;
+
 import java.util.List;
 
-public class Workspace extends AbstractHasIdName implements HandlesProfiles {
+public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
-    private final HandlesChannelAccess channelAccess = new ChannelAccess();
+    private HandlesChannelAccess channelAccess = new ChannelAccess();
+
 
     public Workspace(String name) {
         super(name);
     }
 
-    /** Profile methods  **/
-
-    @Override
-    public void addProfile(Profile profile) {
-        profiles.addProfile(profile);
-        channelAccess.addProfile(profile);
+    // for creating object from database
+    public Workspace(String id, String name) {
+        this(id, name, new ChannelAccess());
     }
 
-    //when removing a profile you have to remove the access as well,
-    //otherwise the saved Channels are stuck under a profile that does not exist
-    @Override
-    public void removeProfile(Profile profile) {
-        profiles.removeProfile(profile);
-        channelAccess.removeProfile(profile);
+    //package-private so that tests can prepare the access
+    Workspace(String id, String name, HandlesChannelAccess channelAccess) {
+        super(id, name);
+
+        this.channelAccess = channelAccess;
     }
 
-    @Override
-    public Profile getProfile(String profileId) {
-        return profiles.getProfile(profileId);
-    }
+    /** ChannelRegistry methods  **/
 
-    @Override
-    public List<Profile> getProfiles() {
-        return profiles.getProfiles();
-    }
-
-    @Override
-    public List<String> getTitles() {
-        return profiles.getTitles();
-    }
-
-    @Override
-    public boolean containsProfile(String profile) {
-        return profiles.containsProfile(profile);
-    }
-
-    @Override
-    public boolean containsTitle(String title) {
-        return profiles.containsTitle(title);
-    }
-
-    /** Channel methods  **/
-
-    public Channel createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees){
-        Channel channel = new Channel(name, isPublic);
-        addChannel(channel);
-        addProfileAccess(creator, channel);
-        for(Profile invitee: invitees){
-            inviteToChannel(creator, invitee, channel);
-        }
-        return channel;
-    }
-
-    private void addChannel(Channel channel) throws IllegalArgumentException{
+    public void addChannel(Channel channel) throws IllegalArgumentException{
         channels.addChannel(channel);
     }
 
@@ -93,10 +57,6 @@ public class Workspace extends AbstractHasIdName implements HandlesProfiles {
         }
     }
 
-    public Channel getChannel(String channelId) {
-        return channels.getChannel(channelId);
-    }
-
     public List<Channel> getAllChannels() {
         return channels.getActiveChannels();
     }
@@ -105,16 +65,106 @@ public class Workspace extends AbstractHasIdName implements HandlesProfiles {
         return channels.getArchivedChannels();
     }
 
+    // The registry matches the names and the access decides what the profile may see.
+    public List<Channel> searchChannels(Profile profile, String query) {
+        return channels.searchActiveChannels(query).stream()
+                .filter(channel -> canSee(profile, channel))
+                .toList();
+    }
+
     public boolean containsChannel(String channelId) {
         return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
     }
 
-    /** Channel access methods **/
+    public Channel getChannel(String channelId) {
+        return channels.getChannel(channelId);
+    }
+
+    /** ProfileRegistry methods  **/
+
+    public void addProfile(Profile profile) {
+        profiles.addProfile(profile);
+        channelAccess.addProfile(profile);
+    }
+
+    //when removing a profile you have to remove the access as well,
+    //otherwise the saved Channels are stuck under a profile that does not exist
+    //the channels are read first, since the profile has no access to look up once it is removed
+    @Override
+    public void removeProfile(Profile profile) {
+        profiles.removeProfile(profile);
+        List<Channel> left = channelAccess.getProfileAccess(profile);
+        channelAccess.removeProfile(profile);
+        for (Channel channel : left) {
+            deleteIfAbandoned(channel);
+        }
+    }
+
+    /**
+     * Removes the profile's access to the channel. If it was the last member of a
+     * private channel, the channel is deleted, since nobody can be invited to it again.
+     * The channel and its chat log are kept so that the content can be read if it is reported.
+     * Leaving a channel the profile has no access to does nothing.
+     *
+     * @throws IllegalArgumentException if the profile or channel is null, or the profile is not in this workspace
+     */
+    public void leaveChannel(Profile profile, Channel channel) throws IllegalArgumentException {
+        boolean wasMember = hasProfileAccess(profile, channel);
+        channelAccess.revokeAccess(profile, channel);
+        if (wasMember) {
+            deleteIfAbandoned(channel);
+        }
+    }
+
+    /**
+     * Tells if the profile is the only one with access to the channel, so that the
+     * controller can warn before a private channel is deleted by leaving it.
+     */
+    public boolean isLastMember(Profile profile, Channel channel) {
+        return hasProfileAccess(profile, channel) && getPermittedProfiles(channel).size() == 1;
+    }
+
+    // Public channels are kept even when empty, since anyone in the workspace can join them again.
+    private void deleteIfAbandoned(Channel channel) {
+        if (!channel.isPublic()
+                && channels.containsChannel(channel.getId())
+                && channels.getStatus(channel.getId()) != ChannelStatus.DELETED
+                && getPermittedProfiles(channel).isEmpty()) {
+            channels.deleteChannel(channel.getId());
+        }
+    }
+
+    public Profile getProfile(String profileId) {
+        return profiles.getProfile(profileId);
+    }
+
+    public List<Profile> getProfiles() {
+        return profiles.getProfiles();
+    }
+
+    public List<String> getTitles() {
+        return profiles.getTitles();
+    }
+
+    public boolean containsProfile(String profile) {
+        return profiles.containsProfile(profile);
+    }
+
+    public boolean containsTitle(String title) {
+        return profiles.containsTitle(title);
+    }
+
+
+    /** ChannelAccess methods  **/
+
+    public List<Channel> getProfileAccess(Profile profile) {
+        return channelAccess.getProfileAccess(profile);
+    }
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
-
-    private void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
+    @Override
+    public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
         } else if (!containsProfile(profile.getId())) {
@@ -124,6 +174,7 @@ public class Workspace extends AbstractHasIdName implements HandlesProfiles {
         }
     }
 
+    @Override
     public void joinChannel(Profile profile, Channel channel) throws IllegalArgumentException {
         if (!containsChannel(channel.getId())) {
             throw new IllegalArgumentException("Channel does not exist in this Workspace");
@@ -131,36 +182,54 @@ public class Workspace extends AbstractHasIdName implements HandlesProfiles {
         channelAccess.joinChannel(profile, channel);
     }
 
+    @Override
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel) {
         channelAccess.inviteToChannel(inviter, invitee, channel);
     }
 
-    public void revokeAccess(Profile profile, Channel channel) {
-        channelAccess.revokeAccess(profile, channel);
-    }
-
-
-    public List<Channel> getProfileAccess(Profile profile) {
-        return channelAccess.getProfileAccess(profile);
-    }
-
+    @Override
     public List<Profile> getPermittedProfiles(Channel channel) {
         return channelAccess.getPermittedProfiles(channel);
     }
 
+    @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if(!containsProfile(profile.getId())){
+        if ((profile == null) || !profiles.containsProfile(profile.getId())) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
     }
 
+    @Override
+    public boolean canSee(Profile profile, Channel channel) {
+        return channelAccess.canSee(profile, channel);
+    }
+
+    // Goes through leaveChannel so that losing access follows the same rules as leaving.
+    @Override
+    public void revokeAccess(Profile profile, Channel channel) {
+        leaveChannel(profile, channel);
+    }
+
+    @Override
+    public boolean isAdmin(Profile profile, Channel channel) {
+        return channelAccess.isAdmin(profile, channel);
+    }
+
+    @Override
+    public void promoteToAdmin(Profile admin, Profile member, Channel channel) {
+        channelAccess.promoteToAdmin(admin, member, channel);
+    }
+
+    @Override
     public boolean canPost(Profile profile, Channel channel){
-        return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
+        return  channelAccess.hasProfileAccess(profile, channel) && (
+                (channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE)
+        );
     }
 
     @Override
     public String toString(){
-        return name;
+        return getName();
     }
 }

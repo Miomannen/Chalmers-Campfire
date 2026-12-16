@@ -1,7 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,23 +12,37 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-public class MainAccount extends AbstractHasIdName implements Account {
+public class MainAccount extends AbstractHasId implements Account {
+    private final String name;
     private String email;
     // LinkedHashMap keeps the order the workspaces were joined in.
-    private final Map<Workspace, Profile> workspaces;
+    private final Map<Workspace, Profile> workspaces = new LinkedHashMap<>();
 
     // Very simple check: something@something.something, no spaces. Good enough to catch typos.
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     public MainAccount(String name) {
-        super(name);
+        this.name = name;
         this.email = "";
-        this.workspaces = new LinkedHashMap<>();
     }
 
+    // for creating object from database
+    public MainAccount(String id, String name) {
+        super(id);
+        this.name = name;
+        this.email = "";
+    }
+
+    // for creating object from database
     public MainAccount(String id, String name, String email) {
-        this(name);
+        super(id);
+        this.name = name;
         setEmail(email);
+    }
+
+
+    public String getName(){
+        return name;
     }
 
     @Override

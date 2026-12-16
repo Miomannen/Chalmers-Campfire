@@ -1,15 +1,21 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class WorkspaceTest {
 
@@ -21,17 +27,18 @@ class WorkspaceTest {
 
     @BeforeEach
     void setUp() {
-        workspace = new Workspace("TDA367");
-        alice = new Profile("Alice");
-        bob = new Profile("Bob");
-        publicChannel = new Channel("general", true);
-        privateChannel = new Channel("secret", false);
+        workspace = new Workspace("w1", "TDA367");
+        alice = new Profile("p1", "Alice");
+        bob = new Profile("p2", "Bob");
+        publicChannel = new Channel("c1", "general", true);
+        privateChannel = new Channel("c2", "secret", false);
     }
 
     // --- basic getters/setters ---
 
     @Test
     void gettersReturnConstructorValues() {
+        assertEquals("w1", workspace.getId());
         assertEquals("TDA367", workspace.getName());
     }
 
@@ -60,8 +67,8 @@ class WorkspaceTest {
     void addedProfileCanBeFoundById() {
         workspace.addProfile(alice);
 
-        assertTrue(workspace.containsProfile(alice.getId()));
-        assertSame(alice, workspace.getProfile(alice.getId()));
+        assertTrue(workspace.containsProfile("p1"));
+        assertSame(alice, workspace.getProfile("p1"));
     }
 
     @Test
@@ -76,16 +83,13 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.addProfile(alice));
     }
 
-    /**
-     * No longer adds Id in constructor
     @Test
     void addingDifferentProfileWithSameIdThrows() {
         workspace.addProfile(alice);
 
         assertThrows(IllegalArgumentException.class,
-                () -> workspace.addProfile(new Profile("Other")));
+                () -> workspace.addProfile(new Profile("p1", "Other")));
     }
-     **/
 
     @Test
     void getProfileThrowsForMissingId() {
@@ -110,10 +114,10 @@ class WorkspaceTest {
 
     @Test
     void addedChannelCanBeFoundById() {
-        Channel channel = workspace.createChannel(alice, "new channel", true, List.of());
+        workspace.addChannel(publicChannel);
 
-        assertTrue(workspace.containsChannel(channel.getId()));
-        assertSame(channel, workspace.getChannel(channel.getId()));
+        assertTrue(workspace.containsChannel("c1"));
+        assertSame(publicChannel, workspace.getChannel("c1"));
     }
 
     @Test
@@ -145,16 +149,13 @@ class WorkspaceTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.addChannel(publicChannel));
     }
 
-/**
- * No longer adds Id in constructor
     @Test
     void addingDifferentChannelWithSameIdThrows() {
         workspace.addChannel(publicChannel);
 
         assertThrows(IllegalArgumentException.class,
-                () -> workspace.addChannel(new Channel("other", false)));
+                () -> workspace.addChannel(new Channel("c1", "other", false)));
     }
- */
 
     @Test
     void getChannelThrowsForMissingId() {
@@ -300,6 +301,18 @@ class WorkspaceTest {
         workspace.addProfileAccess(alice, publicChannel);
 
         assertFalse(workspace.hasProfileAccess(bob, publicChannel));
+    }
+
+    @Test
+    void hasProfileAccessIsFalseForNullProfile() {
+        workspace.addChannel(publicChannel);
+
+        assertFalse(workspace.hasProfileAccess(null, publicChannel));
+    }
+
+    @Test
+    void removingNullProfileThrows() {
+        assertThrows(IllegalArgumentException.class, () -> workspace.removeProfile(null));
     }
 
     // A public channel in the workspace does not by itself give access.
@@ -474,18 +487,208 @@ class WorkspaceTest {
     }
 
     @Test
-    void testHasIdNameInterface(){
-        String firstName = "first";
-        String secondName = "second";
-        Workspace primary = new Workspace(firstName);
-        Workspace other = new Workspace("other");
+    void adminCanPromoteMember() {
+        ChannelAccess access = new ChannelAccess();
+        Workspace workspaceWithAdmin = new Workspace("w2", "Admins", access);
+        workspaceWithAdmin.addProfile(alice);
+        workspaceWithAdmin.addProfile(bob);
+        workspaceWithAdmin.addChannel(publicChannel);
+        workspaceWithAdmin.joinChannel(alice, publicChannel);
+        workspaceWithAdmin.joinChannel(bob, publicChannel);
+        access.addFirstAdmin(alice, publicChannel);
 
-        assertNotNull(primary.getId());
-        assertNotEquals(primary.getId(), other.getId());
-        assertEquals(firstName, primary.getName());
+        workspaceWithAdmin.promoteToAdmin(alice, bob, publicChannel);
 
-        primary.setName(secondName);
-
-        assertEquals(secondName, primary.getName());
+        assertTrue(workspaceWithAdmin.isAdmin(bob, publicChannel));
     }
+
+    @Test
+    void memberCannotPromoteThemselves() {
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.promoteToAdmin(alice, alice, publicChannel));
+        assertFalse(workspace.isAdmin(alice, publicChannel));
+    }
+
+    // --- searching channels ---
+    // The matching is tested in ChannelRegistryTest and the visibility in ChannelAccessTests,
+    // these check that Workspace combines them.
+
+    @Test
+    void searchReturnsMatchingChannelsTheProfileMaySee() {
+        Channel hidden = new Channel("c3", "secret plans", false);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.addChannel(hidden);
+        workspace.addProfileAccess(alice, privateChannel);
+
+        assertEquals(List.of(publicChannel, privateChannel), workspace.searchChannels(alice, ""));
+        assertEquals(List.of(privateChannel), workspace.searchChannels(alice, " SECRET "));
+    }
+
+    @Test
+    void searchSkipsArchivedAndDeletedChannels() {
+        Channel archived = new Channel("c3", "general archive", true);
+        Channel deleted = new Channel("c4", "general old", true);
+        workspace.addProfile(alice);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(archived);
+        workspace.addChannel(deleted);
+
+        workspace.archiveChannel(archived);
+        workspace.removeChannel(deleted);
+
+        assertEquals(List.of(publicChannel), workspace.searchChannels(alice, "general"));
+    }
+
+    @Test
+    void searchFindsNothingForProfileOutsideTheWorkspace() {
+        workspace.addChannel(publicChannel);
+
+        assertTrue(workspace.searchChannels(alice, "").isEmpty());
+    }
+
+    // --- deleting a private channel when its last member leaves ---
+
+    // Alice and Bob are members of the private channel and Alice is also in the public one.
+    private void twoMembersInPrivateChannel() {
+        workspace.addProfile(alice);
+        workspace.addProfile(bob);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.addProfileAccess(alice, publicChannel);
+        workspace.addProfileAccess(alice, privateChannel);
+        workspace.addProfileAccess(bob, privateChannel);
+    }
+
+    private void assertDeleted(Channel channel) {
+        assertFalse(workspace.containsChannel(channel.getId()));
+        assertFalse(workspace.getAllChannels().contains(channel));
+        assertFalse(workspace.getArchivedChannels().contains(channel));
+    }
+
+    @Test
+    void leavingRemovesAccessButKeepsChannelWhileOthersRemain() {
+        twoMembersInPrivateChannel();
+
+        workspace.leaveChannel(alice, privateChannel);
+
+        assertFalse(workspace.hasProfileAccess(alice, privateChannel));
+        assertTrue(workspace.containsChannel(privateChannel.getId()));
+        assertEquals(List.of(bob), workspace.getPermittedProfiles(privateChannel));
+    }
+
+    @Test
+    void lastMemberLeavingDeletesPrivateChannel() {
+        twoMembersInPrivateChannel();
+
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertDeleted(privateChannel);
+    }
+
+    @Test
+    void deletedChannelIsKeptWithItsChatLog() {
+        twoMembersInPrivateChannel();
+        ObservableConversation chatLog = privateChannel.getChatlog();
+
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertSame(privateChannel, workspace.getChannel(privateChannel.getId()));
+        assertSame(chatLog, privateChannel.getChatlog());
+    }
+
+    @Test
+    void nobodyCanAccessDeletedChannel() {
+        twoMembersInPrivateChannel();
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertFalse(workspace.canSee(alice, privateChannel));
+        assertFalse(workspace.canPost(alice, privateChannel));
+        assertTrue(workspace.searchChannels(alice, "secret").isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> workspace.addProfileAccess(alice, privateChannel));
+        assertThrows(IllegalArgumentException.class, () -> workspace.inviteToChannel(bob, alice, privateChannel));
+    }
+
+    @Test
+    void lastMemberLeavingArchivedPrivateChannelDeletesIt() {
+        twoMembersInPrivateChannel();
+        workspace.archiveChannel(privateChannel);
+
+        workspace.leaveChannel(alice, privateChannel);
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertDeleted(privateChannel);
+    }
+
+    @Test
+    void emptyPublicChannelIsNotDeleted() {
+        twoMembersInPrivateChannel();
+
+        workspace.leaveChannel(alice, publicChannel);
+
+        assertTrue(workspace.containsChannel(publicChannel.getId()));
+        assertTrue(workspace.getPermittedProfiles(publicChannel).isEmpty());
+    }
+
+    @Test
+    void leavingWithoutAccessDoesNotDeleteEmptyPrivateChannel() {
+        workspace.addProfile(alice);
+        workspace.addChannel(privateChannel);
+
+        workspace.leaveChannel(alice, privateChannel);
+
+        assertTrue(workspace.containsChannel(privateChannel.getId()));
+    }
+
+    @Test
+    void revokingAccessOfLastMemberDeletesPrivateChannel() {
+        twoMembersInPrivateChannel();
+        workspace.revokeAccess(bob, privateChannel);
+
+        workspace.revokeAccess(alice, privateChannel);
+
+        assertDeleted(privateChannel);
+    }
+
+    @Test
+    void removingLastMemberFromWorkspaceDeletesPrivateChannel() {
+        twoMembersInPrivateChannel();
+        workspace.leaveChannel(bob, privateChannel);
+
+        workspace.removeProfile(alice);
+
+        assertDeleted(privateChannel);
+        assertTrue(workspace.containsChannel(publicChannel.getId()));
+    }
+
+    @Test
+    void removingOneOfTwoMembersFromWorkspaceKeepsPrivateChannel() {
+        twoMembersInPrivateChannel();
+
+        workspace.removeProfile(alice);
+
+        assertTrue(workspace.containsChannel(privateChannel.getId()));
+    }
+
+    @Test
+    void isLastMemberOnlyForTheOnlyMember() {
+        twoMembersInPrivateChannel();
+
+        assertFalse(workspace.isLastMember(alice, privateChannel));
+        assertTrue(workspace.isLastMember(alice, publicChannel));
+        assertFalse(workspace.isLastMember(bob, publicChannel));
+
+        workspace.leaveChannel(bob, privateChannel);
+
+        assertTrue(workspace.isLastMember(alice, privateChannel));
+    }
+
 }

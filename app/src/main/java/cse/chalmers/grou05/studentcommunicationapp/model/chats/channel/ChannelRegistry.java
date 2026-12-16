@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats.channel;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.SearchText;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 
 import java.util.ArrayList;
@@ -62,14 +63,23 @@ public class ChannelRegistry implements HandlesChannels {
     // Reads the names from the channels instead of storing them, so that renames are always included.
     @Override
     public boolean isNameTaken(String name) {
-        String wanted = Objects.requireNonNull(name, "name").trim();
+        String wanted = SearchText.normalize(Objects.requireNonNull(name, "name"));
         for (Entry entry : entries.values()) {
             if (entry.status != ChannelStatus.DELETED
-                    && entry.channel.getName().trim().equalsIgnoreCase(wanted)) {
+                    && SearchText.normalize(entry.channel.getName()).equals(wanted)) {
                 return true;
             }
         }
         return false;
+    }
+
+    // Like isNameTaken it reads the current names, so a renamed channel is found by its new name.
+    @Override
+    public List<Channel> searchActiveChannels(String query) {
+        String wanted = SearchText.normalize(Objects.requireNonNull(query, "query"));
+        return getActiveChannels().stream()
+                .filter(channel -> SearchText.normalize(channel.getName()).contains(wanted))
+                .toList();
     }
 
     private void changeStatus(String channelId, ChannelStatus next) {

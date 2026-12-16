@@ -3,11 +3,13 @@ package cse.chalmers.grou05.studentcommunicationapp.model.hasIdName;
 import java.util.UUID;
 
 public abstract class AbstractHasIdName extends AbstractHasId implements HasIdName {
-    protected String name;
+    private String name;
 
     public AbstractHasIdName(String name){
         this.name = checkName(name);
     }
+
+    // for creating object from database
     public AbstractHasIdName(String id, String name){
         super(id);
         this.name = checkName(name);
@@ -29,7 +31,7 @@ public abstract class AbstractHasIdName extends AbstractHasId implements HasIdNa
     // the way it will be stored.
     public static String checkName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Display name can't be empty");
+            throw new IllegalArgumentException("Name can't be empty");
         }
         return name.strip();
     }

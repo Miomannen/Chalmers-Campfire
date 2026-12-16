@@ -17,6 +17,13 @@ public class Channel extends AbstractHasIdName {
         this.chatlog = new ChatLog();
     }
 
+    // for creating object from database
+    public Channel(String id, String name, boolean isPublic) {
+        super(id, name);
+        this.isPublic = isPublic;
+        chatlog= new ChatLog();
+    }
+
     public boolean isPublic() {
         return this.isPublic;
     }
@@ -36,6 +43,6 @@ public class Channel extends AbstractHasIdName {
 
     @Override
     public String toString() {
-        return name;
+        return getName();
     }
 }

@@ -4,6 +4,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import org.junit.jupiter.api.Test;
@@ -143,6 +144,49 @@ public class ModelTest {
     }
 
     @Test
+    public void searchChannelsFindsVisibleChannelsInTheActiveWorkspace(){
+        Workspace workspace = model.getActiveWorkspace();
+        Channel notJoined = new Channel("n", "Study group", true);
+        Channel privateChannel = new Channel("p", "study secrets", false);
+        workspace.addChannel(notJoined);
+        workspace.addChannel(privateChannel);
+
+        assertEquals(List.of(notJoined), model.searchChannels(" STUDY "));
+
+        workspace.addProfileAccess(model.getActiveProfile(), privateChannel);
+
+        assertEquals(List.of(notJoined, privateChannel), model.searchChannels("study"));
+    }
+
+    @Test
+    public void searchChannelsFollowsTheActiveWorkspace(){
+        Workspace other = model.getWorkspaces().get(1);
+
+        model.selectWorkspace(other);
+
+        assertEquals(other.getAllChannels(), model.searchChannels(""));
+    }
+
+    @Test
+    public void joinChannelGivesTheActiveProfileAccess(){
+        Channel channel = new Channel("t", "test", true);
+        model.getActiveWorkspace().addChannel(channel);
+
+        model.joinChannel(channel);
+
+        assertTrue(model.getAccessibleChannels().contains(channel));
+    }
+
+    @Test
+    public void joiningAPrivateChannelThrows(){
+        Channel channel = new Channel("t", "test", false);
+        model.getActiveWorkspace().addChannel(channel);
+
+        assertThrows(IllegalArgumentException.class, () -> model.joinChannel(channel));
+        assertFalse(model.getAccessibleChannels().contains(channel));
+    }
+
+    @Test
     public void saveProfileSettingsSavesEverything(){
         model.saveProfileSettings(" New name ", "a@example.com", List.of("TA", "Student"));
 
@@ -185,6 +229,39 @@ public class ModelTest {
 
         assertEquals("Account 1", account.getProfile(other).getName());
         assertTrue(account.getProfile(other).getTitles().isEmpty());
+    }
+
+    @Test
+    public void searchAccountsFindsOthersButNeverTheActiveAccount(){
+        Account alice = new MainAccount("2", "Alice Andersson", "alice@example.com");
+        AccountDirectory directory = new AccountDirectory();
+        directory.addAccount(account);
+        directory.addAccount(alice);
+        Model withOthers = new Model(account, directory);
+
+        assertEquals(List.of(alice), withOthers.searchAccounts("a"));
+        assertTrue(withOthers.searchAccounts("account 1").isEmpty());
+    }
+
+    @Test
+    public void withoutADirectoryOnlyTheActiveAccountIsKnown(){
+        assertTrue(model.searchAccounts("").isEmpty());
+    }
+
+    @Test
+    public void sharedWorkspacesAreTheOnesBothAreIn(){
+        Account alice = new MainAccount("2", "Alice");
+        alice.addWorkspace(workspaces.get(2));
+        alice.addWorkspace(workspaces.get(0));
+        alice.addWorkspace(new Workspace("other", "Other"));
+
+        // In the active account's order, not Alice's.
+        assertEquals(List.of(workspaces.get(0), workspaces.get(2)), model.getSharedWorkspaces(alice));
+    }
+
+    @Test
+    public void noSharedWorkspacesGivesAnEmptyList(){
+        assertTrue(model.getSharedWorkspaces(new MainAccount("2", "Alice")).isEmpty());
     }
 
     ////////////////////////////////////////////

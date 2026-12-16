@@ -204,19 +204,4 @@ class MainAccountTest {
         assertThrows(NoSuchElementException.class, () -> account.getProfile(new Workspace("X")));
     }
 
-    @Test
-    void testHasIdNameInterface(){
-        String firstName = "first";
-        String secondName = "second";
-        MainAccount primary = new MainAccount(firstName);
-        MainAccount other = new MainAccount("other");
-
-        assertNotNull(primary.getId());
-        assertNotEquals(primary.getId(), other.getId());
-        assertEquals(firstName, primary.getName());
-
-        primary.setName(secondName);
-
-        assertEquals(secondName, primary.getName());
-    }
 }
