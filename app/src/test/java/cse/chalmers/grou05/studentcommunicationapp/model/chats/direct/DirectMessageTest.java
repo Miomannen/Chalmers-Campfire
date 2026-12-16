@@ -17,9 +17,8 @@ class DirectMessageTest {
     }
 
     @Test
-    void othersAndCopiesWithSameIdAreNotParticipants() {
+    void othersAreNotParticipants() {
         assertFalse(directMessage.isParticipant(new Profile("p3", "Carol")));
-        assertFalse(directMessage.isParticipant(new Profile("p1", "Fake Alice")));
         assertFalse(directMessage.isParticipant(null));
     }
 

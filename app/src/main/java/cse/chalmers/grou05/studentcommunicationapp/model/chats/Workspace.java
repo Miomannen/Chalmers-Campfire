@@ -134,7 +134,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
      * @throws IllegalArgumentException if either profile is not in this workspace, or both are the same profile
      */
     public DirectMessage getOrCreateDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
-        if (!isSameProfile(profile) || !isSameProfile(other)) {
+        if (!isInWorkspace(profile) || !isInWorkspace(other)) {
             throw new IllegalArgumentException("Both profiles must be in this workspace");
         }
         return directMessages.getOrCreate(profile, other);
@@ -142,10 +142,15 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     /** The direct messages the profile takes part in. Empty for a profile that is not in this workspace. */
     public List<DirectMessage> getDirectMessages(Profile profile) {
-        if (!isSameProfile(profile)) {
+        if (!isInWorkspace(profile)) {
             return List.of();
         }
         return directMessages.getDirectMessages(profile);
+    }
+
+    // Profiles are equal when their ids are, and every profile has its own id.
+    private boolean isInWorkspace(Profile profile) {
+        return profile != null && profiles.containsProfile(profile.getId());
     }
 
     // Public channels are kept even when empty, since anyone in the workspace can join them again.
@@ -218,7 +223,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if ((profile == null) || !profiles.containsProfile(profile.getId())) {
+        if (!isInWorkspace(profile)) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);

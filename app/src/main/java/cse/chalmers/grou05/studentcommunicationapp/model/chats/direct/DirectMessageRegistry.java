@@ -22,7 +22,7 @@ public class DirectMessageRegistry {
     public DirectMessage getOrCreate(Profile profile, Profile other) {
         if (profile == null || other == null) {
             throw new IllegalArgumentException("profile is null");
-        } else if (profile == other) {
+        } else if (profile.equals(other)) {
             throw new IllegalArgumentException("Can't start a direct message with yourself");
         }
         for (DirectMessage directMessage : directMessages) {

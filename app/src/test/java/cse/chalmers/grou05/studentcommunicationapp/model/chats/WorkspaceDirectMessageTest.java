@@ -72,7 +72,7 @@ class WorkspaceDirectMessageTest {
     void profileOutsideTheWorkspaceHasNoDirectMessages() {
         workspace.getOrCreateDirectMessage(alice, bob);
 
-        assertTrue(workspace.getDirectMessages(new Profile("p1", "Fake Alice")).isEmpty());
+        assertTrue(workspace.getDirectMessages(new Profile("p4", "Dave")).isEmpty());
         assertTrue(workspace.getDirectMessages(null).isEmpty());
     }
 
@@ -99,11 +99,12 @@ class WorkspaceDirectMessageTest {
         assertThrows(IllegalArgumentException.class, () -> workspace.getOrCreateDirectMessage(alice, null));
     }
 
+    // E.g. a profile loaded again from the database: the same id is the same profile.
     @Test
-    void throwsForACopyWithTheSameId() {
-        Profile fakeBob = new Profile("p2", "Fake Bob");
+    void aProfileWithTheSameIdGetsTheSameDirectMessage() {
+        DirectMessage directMessage = workspace.getOrCreateDirectMessage(alice, bob);
 
-        assertThrows(IllegalArgumentException.class, () -> workspace.getOrCreateDirectMessage(alice, fakeBob));
+        assertSame(directMessage, workspace.getOrCreateDirectMessage(new Profile("p2", "Bob"), alice));
     }
 
     @Test
