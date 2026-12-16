@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -24,6 +26,7 @@ class WorkspaceTest {
     private Profile bob;
     private Channel publicChannel;
     private Channel privateChannel;
+    private static final Account CHANNEL_CREATOR = new MainAccount("2", "Creator");
 
     @BeforeEach
     void setUp() {

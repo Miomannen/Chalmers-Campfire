@@ -35,7 +35,28 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     /** ChannelRegistry methods  **/
 
-    public void addChannel(Channel channel) throws IllegalArgumentException{
+    public Channel createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees){
+        if(!containsProfile(creator.getId())){
+            throw new IllegalArgumentException("Creator not in workspace");
+        }
+        Channel channel = new Channel(name, isPublic);
+        addChannel(channel);
+        addProfileAccess(creator, channel);
+        channelAccess.addFirstAdmin(creator, channel);
+        for(Profile invitee: invitees){
+            if(!containsProfile(invitee.getId())){
+                throw new IllegalArgumentException("Invitee "+ invitee +" not in workspace");
+            }
+            inviteToChannel(creator, invitee, channel);
+        }
+        return channel;
+    }
+
+    public void createChannel(Profile creator, String name, boolean isPublic){
+        createChannel(creator, name, isPublic, List.of());
+    }
+
+    private void addChannel(Channel channel) throws IllegalArgumentException{
         channels.addChannel(channel);
     }
 
@@ -163,8 +184,8 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
-    @Override
-    public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
+
+    private void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
         } else if (!containsProfile(profile.getId())) {

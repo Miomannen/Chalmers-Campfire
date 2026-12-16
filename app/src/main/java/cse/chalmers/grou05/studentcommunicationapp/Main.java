@@ -96,6 +96,7 @@ public class Main extends Application {
 
   // The account that is logged in, John Doe. The others are people to find.
   private static final String LOGGED_IN_ACCOUNT_ID = "1";
+  private static final Account CHANNEL_CREATOR = new MainAccount("2", "Creator");
 
   // Other people, with the workspaces they are members of (by name, from PLACEHOLDER_WORKSPACES).
   private record PlaceholderPerson(String name, String email, List<String> workspaces) {}
@@ -133,7 +134,7 @@ public class Main extends Application {
   private static void giveAccessToSharedPrivateChannel(Account account, Workspace workspace) {
     for (Channel c : workspace.getAllChannels()) {
       if (c.getName().equals(SHARED_PRIVATE_CHANNEL)) {
-        workspace.addProfileAccess(account.getProfile(workspace), c);
+        workspace.inviteToChannel(CHANNEL_CREATOR.getProfile(workspace),account.getProfile(workspace), c);
       }
     }
   }
@@ -150,7 +151,7 @@ public class Main extends Application {
         } else if (c.isPublic()) {
           w.joinChannel(account.getProfile(w), c);
         } else {
-          w.addProfileAccess(account.getProfile(w), c);
+          w.inviteToChannel(CHANNEL_CREATOR.getProfile(w), account.getProfile(w), c);
         }
       }
     }
@@ -169,11 +170,11 @@ public class Main extends Application {
 
   public static Workspace generatePlaceholderWorkspace(String id, String name, List<String> channelNames){
     Workspace workspace = new Workspace(id, name);
+    CHANNEL_CREATOR.addWorkspace(workspace);
     for (int i = 0; i < channelNames.size(); i++) {
       // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
       String channelName = channelNames.get(i);
-      Channel channel = new Channel(id + "-" + i, channelName, !PRIVATE_CHANNELS.contains(channelName));
-      workspace.addChannel(channel);
+      workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), channelName, !PRIVATE_CHANNELS.contains(channelName));
     }
     return workspace;
   }
