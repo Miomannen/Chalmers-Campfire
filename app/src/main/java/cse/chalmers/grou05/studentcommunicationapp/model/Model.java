@@ -6,6 +6,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -13,6 +15,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Model{
     private Account activeAccount;
+    // Every account in the app, so that other people can be found.
+    private final HandlesAccounts accounts;
     private Workspace activeWorkspace;
     private Channel activeChannel;
     // The channel that was last open in each workspace, so switching back returns to it.
@@ -26,6 +30,7 @@ public class Model{
     public Model(){
         workspaces = new WorkspaceDirectory();
 
+    // With no other accounts: only the given one is known.
         activeAccount = getPlaceHolderAccount();
 
         // Starts in the first workspace of the list
@@ -35,9 +40,16 @@ public class Model{
 
     // For tests
     public Model(Account account){
+        this(account, new AccountDirectory());
+        accounts.addAccount(account);
+    }
+
+    // accounts is every account in the app, the given one included or not.
+    public Model(Account account, HandlesAccounts accounts){
         workspaces = new WorkspaceDirectory();
 
         activeAccount = account;
+        this.accounts = Objects.requireNonNull(accounts);
 
         // Starts in the first workspace of the list
         activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
@@ -93,6 +105,19 @@ public class Model{
         return activeAccount;
     }
 
+    // Other people whose name or email contains the query. The active account is never in the results.
+    public List<Account> searchAccounts(String query){
+        return accounts.searchAccounts(query, activeAccount);
+    }
+
+    // The active account's workspaces that the other account is also a member of, in the active account's order.
+    public List<Workspace> getSharedWorkspaces(Account other){
+        Set<Workspace> theirs = other.getAllWorkspaces().keySet();
+        return getWorkspaces().stream()
+                .filter(theirs::contains)
+                .toList();
+    }
+
     // The account's profile in the active workspace. Read it when it's needed instead of storing it,
     // since it changes when the workspace does.
     public Profile getActiveProfile(){
@@ -136,6 +161,28 @@ public class Model{
     // The channels in the active workspace the active profile may see and whose name contains the query.
     public List<Channel> searchChannels(String query){
         return activeWorkspace.searchChannels(getActiveProfile(), query);
+    }
+
+    // Joins a public channel in the active workspace. Workspace and ChannelAccess check the rules,
+    // e.g. that private channels need an invite.
+    public void joinChannel(Channel channel){
+        activeWorkspace.joinChannel(getActiveProfile(), channel);
+    }
+
+    /**
+     * Leaves a channel in the active workspace. If it was the open channel, no channel is open afterwards.
+     * The workspace deletes a private channel when its last member leaves.
+     */
+    public void leaveChannel(Channel channel){
+        activeWorkspace.leaveChannel(getActiveProfile(), channel);
+        if (channel == activeChannel) {
+            activeChannel = null;
+        }
+    }
+
+    /** Tells if the active profile is the only member left in the channel. */
+    public boolean isLastMember(Channel channel){
+        return activeWorkspace.isLastMember(getActiveProfile(), channel);
     }
 
     // The last open channel in the active workspace. Empty if none has been open or the access is gone.
