@@ -26,7 +26,7 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
 
     @Override
     public void removeProfile(Profile profile){
-        if (isSameProfile(profile)) {
+        if ((profile != null) && profile.equals(profiles.get(profile.getId()))) {
             profiles.remove(profile.getId());
         } else {
             throw new IllegalArgumentException("Profile does not exist in this Workspace");
@@ -43,12 +43,23 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
         return List.copyOf(profiles.values());
     }
 
-    /**
-     * Checks that the given profile is the same object that is stored in this
-     * workspace, not just a profile with the same id.
-     */
-    protected boolean isSameProfile(Profile profile) {
-        return profile != null && profiles.get(profile.getId()) == profile;
+    @Override
+    public boolean containsTitle(String title) {
+        for(Profile p : profiles.values()){
+            if(p.getTitles().contains(title)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public List<String> getTitles() {
+        Set<String> titles = new HashSet<>();
+        for(Profile p : profiles.values()){
+            titles.addAll(p.getTitles());
+        }
+        return new ArrayList<>(titles);
     }
 
 }

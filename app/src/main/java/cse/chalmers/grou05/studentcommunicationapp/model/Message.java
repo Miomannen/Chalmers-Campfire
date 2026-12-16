@@ -1,25 +1,26 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.HasId;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
 
-interface MessageMethods {
+import java.util.List;
+
+
+interface MessageMethods extends HasId{
     // A message contains id, text body, sender, time and a list of files.
     // The text or the list can be empty, but not both.
-    String getId();
     String getText();
     Profile getSender();
     LocalDateTime getTime();
     List<Attachment> getAttachments();
 }
 
-public final class Message implements MessageMethods, ProfileListener {
-
-    private final String id;
+public final class Message extends AbstractHasId implements MessageMethods, ProfileListener {
     private final String message;
     private final Profile sender;
     private final LocalDateTime time;
@@ -37,18 +38,12 @@ public final class Message implements MessageMethods, ProfileListener {
         if (text.isBlank() && files.isEmpty()) {
             throw new IllegalArgumentException("A message needs text or a file");
         }
-        // UUID så att varje meddelande har ett unikt id, även om två har samma text.
-        this.id = UUID.randomUUID().toString();
+
         this.message = text;
         this.sender = sender;
         this.time = LocalDateTime.now();
         this.attachments = files;
         sender.addListener(this);
-    }
-
-    @Override
-    public String getId() {
-        return this.id;
     }
 
     @Override

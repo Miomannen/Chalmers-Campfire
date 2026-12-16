@@ -1,37 +1,60 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasChannelRegistry;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.UseChannelAccess;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.AbstractHandlesProfiles;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
 
-import java.util.ArrayList;
+
 import java.util.List;
 
-public class Workspace extends AbstractHandlesProfiles implements HandlesChannelAccess {
-    private final String id;
-    private String name;
-
-    private final List<String> allTitles = new ArrayList<>();
+public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
+    private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
 
+
+    public Workspace(String name) {
+        super(name);
+    }
+
+    // for creating object from database
     public Workspace(String id, String name) {
         this(id, name, new ChannelAccess());
     }
 
     //package-private so that tests can prepare the access
     Workspace(String id, String name, HandlesChannelAccess channelAccess) {
-        this.id = id;
-        this.name = name;
+        super(id, name);
+
         this.channelAccess = channelAccess;
     }
 
-    public String getId() {
-        return this.id;
+    /** ChannelRegistry methods  **/
+
+    public void addChannel(Channel channel) throws IllegalArgumentException{
+        channels.addChannel(channel);
     }
 
-    public String getName() {
-        return this.name;
+    //same thing the other way: channel needs to be removed before profiles that had it saved
+    public void removeChannel(Channel channel) throws IllegalArgumentException {
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
+        } else {
+            channels.deleteChannel(channel.getId());
+            channelAccess.removeChannel(channel);
+        }
+    }
+
+    public void archiveChannel(Channel channel) throws IllegalArgumentException {
+        if(!channels.containsChannel(channel.getId())){
+            throw new IllegalArgumentException("Channel not in workspace");
+        } else {
+            channels.archiveChannel(channel.getId());
+        }
     }
 
     public List<Channel> getAllChannels() {
@@ -49,20 +72,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
                 .toList();
     }
 
-    public void setName(String newName) {
-        this.name = newName;
-    }
-
-    public boolean containsTitle(String title) {
-        return allTitles.contains(title);
-    }
-
-    public List<String> getTitles() {
-        return List.copyOf(allTitles);
-    }
-
     public boolean containsChannel(String channelId) {
-
         return channels.containsChannel(channelId) && channels.getStatus(channelId) == ChannelStatus.ACTIVE;
     }
 
@@ -70,17 +80,10 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return channels.getChannel(channelId);
     }
 
-    public void addChannel(Channel channel) throws IllegalArgumentException{
-        channels.addChannel(channel);
-    }
+    /** ProfileRegistry methods  **/
 
-    public boolean canPost(Profile profile, Channel channel){
-        return  channelAccess.hasProfileAccess(profile, channel) && ((channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE));
-    }
-
-    @Override
     public void addProfile(Profile profile) {
-        super.addProfile(profile);
+        profiles.addProfile(profile);
         channelAccess.addProfile(profile);
     }
 
@@ -89,8 +92,8 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     //the channels are read first, since the profile has no access to look up once it is removed
     @Override
     public void removeProfile(Profile profile) {
+        profiles.removeProfile(profile);
         List<Channel> left = channelAccess.getProfileAccess(profile);
-        super.removeProfile(profile);
         channelAccess.removeProfile(profile);
         for (Channel channel : left) {
             deleteIfAbandoned(channel);
@@ -131,25 +134,29 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         }
     }
 
-    //same thing the other way: channel needs to be removed before profiles that had it saved
-    public void removeChannel(Channel channel) throws IllegalArgumentException {
-        if(!channels.containsChannel(channel.getId())){
-            throw new IllegalArgumentException("Channel not in workspace");
-        } else {
-            channels.deleteChannel(channel.getId());
-            channelAccess.removeChannel(channel);
-        }
+    public Profile getProfile(String profileId) {
+        return profiles.getProfile(profileId);
     }
 
-    public void archiveChannel(Channel channel) throws IllegalArgumentException {
-        if(!channels.containsChannel(channel.getId())){
-            throw new IllegalArgumentException("Channel not in workspace");
-        } else {
-            channels.archiveChannel(channel.getId());
-        }
+    public List<Profile> getProfiles() {
+        return profiles.getProfiles();
     }
 
-    @Override
+    public List<String> getTitles() {
+        return profiles.getTitles();
+    }
+
+    public boolean containsProfile(String profile) {
+        return profiles.containsProfile(profile);
+    }
+
+    public boolean containsTitle(String title) {
+        return profiles.containsTitle(title);
+    }
+
+
+    /** ChannelAccess methods  **/
+
     public List<Channel> getProfileAccess(Profile profile) {
         return channelAccess.getProfileAccess(profile);
     }
@@ -187,7 +194,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if (!isSameProfile(profile)) {
+        if ((profile == null) || !profiles.containsProfile(profile.getId())) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
@@ -215,7 +222,14 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
     }
 
     @Override
+    public boolean canPost(Profile profile, Channel channel){
+        return  channelAccess.hasProfileAccess(profile, channel) && (
+                (channels.getStatus(channel.getId()) == ChannelStatus.ACTIVE)
+        );
+    }
+
+    @Override
     public String toString(){
-        return name;
+        return getName();
     }
 }
