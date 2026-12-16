@@ -82,6 +82,17 @@ class ProfileTest {
     }
 
     @Test
+    void setTitlesTellsListeners() {
+        Profile profile = new Profile("1", "Alice");
+        int[] updates = {0};
+        profile.addListener(() -> updates[0]++);
+
+        profile.setTitles(List.of("TA"));
+
+        assertEquals(1, updates[0]);
+    }
+
+    @Test
     void setTitlesWithDuplicateOrEmptyChangesNothing() {
         Profile profile = new Profile("1", "Alice");
         profile.addTitle("TA");

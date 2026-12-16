@@ -65,6 +65,7 @@ public class Profile implements HasProfileListeners {
         List<String> checked = checkTitles(newTitles);
         titles.clear();
         titles.addAll(checked);
+        updateListeners();
     }
 
     // The check*-methods are public so that several changes can be checked before any of them is made

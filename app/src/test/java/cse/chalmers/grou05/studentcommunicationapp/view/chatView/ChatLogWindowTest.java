@@ -9,6 +9,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.input.MouseButton;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,7 +30,7 @@ public class ChatLogWindowTest {
         JavaFxTest.start();
     }
 
-    private final ChatLogWindow window = new ChatLogWindow(address -> {}, attachment -> {});
+    private final ChatLogWindow window = new ChatLogWindow(address -> {}, attachment -> {}, profile -> {});
     private final ChatLog chatLog = new ChatLog();
     private final Profile alice = new Profile("a", "Alice");
     private final Profile bob = new Profile("b", "Bob");
@@ -38,6 +40,32 @@ public class ChatLogWindowTest {
     }
     
     
+
+    @Test
+    public void aChangedNameShowsUpInTheSendersMessages() {
+        chatLog.addMessage(new Message("Hi", alice));
+        window.showConversation("general", false, chatLog);
+        window.applyCss();
+        window.layout();
+
+        alice.setName("Alice A");
+        window.layout();
+
+        assertEquals("Alice A", ((Label) window.lookup(".message-sender")).getText());
+    }
+
+    @Test
+    public void eachSenderIsFollowedOnceAndNoLongerWhenAnotherConversationIsShown() {
+        chatLog.addMessage(new Message("Hi", alice));
+        chatLog.addMessage(new Message("Again", alice));
+        chatLog.addMessage(new Message("Yes", bob));
+        window.showConversation("general", false, chatLog);
+        assertEquals(Set.of(alice, bob), window.followedSenders());
+
+        window.showConversation("random", false, new ChatLog());
+
+        assertTrue(window.followedSenders().isEmpty());
+    }
 
     @Test
     public void messagesInARowFromTheSameSenderAreOneGroup() {
