@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveChannelController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveWorkspaceController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
@@ -59,6 +60,7 @@ public class Main extends Application {
     new LeaveChannelController(model, view.getChannelLeaveDisplay(), view.getChannelListDisplay());
     new UserSearchController(model, view.getUserSearchDisplay());
     new WorkspaceSearchController(model, view.getWorkspaceSearchDisplay(), view.getWorkspaceSelectDisplay());
+    new LeaveWorkspaceController(model, view.getWorkspaceLeaveDisplay(), view.getWorkspaceSelectDisplay());
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);

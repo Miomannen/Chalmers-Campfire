@@ -1294,16 +1294,22 @@ Also mega AI because what is going on with -fx-shape */
     -fx-text-fill: #1b2026;
 }
 
-/* Something that can't easily be undone, like leaving a channel: red, and filled red on hover. */
+/* Something that can't easily be undone, like leaving a channel: red, and filled red on hover.
+   :hover and not :focused, since the item keeps the focus after the mouse has left it.
+   The focus is cleared, so the default focus color isn't shown either. */
 .app-menu .menu-item.danger-item .label {
     -fx-text-fill: #c5221f;
 }
 
 .app-menu .menu-item.danger-item:focused {
+    -fx-background-color: transparent;
+}
+
+.app-menu .menu-item.danger-item:hover {
     -fx-background-color: #c5221f;
 }
 
-.app-menu .menu-item.danger-item:focused .label {
+.app-menu .menu-item.danger-item:hover .label {
     -fx-text-fill: white;
 }
 

@@ -264,6 +264,65 @@ public class ModelTest {
         assertTrue(model.getSharedWorkspaces(new MainAccount("2", "Alice")).isEmpty());
     }
 
+    // --- leaving workspaces ---
+
+    @Test
+    public void leavingAWorkspaceRemovesItAndTellsTheListeners(){
+        List<List<Workspace>> told = new ArrayList<>();
+        model.addWorkspacesListener(told::add);
+        Profile profile = account.getProfile(workspaces.get(1));
+
+        model.leaveWorkspace(workspaces.get(1));
+
+        assertEquals(List.of(workspaces.get(0), workspaces.get(2)), model.getWorkspaces());
+        assertEquals(List.of(model.getWorkspaces()), told);
+        assertFalse(workspaces.get(1).containsProfile(profile.getId()));
+    }
+
+    @Test
+    public void leavingAnotherWorkspaceKeepsTheActiveOne(){
+        Workspace active = model.getActiveWorkspace();
+
+        model.leaveWorkspace(workspaces.get(2));
+
+        assertSame(active, model.getActiveWorkspace());
+    }
+
+    @Test
+    public void leavingTheActiveWorkspaceSelectsTheFirstRemaining(){
+        model.selectWorkspace(workspaces.get(0));
+        model.joinChannel(workspaces.get(0).getAllChannels().getFirst());
+        model.selectChannel(workspaces.get(0).getAllChannels().getFirst());
+
+        model.leaveWorkspace(workspaces.get(0));
+
+        assertSame(workspaces.get(1), model.getActiveWorkspace());
+        assertNull(model.getActiveChannel());
+    }
+
+    @Test
+    public void theLastWorkspaceCanNotBeLeft(){
+        model.leaveWorkspace(workspaces.get(0));
+        model.leaveWorkspace(workspaces.get(1));
+
+        assertFalse(model.canLeaveWorkspace());
+        assertThrows(IllegalStateException.class, () -> model.leaveWorkspace(workspaces.get(2)));
+        assertEquals(List.of(workspaces.get(2)), model.getWorkspaces());
+        assertSame(workspaces.get(2), model.getActiveWorkspace());
+    }
+
+    @Test
+    public void aWorkspaceCanBeLeftWhileThereAreOthers(){
+        assertTrue(model.canLeaveWorkspace());
+    }
+
+    @Test
+    public void leavingAWorkspaceYouAreNotInThrows(){
+        assertThrows(IllegalArgumentException.class, () -> model.leaveWorkspace(new Workspace("Other")));
+        assertThrows(IllegalArgumentException.class, () -> model.leaveWorkspace(null));
+        assertEquals(workspaces, model.getWorkspaces());
+    }
+
     ////////////////////////////////////////////
 
     private void createAccount(){

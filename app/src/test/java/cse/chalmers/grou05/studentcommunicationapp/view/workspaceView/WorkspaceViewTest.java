@@ -3,12 +3,16 @@ package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,13 +27,21 @@ public class WorkspaceViewTest {
     private final Workspace a = new Workspace("a", "A");
     private final Workspace b = new Workspace("b", "B");
     private final Workspace c = new Workspace("c", "C");
-    private final WorkspaceView view = new WorkspaceView(List.of(a, b, c));
+    private final List<String> asked = new ArrayList<>();
+    private Runnable confirm;
+    // Remembers the question instead of showing it, so a test can confirm it.
+    private final WorkspaceView view = new WorkspaceView(List.of(a, b, c), (title, text, confirmText, onConfirm) -> {
+        asked.add(((Label) title).getText());
+        confirm = onConfirm;
+    });
+    private final List<Workspace> left = new ArrayList<>();
     private Workspace chosen;
 
     public WorkspaceViewTest() {
         new Scene(view);
         view.applyCss();
         view.addListener(workspace -> chosen = workspace);
+        view.setOnLeave(left::add);
     }
 
     @Test
@@ -72,9 +84,51 @@ public class WorkspaceViewTest {
 
     @Test
     public void anEmptyListDoesNothing() {
-        WorkspaceView empty = new WorkspaceView(List.of());
+        WorkspaceView empty = new WorkspaceView(List.of(), (title, text, confirmText, onConfirm) -> {});
 
         assertDoesNotThrow(() -> empty.selectRelative(1));
+    }
+
+    // --- leaving ---
+
+    @Test
+    public void leaveInTheMenuReportsTheWorkspace() {
+        leaveItem(1).fire();
+
+        assertEquals(List.of(b), left);
+    }
+
+    @Test
+    public void leaveCanBeTurnedOff() {
+        view.setLeaveEnabled(false);
+        assertTrue(leaveItem(0).isDisable());
+
+        view.setLeaveEnabled(true);
+        assertFalse(leaveItem(0).isDisable());
+    }
+
+    @Test
+    public void confirmingNamesTheWorkspaceAndOnlyLeavesWhenConfirmed() {
+        List<String> done = new ArrayList<>();
+
+        view.confirmLeave("TDA367", () -> done.add("left"));
+
+        assertEquals(List.of("Leave TDA367?"), asked);
+        assertTrue(done.isEmpty());
+        confirm.run();
+        assertEquals(List.of("left"), done);
+    }
+
+    // The menu item of the workspace icon at the given row.
+    // The view is given a size, otherwise the list has no room for any cells.
+    private MenuItem leaveItem(int row) {
+        view.resize(72, 400);
+        view.layout();
+        ListCell<?> cell = view.lookupAll(".workspace-cell").stream()
+                .map(node -> (ListCell<?>) node)
+                .filter(c -> c.getIndex() == row && !c.isEmpty())
+                .findFirst().orElseThrow();
+        return cell.getContextMenu().getItems().getFirst();
     }
 
     private void pressOnList(KeyCode key) {

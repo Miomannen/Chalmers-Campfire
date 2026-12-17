@@ -17,6 +17,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceLeaveDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSearchView;
@@ -48,7 +49,7 @@ public class View extends StackPane {
     // The model is only read for what to show first. After that the controllers update the views.
     // linkOpener opens the links in messages, e.g. in the web browser.
     public View(Model model, LinkOpener linkOpener){
-        workspaceView = new WorkspaceView(model.getWorkspaces());
+        workspaceView = new WorkspaceView(model.getWorkspaces(), this::confirm);
         channelView = new ChannelView(model.getAccessibleChannels(), this::confirm);
         // Empty until ChannelController opens the selected channel.
         chatView = new ChatWindow(linkOpener, new AttachmentSaveDialog(this));
@@ -136,6 +137,9 @@ public class View extends StackPane {
 
     // Returns the workspace rail as only the part that selects a workspace.
     public WorkspaceSelectDisplay getWorkspaceSelectDisplay(){return workspaceView;}
+
+    // Returns the workspace rail as only the part that handles leaving a workspace.
+    public WorkspaceLeaveDisplay getWorkspaceLeaveDisplay(){return workspaceView;}
 
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);
