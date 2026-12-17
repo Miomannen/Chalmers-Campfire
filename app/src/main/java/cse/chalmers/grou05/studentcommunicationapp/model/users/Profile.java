@@ -64,6 +64,7 @@ public class Profile extends AbstractHasIdName implements HasProfileListeners {
         List<String> checked = checkTitles(newTitles);
         titles.clear();
         titles.addAll(checked);
+        updateListeners();
     }
 
     public static List<String> checkTitles(List<String> titles) {

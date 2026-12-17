@@ -44,7 +44,7 @@ public class MessageViewTest {
 
     @Test
     public void theFirstMessageOfAGroupShowsWhoSentItAndWhen() {
-        MessageView view = new MessageView(message, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(message, true, address -> {}, attachment -> {}, profile -> {});
 
         assertTrue(view.getStyleClass().contains("first-in-group"));
         assertEquals("AA", ((Label) view.lookup(".avatar")).getText());
@@ -55,7 +55,7 @@ public class MessageViewTest {
 
     @Test
     public void everyTitleGetsABadge() {
-        MessageView view = new MessageView(message, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(message, true, address -> {}, attachment -> {}, profile -> {});
 
         List<String> badges = view.lookupAll(".title-badge").stream()
                 .map(node -> ((Label) node).getText())
@@ -65,7 +65,7 @@ public class MessageViewTest {
 
     @Test
     public void aMessageThatContinuesAGroupOnlyShowsTheText() {
-        MessageView view = new MessageView(message, false, address -> {}, attachment -> {});
+        MessageView view = new MessageView(message, false, address -> {}, attachment -> {}, profile -> {});
 
         assertFalse(view.getStyleClass().contains("first-in-group"));
         assertNull(view.lookup(".avatar"));
@@ -77,7 +77,7 @@ public class MessageViewTest {
     @Test
     public void theTextIsShownWithItsMarkdown() {
         Message bold = new Message("Read **this**", alice);
-        MessageView view = new MessageView(bold, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(bold, true, address -> {}, attachment -> {}, profile -> {});
 
         Text boldText = (Text) view.lookup(".md-bold");
         assertEquals("this", boldText.getText());
@@ -86,7 +86,7 @@ public class MessageViewTest {
 
     @Test
     public void aMessageThatContinuesAGroupHasItsTimeForHovering() {
-        MessageView view = new MessageView(message, false, address -> {}, attachment -> {});
+        MessageView view = new MessageView(message, false, address -> {}, attachment -> {}, profile -> {});
 
         assertEquals(MessageTime.timeOnly(message.getTime()), ((Label) view.lookup(".message-hover-time")).getText());
     }
@@ -95,7 +95,7 @@ public class MessageViewTest {
     public void clickingALinkOpensItsAddress() {
         List<String> opened = new ArrayList<>();
         Message withLink = new Message("Read [this](https://chalmers.se)", alice);
-        MessageView view = new MessageView(withLink, true, opened::add, attachment -> {});
+        MessageView view = new MessageView(withLink, true, opened::add, attachment -> {}, profile -> {});
 
         Text link = (Text) view.lookup(".md-link");
         assertEquals("this", link.getText());
@@ -107,7 +107,7 @@ public class MessageViewTest {
     @Test
     public void onlyTheLeftButtonOpensALink() {
         List<String> opened = new ArrayList<>();
-        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add, attachment -> {});
+        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add, attachment -> {}, profile -> {});
 
         click(view.lookup(".md-link"), MouseButton.SECONDARY);
 
@@ -117,7 +117,7 @@ public class MessageViewTest {
     @Test
     public void aDoubleClickOpensALinkOnce() {
         List<String> opened = new ArrayList<>();
-        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add, attachment -> {});
+        MessageView view = new MessageView(new Message("www.chalmers.se", alice), true, opened::add, attachment -> {}, profile -> {});
         Node link = view.lookup(".md-link");
 
         click(link, MouseButton.PRIMARY, 1);
@@ -129,7 +129,7 @@ public class MessageViewTest {
     @Test
     public void hoveringOnePieceOfALinkMarksTheWholeLink() {
         Message withLink = new Message("[very **important**](https://a.se) text", alice);
-        MessageView view = new MessageView(withLink, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(withLink, true, address -> {}, attachment -> {}, profile -> {});
         List<Node> pieces = List.copyOf(view.lookupAll(".md-link"));
         assertEquals(2, pieces.size());
 
@@ -146,7 +146,7 @@ public class MessageViewTest {
 
     @Test
     public void textThatIsNotALinkCantBeClicked() {
-        MessageView view = new MessageView(message, true, address -> fail("Nothing should be opened"), attachment -> {});
+        MessageView view = new MessageView(message, true, address -> fail("Nothing should be opened"), attachment -> {}, profile -> {});
 
         assertNull(view.lookup(".md-link"));
     }
@@ -156,7 +156,7 @@ public class MessageViewTest {
     @Test
     public void aFileIsShownWithItsNameAndSize() {
         Message withFile = new Message("Here", alice, List.of(new Attachment("report.pdf", new byte[2048])));
-        MessageView view = new MessageView(withFile, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(withFile, true, address -> {}, attachment -> {}, profile -> {});
 
         assertEquals("report.pdf", ((Label) view.lookup(".attachment-card .attachment-name")).getText());
         assertEquals("2 KB", ((Label) view.lookup(".attachment-card .attachment-size")).getText());
@@ -167,7 +167,7 @@ public class MessageViewTest {
     public void saveGivesTheFileToTheSaver() {
         Attachment file = new Attachment("report.pdf", new byte[]{1, 2});
         List<Attachment> saved = new ArrayList<>();
-        MessageView view = new MessageView(new Message("", alice, List.of(file)), true, address -> {}, saved::add);
+        MessageView view = new MessageView(new Message("", alice, List.of(file)), true, address -> {}, saved::add, profile -> {});
 
         ((Button) view.lookup(".attachment-save")).fire();
 
@@ -177,7 +177,7 @@ public class MessageViewTest {
     @Test
     public void aMessageWithOnlyAFileHasNoText() {
         MessageView view = new MessageView(new Message("", alice, List.of(new Attachment("a.txt", new byte[1]))),
-                true, address -> {}, attachment -> {});
+                true, address -> {}, attachment -> {}, profile -> {});
 
         assertNull(view.lookup(".message-text"));
         assertNotNull(view.lookup(".attachment-card"));
@@ -188,7 +188,7 @@ public class MessageViewTest {
         Message withFiles = new Message("", alice, List.of(
                 new Attachment("a.pdf", new byte[1]), new Attachment("b.zip", new byte[2])));
 
-        MessageView view = new MessageView(withFiles, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(withFiles, true, address -> {}, attachment -> {}, profile -> {});
 
         List<String> names = view.lookupAll(".attachment-card .attachment-name").stream()
                 .map(node -> ((Label) node).getText())
@@ -204,7 +204,7 @@ public class MessageViewTest {
         ImageIO.write(image, "png", png);
         Message withImage = new Message("", alice, List.of(new Attachment("photo.png", png.toByteArray())));
 
-        MessageView view = new MessageView(withImage, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(withImage, true, address -> {}, attachment -> {}, profile -> {});
 
         assertNotNull(view.lookup(".attachment-preview"));
         assertNull(view.lookup(".attachment-card"));
@@ -217,7 +217,7 @@ public class MessageViewTest {
         ByteArrayOutputStream png = new ByteArrayOutputStream();
         ImageIO.write(image, "png", png);
         MessageView view = new MessageView(new Message("", alice, List.of(new Attachment("photo.png", png.toByteArray()))),
-                true, address -> {}, attachment -> {});
+                true, address -> {}, attachment -> {}, profile -> {});
 
         ImageView preview = (ImageView) view.lookup(".attachment-preview");
         Rectangle clip = (Rectangle) preview.getClip();
@@ -233,10 +233,29 @@ public class MessageViewTest {
     public void aBrokenImageOnlyGetsTheCard() {
         Message broken = new Message("", alice, List.of(new Attachment("photo.png", new byte[]{1, 2, 3})));
 
-        MessageView view = new MessageView(broken, true, address -> {}, attachment -> {});
+        MessageView view = new MessageView(broken, true, address -> {}, attachment -> {}, profile -> {});
 
         assertNull(view.lookup(".attachment-preview"));
         assertNotNull(view.lookup(".attachment-card"));
+    }
+
+    @Test
+    public void clickingTheAvatarOrNameOpensTheSendersProfile() {
+        List<Profile> opened = new ArrayList<>();
+        MessageView view = new MessageView(message, true, address -> {}, attachment -> {}, opened::add);
+
+        click(view.lookup(".avatar"), MouseButton.PRIMARY);
+        click(view.lookup(".message-sender"), MouseButton.PRIMARY);
+
+        assertEquals(List.of(alice, alice), opened);
+    }
+
+    @Test
+    public void rightClickingTheNameDoesNotOpenTheProfile() {
+        MessageView view = new MessageView(message, true, address -> {}, attachment -> {},
+                profile -> fail("Nothing should be opened"));
+
+        click(view.lookup(".message-sender"), MouseButton.SECONDARY);
     }
 
     private static void click(Node node, MouseButton button) {

@@ -585,6 +585,11 @@ Also mega AI because what is going on with -fx-shape */
     -fx-font-weight: bold;
 }
 
+/* The name opens the profile, so it's underlined on hover like a link (see MessageView). */
+.message-sender:hover {
+    -fx-underline: true;
+}
+
 .message-time {
     -fx-text-fill: -text-faint;
     -fx-font-size: 12px;
@@ -1374,4 +1379,113 @@ Also mega AI because what is going on with -fx-shape */
     -fx-text-fill: white;
     -fx-font-size: 12px;
     -fx-padding: 5 8 5 8;
+}
+
+/* ---------- Profile panel (ProfilePanel.java) ---------- */
+
+/* To the right of the chat, like the profile panel in Discord. */
+.profile-panel {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent transparent transparent -main-line;
+    -fx-border-width: 0 0 0 1;
+    -fx-pref-width: 300px;
+    -fx-min-width: 300px;
+    -fx-max-width: 300px;
+}
+
+.profile-panel .scroll-pane,
+.profile-panel .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* The banner, with the avatar half on it and half below (banner 104 + half the avatar ring 44). */
+.profile-panel-top {
+    -fx-min-height: 148px;
+}
+
+/* The color comes from the same .avatar-color-N class as the person's avatar. */
+.profile-banner {
+    -fx-min-height: 104px;
+    -fx-max-height: 104px;
+}
+
+/* A ring in the panel's color around the avatar, so it looks cut out of the banner. */
+.profile-panel-avatar-ring {
+    -fx-background-color: -surface;
+    -fx-background-radius: 26px;
+    -fx-padding: 4;
+}
+
+.avatar.profile-panel-avatar {
+    -fx-min-width: 80px;
+    -fx-min-height: 80px;
+    -fx-max-width: 80px;
+    -fx-max-height: 80px;
+    -fx-background-radius: 22px;
+    -fx-font-size: 28px;
+}
+
+.profile-panel-details {
+    -fx-padding: 10 16 20 16;
+    -fx-spacing: 14;
+}
+
+.profile-panel-name-row {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.profile-panel-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.profile-panel-you {
+    -fx-background-color: -accent-soft;
+    -fx-background-radius: 5px;
+    -fx-text-fill: -accent-ink;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 7 1 7;
+}
+
+/* The box with the titles, like the "About me" box in Discord. */
+.profile-panel-card {
+    -fx-background-color: -chip-bg;
+    -fx-background-radius: 10px;
+    -fx-padding: 12;
+    -fx-spacing: 8;
+}
+
+.profile-panel-heading {
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.profile-panel-titles {
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+}
+
+.profile-panel-empty {
+    -fx-text-fill: -text-faint;
+    -fx-font-size: 13px;
+}
+
+/* A dark round button on the banner, so it shows on every banner color. */
+.profile-panel-close {
+    -fx-background-color: rgba(13, 22, 36, 0.45);
+    -fx-background-radius: 14px;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-padding: 1 8 3 8;
+    -fx-translate-x: -10;
+    -fx-translate-y: 10;
+}
+
+.profile-panel-close:hover {
+    -fx-background-color: rgba(13, 22, 36, 0.7);
 }
