@@ -28,17 +28,40 @@ class WorkspaceDirectMessageTest {
     }
 
     @Test
-    void sameTwoProfilesGetTheSameDirectMessageInEitherOrder() {
-        DirectMessage first = workspace.getOrCreateDirectMessage(alice, bob);
+    void createdDirectMessageIsFoundInEitherOrder() {
+        DirectMessage created = workspace.createDirectMessage(alice, bob);
 
-        assertSame(first, workspace.getOrCreateDirectMessage(alice, bob));
-        assertSame(first, workspace.getOrCreateDirectMessage(bob, alice));
+        assertSame(created, workspace.getDirectMessage(alice, bob).orElseThrow());
+        assertSame(created, workspace.getDirectMessage(bob, alice).orElseThrow());
+    }
+
+    @Test
+    void getIsEmptyBeforeADirectMessageIsCreated() {
+        assertTrue(workspace.getDirectMessage(alice, bob).isEmpty());
+        assertTrue(workspace.getDirectMessages(alice).isEmpty());
+    }
+
+    @Test
+    void getIsEmptyForProfilesOutsideTheWorkspace() {
+        workspace.createDirectMessage(alice, bob);
+
+        assertTrue(workspace.getDirectMessage(alice, new Profile("p4", "Dave")).isEmpty());
+        assertTrue(workspace.getDirectMessage(alice, null).isEmpty());
+    }
+
+    @Test
+    void creatingTheSamePairTwiceThrows() {
+        workspace.createDirectMessage(alice, bob);
+
+        assertThrows(IllegalArgumentException.class, () -> workspace.createDirectMessage(alice, bob));
+        assertThrows(IllegalArgumentException.class, () -> workspace.createDirectMessage(bob, alice));
+        assertEquals(1, workspace.getDirectMessages(alice).size());
     }
 
     @Test
     void otherPairsGetTheirOwnDirectMessage() {
-        DirectMessage aliceAndBob = workspace.getOrCreateDirectMessage(alice, bob);
-        DirectMessage aliceAndCarol = workspace.getOrCreateDirectMessage(alice, carol);
+        DirectMessage aliceAndBob = workspace.createDirectMessage(alice, bob);
+        DirectMessage aliceAndCarol = workspace.createDirectMessage(alice, carol);
 
         assertNotSame(aliceAndBob, aliceAndCarol);
         assertNotSame(aliceAndBob.getChatlog(), aliceAndCarol.getChatlog());
@@ -46,7 +69,7 @@ class WorkspaceDirectMessageTest {
 
     @Test
     void onlyTheTwoProfilesTakePart() {
-        DirectMessage directMessage = workspace.getOrCreateDirectMessage(alice, bob);
+        DirectMessage directMessage = workspace.createDirectMessage(alice, bob);
 
         assertTrue(directMessage.isParticipant(alice));
         assertTrue(directMessage.isParticipant(bob));
@@ -55,8 +78,8 @@ class WorkspaceDirectMessageTest {
 
     @Test
     void directMessagesOfAProfileAreTheOnesItTakesPartIn() {
-        DirectMessage aliceAndBob = workspace.getOrCreateDirectMessage(alice, bob);
-        DirectMessage carolAndAlice = workspace.getOrCreateDirectMessage(carol, alice);
+        DirectMessage aliceAndBob = workspace.createDirectMessage(alice, bob);
+        DirectMessage carolAndAlice = workspace.createDirectMessage(carol, alice);
 
         assertEquals(List.of(aliceAndBob, carolAndAlice), workspace.getDirectMessages(alice));
         assertEquals(List.of(aliceAndBob), workspace.getDirectMessages(bob));
@@ -70,7 +93,7 @@ class WorkspaceDirectMessageTest {
 
     @Test
     void profileOutsideTheWorkspaceHasNoDirectMessages() {
-        workspace.getOrCreateDirectMessage(alice, bob);
+        workspace.createDirectMessage(alice, bob);
 
         assertTrue(workspace.getDirectMessages(new Profile("p4", "Dave")).isEmpty());
         assertTrue(workspace.getDirectMessages(null).isEmpty());
@@ -81,7 +104,7 @@ class WorkspaceDirectMessageTest {
         Channel general = new Channel("c1", "general", true);
         workspace.addChannel(general);
 
-        DirectMessage directMessage = workspace.getOrCreateDirectMessage(alice, bob);
+        DirectMessage directMessage = workspace.createDirectMessage(alice, bob);
 
         assertEquals(List.of(general), workspace.getAllChannels());
         assertTrue(workspace.getArchivedChannels().isEmpty());
@@ -94,22 +117,22 @@ class WorkspaceDirectMessageTest {
     void throwsIfAProfileIsNotInTheWorkspace() {
         Profile outsider = new Profile("p4", "Dave");
 
-        assertThrows(IllegalArgumentException.class, () -> workspace.getOrCreateDirectMessage(alice, outsider));
-        assertThrows(IllegalArgumentException.class, () -> workspace.getOrCreateDirectMessage(outsider, alice));
-        assertThrows(IllegalArgumentException.class, () -> workspace.getOrCreateDirectMessage(alice, null));
+        assertThrows(IllegalArgumentException.class, () -> workspace.createDirectMessage(alice, outsider));
+        assertThrows(IllegalArgumentException.class, () -> workspace.createDirectMessage(outsider, alice));
+        assertThrows(IllegalArgumentException.class, () -> workspace.createDirectMessage(alice, null));
     }
 
     // E.g. a profile loaded again from the database: the same id is the same profile.
     @Test
     void aProfileWithTheSameIdGetsTheSameDirectMessage() {
-        DirectMessage directMessage = workspace.getOrCreateDirectMessage(alice, bob);
+        DirectMessage directMessage = workspace.createDirectMessage(alice, bob);
 
-        assertSame(directMessage, workspace.getOrCreateDirectMessage(new Profile("p2", "Bob"), alice));
+        assertSame(directMessage, workspace.getDirectMessage(new Profile("p2", "Bob"), alice).orElseThrow());
     }
 
     @Test
     void throwsForTheSameProfileTwice() {
-        assertThrows(IllegalArgumentException.class, () -> workspace.getOrCreateDirectMessage(alice, alice));
+        assertThrows(IllegalArgumentException.class, () -> workspace.createDirectMessage(alice, alice));
         assertTrue(workspace.getDirectMessages(alice).isEmpty());
     }
 }

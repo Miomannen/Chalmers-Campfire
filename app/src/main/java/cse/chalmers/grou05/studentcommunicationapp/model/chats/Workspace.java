@@ -12,6 +12,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRe
 
 
 import java.util.List;
+import java.util.Optional;
 
 public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
@@ -128,16 +129,27 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     }
 
     /**
-     * Returns the direct message between the two profiles, in either order, or starts one the first time.
-     * Only the two profiles take part in it.
-     *
-     * @throws IllegalArgumentException if either profile is not in this workspace, or both are the same profile
+     * Returns the direct message between the two profiles, in either order, if one has been started.
+     * Empty if either profile is not in this workspace.
      */
-    public DirectMessage getOrCreateDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+    public Optional<DirectMessage> getDirectMessage(Profile profile, Profile other) {
+        if (!isInWorkspace(profile) || !isInWorkspace(other)) {
+            return Optional.empty();
+        }
+        return directMessages.get(profile, other);
+    }
+
+    /**
+     * Starts a direct message between the two profiles. Only the two profiles take part in it.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, both are the same profile,
+     *                                  or the two already have a direct message
+     */
+    public DirectMessage createDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
         if (!isInWorkspace(profile) || !isInWorkspace(other)) {
             throw new IllegalArgumentException("Both profiles must be in this workspace");
         }
-        return directMessages.getOrCreate(profile, other);
+        return directMessages.create(profile, other);
     }
 
     /** The direct messages the profile takes part in. Empty for a profile that is not in this workspace. */

@@ -4,6 +4,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Stores the direct messages of a workspace, at most one for each pair of profiles.
@@ -15,20 +16,30 @@ public class DirectMessageRegistry {
     private final List<DirectMessage> directMessages = new ArrayList<>();
 
     /**
-     * Returns the direct message between the two profiles, in either order, or starts one.
-     *
-     * @throws IllegalArgumentException if a profile is null or both are the same profile
+     * Returns the direct message between the two profiles, in either order, if one has been started.
      */
-    public DirectMessage getOrCreate(Profile profile, Profile other) {
+    public Optional<DirectMessage> get(Profile profile, Profile other) {
+        for (DirectMessage directMessage : directMessages) {
+            if (directMessage.isBetween(profile, other)) {
+                return Optional.of(directMessage);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Starts a direct message between the two profiles.
+     *
+     * @throws IllegalArgumentException if a profile is null, both are the same profile,
+     *                                  or the two already have a direct message
+     */
+    public DirectMessage create(Profile profile, Profile other) {
         if (profile == null || other == null) {
             throw new IllegalArgumentException("profile is null");
         } else if (profile.equals(other)) {
             throw new IllegalArgumentException("Can't start a direct message with yourself");
-        }
-        for (DirectMessage directMessage : directMessages) {
-            if (directMessage.isBetween(profile, other)) {
-                return directMessage;
-            }
+        } else if (get(profile, other).isPresent()) {
+            throw new IllegalArgumentException("The profiles already have a direct message");
         }
         DirectMessage created = new DirectMessage(profile, other);
         directMessages.add(created);
