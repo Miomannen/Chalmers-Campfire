@@ -72,9 +72,7 @@ public class Main extends Application {
    * These are STILL all placeholders
    */
   // Workspaces and their channels, in the order they are shown in the workspace rail.
-  private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
-  // The channels only invited members can see. All other channels are public.
-  // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
+
   private static final Set<String> PRIVATE_CHANNELS =
           Set.of("group-5", "styrelsen", "betalningar", "projektgruppen", "presidiet");
   // Public channels the placeholder profile hasn't joined, so there is something to find and join in the search.
@@ -161,26 +159,9 @@ public class Main extends Application {
     return account;
   }
 
-  public static List<Workspace> generatePlaceholderWorkspaces(){
-    List<Workspace> workspaces = new ArrayList<>();
-    int id = 0;
-    for (Map.Entry<String, List<String>> entry : PLACEHOLDER_WORKSPACES.entrySet()) {
-      workspaces.add(generatePlaceholderWorkspace("" + id, entry.getKey(), entry.getValue()));
-      id++;
-    }
-    return workspaces;
-  }
 
-  public static Workspace generatePlaceholderWorkspace(String id, String name, List<String> channelNames) {
-    Workspace workspace = new Workspace(id, name);
-    for (int i = 0; i < channelNames.size(); i++) {
-      // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
-      String channelName = channelNames.get(i);
-      Channel channel = new Channel(id + "-" + i, channelName, !PRIVATE_CHANNELS.contains(channelName));
-      workspace.addChannel(channel);
-    }
-    return workspace;
-  }
+
+
   /////////////////////////////////////////////////////////
 
 }
