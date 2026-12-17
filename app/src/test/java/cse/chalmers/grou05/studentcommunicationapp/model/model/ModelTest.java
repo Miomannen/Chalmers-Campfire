@@ -28,10 +28,7 @@ public class ModelTest {
         model = new Model(account);
     }
 
-    @BeforeEach
-    public void setUp(){
-        activeWorkspace = new TestWorkspace(model.getActiveWorkspace());
-    }
+
 
     @Test
     public void getActiveAccountReturnsAccount(){
@@ -80,7 +77,7 @@ public class ModelTest {
     @Test
     public void canSelectJoinedChannel(){
         Channel c =model.getActiveWorkspace().createChannel(
-                account.getProfile(activeWorkspace), "test", true);
+                account.getProfile(model.getActiveWorkspace()), "test", true);
 
         model.joinChannel(c);
         model.selectChannel(c);
@@ -93,7 +90,7 @@ public class ModelTest {
         Account inviter = new MainAccount("Inviter");
         inviter.addWorkspace(model.getActiveWorkspace());
         Channel c = model.getActiveWorkspace().createChannel(
-                inviter.getProfile(model.getActiveWorkspace()), "test", true);
+                inviter.getProfile(model.getActiveWorkspace()), "test", false);
 
 
         model.getActiveWorkspace().inviteToChannel(inviter.getProfile(
@@ -108,8 +105,10 @@ public class ModelTest {
 
     @Test
     public void canNotSelectPublicChannelNotJoined(){
-        Channel c = new Channel("test", true);
-        activeWorkspace.addChannel(c);
+        Account inviter = new MainAccount("Inviter");
+        inviter.addWorkspace(model.getActiveWorkspace());
+        Channel c = model.getActiveWorkspace().createChannel(
+                inviter.getProfile(model.getActiveWorkspace()), "test", true);
 
         assertThrows(IllegalArgumentException.class, () -> {
             model.selectChannel(c);;
@@ -190,11 +189,13 @@ public class ModelTest {
 
     @Test
     public void joiningAPrivateChannelThrows(){
-        Channel channel = new Channel("t", "test", false);
-        activeWorkspace.addChannel(channel);
+        Account inviter = new MainAccount("Inviter");
+        inviter.addWorkspace(model.getActiveWorkspace());
+        Channel c = model.getActiveWorkspace().createChannel(
+                inviter.getProfile(model.getActiveWorkspace()), "test", false);
 
-        assertThrows(IllegalArgumentException.class, () -> model.joinChannel(channel));
-        assertFalse(model.getAccessibleChannels().contains(channel));
+        assertThrows(IllegalArgumentException.class, () -> model.joinChannel(c));
+        assertFalse(model.getAccessibleChannels().contains(c));
     }
 
     @Test

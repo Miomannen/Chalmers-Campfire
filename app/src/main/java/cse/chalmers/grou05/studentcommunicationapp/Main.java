@@ -101,7 +101,7 @@ public class Main extends Application {
 
   // The account that is logged in, John Doe. The others are people to find.
   private static final String LOGGED_IN_ACCOUNT_ID = "1";
-  private static final Account CHANNEL_CREATOR = new MainAccount("2", "Creator");
+  private static final Account CHANNEL_CREATOR = PlaceholderWorkspaces.getChannelCreator();
 
   // Other people, with the workspaces they are members of (by name, from PLACEHOLDER_WORKSPACES).
   private record PlaceholderPerson(String name, String email, List<String> workspaces) {}

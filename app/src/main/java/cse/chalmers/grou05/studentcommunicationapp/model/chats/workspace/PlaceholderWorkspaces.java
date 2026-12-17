@@ -50,7 +50,7 @@ public class PlaceholderWorkspaces {
         for (int i = 0; i < channelNames.size(); i++) {
             // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
             String channelName = channelNames.get(i);
-            workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), name, !PRIVATE_CHANNELS.contains(channelName));
+            workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), channelName, !PRIVATE_CHANNELS.contains(channelName));
         }
         return workspace;
     }
