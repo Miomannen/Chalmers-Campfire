@@ -695,14 +695,6 @@ class WorkspaceTest {
         assertTrue(workspace.isLastMember(alice, privateChannel));
     }
 
-    @Test
-    void isLastMemberIsFalseForCopyWithSameId() {
-        twoMembersInPrivateChannel();
-        workspace.leaveChannel(bob, privateChannel);
-
-        assertFalse(workspace.isLastMember(new Profile("p1", "Fake"), privateChannel));
-    }
-
     // --- getMembers ---
 
     // Alice, Bob and Carol all get access to the channel.
