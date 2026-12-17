@@ -12,14 +12,14 @@ import javafx.scene.layout.StackPane;
 
 import java.util.function.BiConsumer;
 
-// A round workspace icon that can be clicked, or dragged to another place in the list (see WorkspaceDrag).
+/** A round workspace icon that can be clicked, or dragged to another place in the list (see WorkspaceDrag).*/
 class WorkspaceCell extends ListCell<Workspace> {
     private final Label icon = new Label();
-    // The small bar at the left edge that marks the selected workspace.
+    /** The small bar at the left edge that marks the selected workspace.*/
     private final Region indicator = new Region();
     private final StackPane content = new StackPane(indicator, icon);
     private final NameBubble nameBubble = new NameBubble();
-    // Package-private so WorkspaceDrag can read which workspace a drag started from.
+    /** Package-private so WorkspaceDrag can read which workspace a drag started from.*/
     final WorkspaceDrag drag;
 
     WorkspaceCell(BiConsumer<Workspace, Integer> onMove) {

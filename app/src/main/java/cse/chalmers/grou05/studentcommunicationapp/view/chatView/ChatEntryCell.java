@@ -7,7 +7,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-// Shows one ChatEntry. The list reuses a few cells while scrolling, so long channels stay fast.
+/** Shows one {@link ChatEntry}. The list reuses a few cells while scrolling, so long channels stay fast.*/
 class ChatEntryCell extends ListCell<ChatEntry> {
     private final LinkOpener linkOpener;
     private final AttachmentSaver saver;

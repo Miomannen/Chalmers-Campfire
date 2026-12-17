@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.Model; //only used as ref for check name
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HasProfileListeners;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
 
@@ -10,12 +11,12 @@ import java.util.Set;
 
 public class Profile implements HasProfileListeners {
     private final String id;
-    // The display name in this workspace. The person's real name is in Account and can't be changed.
+    /** The display name in this workspace. The person's real name is in Account and can't be changed.*/
     private String name;
     private final List<String> titles;
     private final List<ProfileListener> listeners = new ArrayList<>();
 
-    // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
+    /** When the profile is created, the name is meant to default to the name from the User the profile belongs to.*/
     public Profile(String id, String name) {
         this.id = id;
         this.name = checkName(name);
@@ -30,7 +31,7 @@ public class Profile implements HasProfileListeners {
         return this.name;
     }
 
-    // Surrounding spaces are removed, and a name of only spaces isn't allowed.
+    /** Surrounding spaces are removed, and a name of only spaces isn't allowed.*/
     public void setName(String newName) {
         this.name = checkName(newName);
         updateListeners();
@@ -59,18 +60,17 @@ public class Profile implements HasProfileListeners {
         }
     }
 
-    // Replaces all titles at once, in the given order. Every title is checked before anything is changed,
-    // so if one of them is invalid the profile keeps its old titles.
+    /** Replaces all titles at once, in the given order. Every title is checked before anything is changed,
+     * so if one of them is invalid the profile keeps its old titles.*/
     public void setTitles(List<String> newTitles) {
         List<String> checked = checkTitles(newTitles);
         titles.clear();
         titles.addAll(checked);
     }
 
-    // The check*-methods are public so that several changes can be checked before any of them is made
-    // (see Model.saveProfileSettings). They throw if the value isn't allowed, otherwise they return it
-    // the way it will be stored.
-
+    /** The check*-methods are public so that several changes can be checked before any of them is made
+     * (see {@link Model#saveProfileSettings}). They throw if the value isn't allowed, otherwise they return it
+     * the way it will be stored.*/
     public static String checkName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Display name can't be empty");

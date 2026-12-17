@@ -10,8 +10,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
-// Saves a copy of a file from a message: asks where with the computer's save dialog, with the
-// file's own name filled in, and writes the copy there. Shows an error if it can't be written.
+/** Saves a copy of a file from a message:<br> Asks where with the computer's save dialog, with the
+ * file's own name filled in, and writes the copy there. Shows an error if it can't be written.*/
 public class AttachmentSaveDialog implements AttachmentSaver {
     // The dialogs are shown on top of this node's window.
     private final Node owner;
@@ -39,7 +39,7 @@ public class AttachmentSaveDialog implements AttachmentSaver {
         }
     }
 
-    // null until the node is in a window, then the dialogs are just not tied to one.
+    /** null until the node is in a window, then the dialogs are just not tied to one.*/
     private Window window() {
         return owner.getScene() == null ? null : owner.getScene().getWindow();
     }

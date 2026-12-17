@@ -15,7 +15,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.function.Consumer;
 
-// The open workspace's channels, and a search field that shows other channels in their place.
+/** The open workspace's channels, and a search field that shows other channels in their place.*/
 public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay, ChannelSearchDisplay {
     private static final String TITLE = "Channels";
     private static final String RESULTS_TITLE = "Search results";
@@ -88,7 +88,7 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         listeners.remove(listener);
     }
 
-    // Also ends a search, e.g. when the workspace changes or a channel has been joined.
+    /** NOTE: Also ends a search, e.g. when the workspace changes or a channel has been joined.*/
     @Override
     public void showChannels(List<Channel> newChannels, Channel selected) {
         searchField.clear();
@@ -133,7 +133,7 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         ListNavigation.selectRelative(listView, steps);
     }
 
-    // Only one of the lists is shown. managed=false so the hidden one doesn't take up space.
+    /** Only one of the lists is shown. managed=false so the hidden one doesn't take up space.*/
     private void showList(boolean channelList) {
         listView.setVisible(channelList);
         listView.setManaged(channelList);

@@ -6,7 +6,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-// One person in the results: avatar, name and the workspaces you share.
+/** One person in the results: avatar, name and the workspaces you share.*/
 class UserSearchCell extends ListCell<UserSearchResult> {
     private final Avatar avatar = new Avatar();
     private final Label name = new Label();

@@ -5,7 +5,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.HBox;
 
-// One row in the channel list: a "#" (or a lock for a private channel) and the channel's name.
+/** One row in the channel list: a "#" (or a lock for a private channel) and the channel's name.*/
 class ChannelCell extends ListCell<Channel> {
     private final ChannelSymbol symbol = new ChannelSymbol();
     private final Label name = new Label();

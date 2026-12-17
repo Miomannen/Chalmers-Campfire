@@ -9,8 +9,8 @@ import javafx.scene.layout.Priority;
 
 import java.util.function.Consumer;
 
-// One row in the search results: the channel like in the channel list, and a Join button
-// if you are not a member yet, otherwise "Joined".
+/** One row in the search results: the channel like in the channel list, and a Join button
+ * if you are not a member yet, otherwise "Joined".*/
 class ChannelSearchCell extends ListCell<ChannelSearchResult> {
     private final ChannelSymbol symbol = new ChannelSymbol();
     private final Label name = new Label();

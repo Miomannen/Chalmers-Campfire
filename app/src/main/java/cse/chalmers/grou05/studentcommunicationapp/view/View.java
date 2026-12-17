@@ -23,7 +23,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 
-// The app window: puts the parts together and hands them to the controllers as small interfaces.
+/**
+ * The application's main JavaFX view.
+ * Builds the workspace, channel, chat, and sidebar layout and exposes only the
+ * display interfaces and listeners that the controllers need.
+ */
 public class View extends StackPane {
     private static final String STYLESHEET = View.class.getResource("style.css").toExternalForm();
 
@@ -36,8 +40,13 @@ public class View extends StackPane {
     private final UserSearchView userSearchView = new UserSearchView();
     private final ModalOverlay userSearchOverlay;
 
-    // The model is only read for what to show first. After that the controllers update the views.
-    // linkOpener opens the links in messages, e.g. in the web browser.
+    /**
+     * Creates the main view and initializes it with the model's currently available workspaces
+     * and channels.
+     *
+     * @param model the data source used to build the initial workspace and channel lists
+     * @param linkOpener opens links from messages, for example in the system web browser
+     */
     public View(Model model, LinkOpener linkOpener){
         workspaceView = new WorkspaceView(model.getWorkspaces());
         channelView = new ChannelView(model.getAccessibleChannels());
@@ -73,31 +82,82 @@ public class View extends StackPane {
     }
 
     private void openUserSearch() {
+        // Refresh the search view from the model before showing it, then place focus in the search field.
         userSearchView.aboutToOpen();
         userSearchOverlay.open();
         userSearchView.focusSearchField();
     }
 
-    // Returned as small interfaces, so the controllers don't depend on the whole views.
+    /**
+     * Returns the display interface used to read and update profile settings.
+     *
+     * @return the profile settings display
+     */
     public ProfileSettingsDisplay getProfileSettingsDisplay() {return profileSettingsView;}
 
+    /**
+     * Returns the message input component used by the message input controller.
+     *
+     * @return the chat message input interface
+     */
     public MessageInput getMessageInput(){return chatView.getMessageInput();}
 
+    /**
+     * Returns the chat display used to show and select conversations.
+     *
+     * @return the conversation display
+     */
     public ConversationDisplay getConversationDisplay(){return chatView;}
 
+    /**
+     * Returns the workspace list display used to order workspaces.
+     *
+     * @return the workspace list display
+     */
     public WorkspaceListDisplay getWorkspaceListDisplay(){return workspaceView;}
 
+    /**
+     * Returns the channel list display used to show available channels.
+     *
+     * @return the channel list display
+     */
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
 
+    /**
+     * Returns the channel search display used to find channels.
+     *
+     * @return the channel search display
+     */
     public ChannelSearchDisplay getChannelSearchDisplay(){return channelView;}
 
+    /**
+     * Returns the sidebar display used to show the selected workspace and channel summary.
+     *
+     * @return the workspace summary display
+     */
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
 
+    /**
+     * Returns the display used to search for and add users.
+     *
+     * @return the user search display
+     */
     public UserSearchDisplay getUserSearchDisplay(){return userSearchView;}
 
+    /**
+     * Registers a listener for workspace selection and navigation changes.
+     *
+     * @param listener the listener to notify when workspace UI state changes
+     */
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);
     }
+
+    /**
+     * Registers a listener for channel selection changes.
+     *
+     * @param listener the listener to notify when channel UI state changes
+     */
     public void addChannelViewListener(ChannelViewListener listener){
         channelView.addListener(listener);
     }

@@ -7,9 +7,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+/** A message contains: <br>
+ * <code>id, text body, sender, time and a list of files.</code><br>
+ * The text or the list can be empty, but not both.*/
 interface MessageMethods {
-    // A message contains id, text body, sender, time and a list of files.
-    // The text or the list can be empty, but not both.
     String getId();
     String getText();
     Profile getSender();
@@ -23,21 +24,21 @@ public final class Message implements MessageMethods, ProfileListener {
     private final String message;
     private final Profile sender;
     private final LocalDateTime time;
-    // Unmodifiable, and Attachment is immutable, so the message stays immutable.
+    /** Unmodifiable, and Attachment is immutable, so the message stays immutable.*/
     private final List<Attachment> attachments;
 
     public Message(String message, Profile sender) {
         this(message, sender, List.of());
     }
 
-    // A message needs text, at least one file, or both. The text may be empty when there are files.
+    /** A message needs text, at least one file, or both. The text may be empty when there are files.*/
     public Message(String message, Profile sender, List<Attachment> attachments) {
         String text = message == null ? "" : message;
         List<Attachment> files = attachments == null ? List.of() : List.copyOf(attachments);
         if (text.isBlank() && files.isEmpty()) {
             throw new IllegalArgumentException("A message needs text or a file");
         }
-        // UUID så att varje meddelande har ett unikt id, även om två har samma text.
+        // UUID so every message has a unique id, even if there are two identical messages.
         this.id = UUID.randomUUID().toString();
         this.message = text;
         this.sender = sender;
@@ -66,14 +67,14 @@ public final class Message implements MessageMethods, ProfileListener {
         return this.time;
     }
 
+    /** In the order they were picked. Empty when the message has no files.*/
     @Override
-    // In the order they were picked. Empty when the message has no files.
     public List<Attachment> getAttachments() {
         return attachments;
     }
 
     @Override
     public void updateOnProfileChange() {
-        // Will have updateMessageListeners Here
+        // TODO: Will have updateMessageListeners Here
     }
 }

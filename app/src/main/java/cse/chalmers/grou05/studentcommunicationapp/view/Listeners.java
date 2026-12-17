@@ -5,9 +5,9 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
-// The listeners of a view. Shared, so each view doesn't have its own copy of the same list code.
+/** The listeners of a view. Shared, so each view doesn't have its own copy of the same list code.*/
 public final class Listeners<L> {
-    // CopyOnWriteArrayList lets a listener remove itself while being told about something.
+    /** CopyOnWriteArrayList lets a listener remove itself while being told about something.*/
     private final List<L> listeners = new CopyOnWriteArrayList<>();
 
     public void add(L listener) {

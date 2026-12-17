@@ -11,11 +11,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-// The card at the bottom of the sidebar with who you are in the open workspace. Opens the profile settings.
+/** The card at the bottom of the sidebar with who you are in the open workspace. Opens the profile settings.*/
 class ProfileCard extends Button {
     private final Avatar avatar = new Avatar();
     private final Label name = new Label();
-    // The profile's first title, e.g. "Treasurer". Hidden when the profile has none.
+    /** The profile's first title, e.g. "Treasurer". Hidden when the profile has none.*/
     private final Label subtitle = new Label();
 
     ProfileCard() {

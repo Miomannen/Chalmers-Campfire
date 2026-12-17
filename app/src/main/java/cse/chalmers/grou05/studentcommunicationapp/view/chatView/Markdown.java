@@ -34,7 +34,7 @@ final class Markdown {
         }
     }
 
-    // [label](address), and where it ends in the text.
+    /** [label](address), and where it ends in the text.*/
     private record MarkdownLink(String label, String address, int end) {}
 
     sealed interface Block {}
@@ -86,7 +86,7 @@ final class Markdown {
         return -1;
     }
 
-    // Text right after the opening ``` (e.g. ```java) is the language, which isn't shown.
+    /** Text right after the opening ``` (e.g. ```java) is the language, which isn't shown.*/
     private static CodeBlock codeBlock(String[] lines, int start, int end) {
         List<String> code = new ArrayList<>();
         for (int i = start + 1; i < end; i++) {
@@ -124,7 +124,7 @@ final class Markdown {
         return mergeNeighbours(spans);
     }
 
-    // link is the address of the link the text is inside, or null. Links can't be inside links.
+    /** Link is the address of the link the text is inside, or null. Links can't be inside links.*/
     private static void parseInline(String text, Set<Style> styles, String link, List<Span> spans) {
         StringBuilder plain = new StringBuilder();
         int i = 0;
@@ -212,7 +212,7 @@ final class Markdown {
         return new MarkdownLink(text.substring(open + 1, labelEnd), address, addressEnd + 1);
     }
 
-    // Where the opening character at {@code from} is closed, skipping \-escaped characters and code.
+    /** Where the opening character at {@code from} is closed, skipping \-escaped characters and code.*/
     private static int findBalanced(String text, int from, char opening, char closing) {
         int depth = 0;
         int i = from;
@@ -326,8 +326,8 @@ final class Markdown {
         }
     }
 
-    // Pieces next to each other that look the same and go to the same place become one,
-    // so the view gets fewer nodes.
+    /** Pieces next to each other that look the same and go to the same place become one,
+     * so the view gets fewer nodes.*/
     private static List<Span> mergeNeighbours(List<Span> spans) {
         List<Span> merged = new ArrayList<>();
         for (Span span : spans) {

@@ -4,7 +4,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import java.util.*;
 
 public abstract class AbstractHandlesProfiles implements HandlesProfiles {
-    //Uses a LinkedHashMap to return profiles in the same order that they were added
+    /**Uses a LinkedHashMap to return profiles in the same order that they were added*/
     protected final Map<String, Profile> profiles = new LinkedHashMap<>();
 
     @Override
@@ -44,7 +44,7 @@ public abstract class AbstractHandlesProfiles implements HandlesProfiles {
     }
 
     /**
-     * Checks that the given profile is the same object that is stored in this
+     * Checks that the given {@link Profile} is the same object that is stored in this
      * workspace, not just a profile with the same id.
      */
     protected boolean isSameProfile(Profile profile) {

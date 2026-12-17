@@ -11,7 +11,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.function.Consumer;
 
-// Finding other people in the app by name or email. Shown in a card on top of the app (see View).
+/** Finding other people in the app by name or email. Shown in a card on top of the app (see View).*/
 public class UserSearchView extends VBox implements UserSearchDisplay {
     private static final String HINT = "Type a name or an email to find people";
     private static final String NO_RESULTS = "No one found";
@@ -49,8 +49,8 @@ public class UserSearchView extends VBox implements UserSearchDisplay {
         getChildren().addAll(heading, searchField, resultList);
     }
 
-    // Every time the search opens it starts empty. Clearing the field reports the empty search,
-    // so the controller shows the hint again.
+    /** Every time the search opens it starts empty. Clearing the field reports the empty search,
+     * so the controller shows the hint again.*/
     public void aboutToOpen() {
         searchField.clear();
     }

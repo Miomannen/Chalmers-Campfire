@@ -26,7 +26,7 @@ class WorkspaceDrag {
     private final Node dragImage;
     private final BiConsumer<Workspace, Integer> onMove;
     private final Runnable onDragStarted;
-    // Stored when the drag starts, since the cell can get another workspace if the list is scrolled during the drag.
+    /** Stored when the drag starts, since the cell can get another workspace if the list is scrolled during the drag.*/
     private Workspace dragged;
 
     WorkspaceDrag(WorkspaceCell cell, Node dragImage, BiConsumer<Workspace, Integer> onMove, Runnable onDragStarted) {
@@ -51,7 +51,7 @@ class WorkspaceDrag {
         cell.pseudoClassStateChanged(DROP_BELOW, false);
     }
 
-    // targetIndex is the cell it's dropped on, or -1 for the empty space below the icons.
+    /** targetIndex is the cell it's dropped on, or -1 for the empty space below the icons.*/
     static int dropIndex(int size, int targetIndex, boolean inUpperHalf, int from) {
         int gap = targetIndex < 0 ? size : targetIndex + (inUpperHalf ? 0 : 1);
         // The workspace leaves its old place first, so everything after it moves up one step.

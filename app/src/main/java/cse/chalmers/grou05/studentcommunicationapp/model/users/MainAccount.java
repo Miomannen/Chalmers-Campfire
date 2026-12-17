@@ -16,10 +16,11 @@ public class MainAccount implements Account {
     private final String id;
     private final String name;
     private String email;
-    // LinkedHashMap keeps the order the workspaces were joined in.
+    /**LinkedHashMap keeps the order the workspaces were joined in.*/
     private final Map<Workspace, Profile> workspaces;
 
-    // Very simple check: something@something.something, no spaces. Good enough to catch typos.
+    /** Very simple check: <pre>something@something.something</pre><br>
+     * Checks for no spaces and the pattern. Good enough to catch typos.*/
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     public MainAccount(String id, String name) {
@@ -54,7 +55,7 @@ public class MainAccount implements Account {
         this.email = checkEmail(newEmail);
     }
 
-    // Surrounding spaces are removed first, so a copied email with a trailing space still works.
+    /** Surrounding spaces are removed first, so a copied email with a trailing space still works.*/
     @Override
     public String checkEmail(String email) {
         String stripped = email == null ? null : email.strip();
@@ -64,7 +65,7 @@ public class MainAccount implements Account {
         return stripped;
     }
 
-    //workspace is the key to the folder, so that we can loop through and compare id:s
+    /**{@link Workspace} is the key to the folder, so that we can loop through and compare id:s of {@link workspaces}*/
     @Override
     public boolean hasWorkspace(String workspaceId) {
         for (Workspace workspace : workspaces.keySet()) {
@@ -90,10 +91,10 @@ public class MainAccount implements Account {
         return Collections.unmodifiableMap(new LinkedHashMap<>(workspaces));
     }
 
-    // You get a new profile for each workspace you join, with the account's name as the initial name
-    // (it can be changed per workspace later). The profile is also added to the workspace,
-    // so that the account and the workspace agree on who is a member.
-    // The id is a UUID so that it's unique without us having to keep track of which ones already exist.
+    /** You get a new profile for each workspace you join, with the account's name as the initial name
+     * (it can be changed per workspace later). The profile is also added to the workspace,
+     * so that the account and the workspace agree on who is a member.
+     * The id is a UUID so that it's unique without us having to keep track of which ones already exist.*/
     @Override
     public void addWorkspace(Workspace workspace) {
         if (workspaces.containsKey(workspace)) {
@@ -104,7 +105,7 @@ public class MainAccount implements Account {
         workspace.addProfile(profile);
     }
 
-    // The order of the map is the order of the list, so every workspace is put back in the new order.
+    /** The order of the map {@link workspaces} is the order of the list, so every {@link Workspace} is put back in the new order.*/
     @Override
     public void moveWorkspace(Workspace workspace, int newIndex) {
         if (!workspaces.containsKey(workspace)) {
@@ -125,8 +126,8 @@ public class MainAccount implements Account {
         workspaces.putAll(reordered);
     }
 
-   // remove() returns the profile that was removed (or null if you weren't a member),
-    // so we can remove that exact profile from the workspace as well.
+    /** {@link removeWorkspace} returns the {@link Profile} that was removed (or null if you weren't a member),
+     * so we can remove that exact profile from the {@link Workspace} as well.*/
     @Override
     public void removeWorkspace(Workspace workspace) {
         Profile profile = workspaces.remove(workspace);

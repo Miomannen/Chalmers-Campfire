@@ -84,9 +84,9 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         channelAccess.addProfile(profile);
     }
 
-    //when removing a profile you have to remove the access as well,
-    //otherwise the saved Channels are stuck under a profile that does not exist
-    //the channels are read first, since the profile has no access to look up once it is removed
+    // When removing a profile you have to remove the access as well,
+    // otherwise the saved Channels are stuck under a profile that does not exist
+    // the channels are read first, since the profile has no access to look up once it is removed
     @Override
     public void removeProfile(Profile profile) {
         List<Channel> left = channelAccess.getProfileAccess(profile);
@@ -121,7 +121,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return hasProfileAccess(profile, channel) && getPermittedProfiles(channel).size() == 1;
     }
 
-    // Public channels are kept even when empty, since anyone in the workspace can join them again.
+    /** Public channels are kept even when empty, since anyone in the workspace can join them again.*/
     private void deleteIfAbandoned(Channel channel) {
         if (!channel.isPublic()
                 && channels.containsChannel(channel.getId())
@@ -131,7 +131,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         }
     }
 
-    //same thing the other way: channel needs to be removed before profiles that had it saved
+    /**{@link Channel} needs to be removed before {@link profiles} that had it saved*/
     public void removeChannel(Channel channel) throws IllegalArgumentException {
         if(!channels.containsChannel(channel.getId())){
             throw new IllegalArgumentException("Channel not in workspace");
@@ -154,8 +154,8 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return channelAccess.getProfileAccess(profile);
     }
 
-    //Both profile and the Channel must be in the current workspace
-    //obs: this does not check public/private, use joinChannel or inviteToChannel instead
+    /**Both profile and the {@link Channel} must be in the current {@link Workspace}<br>
+     * NOTE: This does not check public/private, use {@link joinChannel} or {@link inviteToChannel} instead*/
     @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
@@ -198,7 +198,7 @@ public class Workspace extends AbstractHandlesProfiles implements HandlesChannel
         return channelAccess.canSee(profile, channel);
     }
 
-    // Goes through leaveChannel so that losing access follows the same rules as leaving.
+    /** Goes through leaveChannel so that losing access follows the same rules as leaving.*/
     @Override
     public void revokeAccess(Profile profile, Channel channel) {
         leaveChannel(profile, channel);
