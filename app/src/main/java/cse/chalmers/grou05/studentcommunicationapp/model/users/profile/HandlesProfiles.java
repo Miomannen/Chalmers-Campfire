@@ -8,6 +8,8 @@ public interface HandlesProfiles {
     public void addProfile(Profile profile);
     public void removeProfile(Profile profile);
     public Profile getProfile(String profileId);
-    public boolean containsProfile(String profile);
     public List<Profile> getProfiles();
+    public boolean containsProfile(String profile);
+    public boolean containsTitle(String title);
+    public List<String> getTitles();
 }

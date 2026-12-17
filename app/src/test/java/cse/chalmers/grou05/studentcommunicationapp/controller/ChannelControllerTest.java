@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ChannelControllerTest {
-    private final Account account = new MainAccount("1", "Account");
-    private final Workspace workspace = new Workspace("w", "Workspace");
-    private final Channel channel = new Channel("c", "Channel", true);
+    private final Account account = new MainAccount("Account");
+    private final Workspace workspace = new Workspace("Workspace");
+    private final Channel channel = new Channel("Channel", true);
     private final FakeDisplay display = new FakeDisplay();
     private final Model model;
     private final ChannelController controller;

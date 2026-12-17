@@ -24,10 +24,10 @@ public class ChannelAccessTests {
     @BeforeEach
     void setUp() {
         channelAccess = new ChannelAccess();
-        alice = new Profile("p1", "Alice");
-        bob = new Profile("p2", "Bob");
-        publicChannel = new Channel("c1", "general", true);
-        privateChannel = new Channel("c2", "secret", false);
+        alice = new Profile("Alice");
+        bob = new Profile("Bob");
+        publicChannel = new Channel("general", true);
+        privateChannel = new Channel("secret", false);
     }
 
 
@@ -441,17 +441,6 @@ public class ChannelAccessTests {
 
         assertTrue(channelAccess.canSee(alice, publicChannel));
         assertFalse(channelAccess.canSee(copy, publicChannel));
-    }
-
-    @Test
-    void removingCopyWithSameIdThrowsAndKeepsRealProfile() {
-        channelAccess.addProfile(alice);
-        channelAccess.addProfileAccess(alice, publicChannel);
-        Profile copy = new Profile("p1", "Fake");
-
-        assertThrows(IllegalArgumentException.class, () -> channelAccess.removeProfile(copy));
-        assertTrue(channelAccess.containsProfile("p1"));
-        assertTrue(channelAccess.hasProfileAccess(alice, publicChannel));
     }
 
     @Test
