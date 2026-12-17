@@ -16,16 +16,16 @@ import javafx.scene.shape.Rectangle;
  * What's behind is darkened and disabled. Closes on a click outside the card, Esc and the close button.
  */
 public class ModalOverlay extends StackPane {
-    // Kept free around the card when the window is too low for all of it.
+    /** Kept free around the card when the window is too low for all of it.*/
     private static final double MARGIN = 48;
     private static final double CORNER_RADIUS = 16;
 
     private final Node behind;
     private final StackPane card;
-    // What had the focus before opening, so it gets it back when closing.
+    /** What had the focus before opening, so it gets it back when closing.*/
     private Node focusBeforeOpening;
 
-    // behind is what the backdrop covers.
+    /** behind is what the backdrop covers.*/
     public ModalOverlay(Region content, Node behind) {
         this.behind = behind;
 
@@ -61,7 +61,7 @@ public class ModalOverlay extends StackPane {
         setVisible(false);
     }
 
-    // The card is as tall as its content, but never taller than the window: then it scrolls.
+    /** The card is as tall as its content, but never taller than the window: then it scrolls.*/
     @Override
     protected void layoutChildren() {
         double contentHeight = card.prefHeight(card.prefWidth(-1));
@@ -95,7 +95,7 @@ public class ModalOverlay extends StackPane {
         focusBeforeOpening = null;
     }
 
-    // Keeps the rounded corners also for content that is scrolled under the card's edge.
+    /** Keeps the rounded corners also for content that is scrolled under the card's edge.*/
     private static Rectangle roundedCorners(Region card) {
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(card.widthProperty());

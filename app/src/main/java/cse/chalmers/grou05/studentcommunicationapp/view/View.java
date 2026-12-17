@@ -11,6 +11,9 @@ import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.LinkOpener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ProfileOpenDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfilePanel;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
@@ -25,11 +28,17 @@ import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceS
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.scene.Node;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 
-// The app window: puts the parts together and hands them to the controllers as small interfaces.
+/**
+ * The application's main JavaFX view.
+ * Builds the workspace, channel, chat, and sidebar layout and exposes only the
+ * display interfaces and listeners that the controllers need.
+ */
 public class View extends StackPane {
     private static final String STYLESHEET = View.class.getResource("style.css").toExternalForm();
 
@@ -37,6 +46,7 @@ public class View extends StackPane {
     private final ChannelView channelView;
     private final ChatWindow chatView;
     private final SidebarView sidebarView;
+    private final ProfilePanel profilePanel;
     private final ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     private final ModalOverlay settingsOverlay;
     private final UserSearchView userSearchView = new UserSearchView();
@@ -46,8 +56,13 @@ public class View extends StackPane {
     private final ConfirmDialog confirmDialog;
     private final ModalOverlay confirmOverlay;
 
-    // The model is only read for what to show first. After that the controllers update the views.
-    // linkOpener opens the links in messages, e.g. in the web browser.
+    /**
+     * Creates the main view and initializes it with the model's currently available workspaces
+     * and channels.
+     *
+     * @param model the data source used to build the initial workspace and channel lists
+     * @param linkOpener opens links from messages, for example in the system web browser
+     */
     public View(Model model, LinkOpener linkOpener){
         workspaceView = new WorkspaceView(model.getWorkspaces(), this::confirm);
         channelView = new ChannelView(model.getAccessibleChannels(), this::confirm);
@@ -56,8 +71,11 @@ public class View extends StackPane {
         sidebarView = new SidebarView(channelView, this::openProfileSettings,
                 KeyboardShortcuts.OPEN_SETTINGS.getDisplayText());
 
-        // Workspace rail | sidebar with channels | chat.
-        HBox appLayout = new HBox(workspaceView, sidebarView, chatView);
+        // Hidden until someone's avatar or name is clicked in the chat.
+        profilePanel = new ProfilePanel(this::openProfileSettings);
+
+        // Workspace rail | sidebar with channels | chat | profile panel.
+        HBox appLayout = new HBox(workspaceView, sidebarView, chatView, profilePanel);
         appLayout.getStyleClass().add("app-layout");
         HBox.setHgrow(chatView, Priority.ALWAYS);
         chatView.setMaxWidth(Double.MAX_VALUE);
@@ -78,8 +96,20 @@ public class View extends StackPane {
                 workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
                 .installOn(this);
 
+        closeProfilePanelOnEscape();
+
         getStylesheets().add(STYLESHEET);
         getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, workspaceSearchOverlay, confirmOverlay);
+    }
+
+    /** A handler and not a filter, so an open dialog gets Esc first and only the dialog closes.*/
+    private void closeProfilePanelOnEscape() {
+        addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE && profilePanel.isOpen()) {
+                profilePanel.closeProfile();
+                event.consume();
+            }
+        });
     }
 
     private void confirm(Node title, String text, String confirmText, Runnable onConfirm) {
@@ -99,6 +129,7 @@ public class View extends StackPane {
     }
 
     private void openUserSearch() {
+        // Refresh the search view from the model before showing it, then place focus in the search field.
         userSearchView.aboutToOpen();
         userSearchOverlay.open();
         userSearchView.focusSearchField();
@@ -114,36 +145,108 @@ public class View extends StackPane {
         workspaceSearchOverlay.close();
     }
 
-    // Returned as small interfaces, so the controllers don't depend on the whole views.
+    /**
+     * Returns the display interface used to read and update profile settings.
+     *
+     * @return the profile settings display
+     */
     public ProfileSettingsDisplay getProfileSettingsDisplay() {return profileSettingsView;}
 
+    /**
+     * Returns the message input component used by the message input controller.
+     *
+     * @return the chat message input interface
+     */
     public MessageInput getMessageInput(){return chatView.getMessageInput();}
 
+    /**
+     * Returns the chat display used to show and select conversations.
+     *
+     * @return the conversation display
+     */
     public ConversationDisplay getConversationDisplay(){return chatView;}
 
+    public ProfileOpenDisplay getProfileOpenDisplay(){return chatView;}
+
+    public ProfileDisplay getProfileDisplay(){return profilePanel;}
+
+    /**
+     * Returns the workspace list display used to order workspaces.
+     *
+     * @return the workspace list display
+     */
     public WorkspaceListDisplay getWorkspaceListDisplay(){return workspaceView;}
 
+    /**
+     * Returns the channel list display used to show available channels.
+     *
+     * @return the channel list display
+     */
     public ChannelListDisplay getChannelListDisplay(){return channelView;}
 
+    /**
+     * Returns the channel search display used to find channels.
+     *
+     * @return the channel search display
+     */
     public ChannelSearchDisplay getChannelSearchDisplay(){return channelView;}
 
+    /**
+     * Returns the window display used to show the leave channel prompt.
+     *
+     * @return the channel leave display
+     */
     public ChannelLeaveDisplay getChannelLeaveDisplay(){return channelView;}
 
+    /**
+     * Returns the sidebar display used to show the selected workspace and channel summary.
+     *
+     * @return the workspace summary display
+     */
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
 
+    /**
+     * Returns the display used to search for and add users.
+     *
+     * @return the user search display
+     */
     public UserSearchDisplay getUserSearchDisplay(){return userSearchView;}
 
+    /**
+     * Returns the display used to search for and join workspaces.
+     *
+     * @return the workspace search display
+     */
     public WorkspaceSearchDisplay getWorkspaceSearchDisplay(){return workspaceSearchView;}
 
-    // Returns the workspace rail as only the part that selects a workspace.
+    /**
+     * Returns the workspace rail as only the part that selects a workspace.
+     *
+     * @return the workspace select display
+     */
     public WorkspaceSelectDisplay getWorkspaceSelectDisplay(){return workspaceView;}
 
-    // Returns the workspace rail as only the part that handles leaving a workspace.
+    /**
+     * Returns the workspace rail as only the part that handles leaving a workspace.
+     *
+     * @return the workspace leave display
+     */
     public WorkspaceLeaveDisplay getWorkspaceLeaveDisplay(){return workspaceView;}
 
+    /**
+     * Registers a listener for workspace selection and navigation changes.
+     *
+     * @param listener the listener to notify when workspace UI state changes
+     */
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);
     }
+
+    /**
+     * Registers a listener for channel selection changes.
+     *
+     * @param listener the listener to notify when channel UI state changes
+     */
     public void addChannelViewListener(ChannelViewListener listener){
         channelView.addListener(listener);
     }

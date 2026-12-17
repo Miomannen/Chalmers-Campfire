@@ -8,7 +8,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-// The column between the workspace rail and the chat: the workspace's name, its channels and your profile.
+/** The column between the workspace rail and the chat: the workspace's name, its channels and your profile.*/
 public class SidebarView extends VBox implements WorkspaceSummaryDisplay {
     private final Label workspaceName = new Label();
     private final ProfileCard profileCard = new ProfileCard();

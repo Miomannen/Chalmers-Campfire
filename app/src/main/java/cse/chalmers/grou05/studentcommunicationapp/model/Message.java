@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 
 import java.util.List;
 
-
+/** A message contains: <br>
+ * <code>id, text body, sender, time and a list of files.</code><br>
+ * The text or the list can be empty, but not both.*/
 interface MessageMethods extends HasId{
-    // A message contains id, text body, sender, time and a list of files.
-    // The text or the list can be empty, but not both.
     String getText();
     Profile getSender();
     LocalDateTime getTime();
@@ -24,14 +24,14 @@ public final class Message extends AbstractHasId implements MessageMethods, Prof
     private final String message;
     private final Profile sender;
     private final LocalDateTime time;
-    // Unmodifiable, and Attachment is immutable, so the message stays immutable.
+    /** Unmodifiable, and Attachment is immutable, so the message stays immutable.*/
     private final List<Attachment> attachments;
 
     public Message(String message, Profile sender) {
         this(message, sender, List.of());
     }
 
-    // A message needs text, at least one file, or both. The text may be empty when there are files.
+    /** A message needs text, at least one file, or both. The text may be empty when there are files.*/
     public Message(String message, Profile sender, List<Attachment> attachments) {
         String text = message == null ? "" : message;
         List<Attachment> files = attachments == null ? List.of() : List.copyOf(attachments);
@@ -61,14 +61,14 @@ public final class Message extends AbstractHasId implements MessageMethods, Prof
         return this.time;
     }
 
+    /** In the order they were picked. Empty when the message has no files.*/
     @Override
-    // In the order they were picked. Empty when the message has no files.
     public List<Attachment> getAttachments() {
         return attachments;
     }
 
     @Override
     public void updateOnProfileChange() {
-        // Will have updateMessageListeners Here
+        // Will have updateMessageListeners here to update the window for edited message or profile.
     }
 }

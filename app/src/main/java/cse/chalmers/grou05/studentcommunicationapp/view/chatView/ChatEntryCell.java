@@ -1,20 +1,24 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import java.util.function.Consumer;
 
-// Shows one ChatEntry. The list reuses a few cells while scrolling, so long channels stay fast.
+/** Shows one {@link ChatEntry}. The list reuses a few cells while scrolling, so long channels stay fast.*/
 class ChatEntryCell extends ListCell<ChatEntry> {
     private final LinkOpener linkOpener;
     private final AttachmentSaver saver;
+    private final Consumer<Profile> onOpenProfile;
 
-    ChatEntryCell(LinkOpener linkOpener, AttachmentSaver saver) {
+    ChatEntryCell(LinkOpener linkOpener, AttachmentSaver saver, Consumer<Profile> onOpenProfile) {
         this.linkOpener = linkOpener;
         this.saver = saver;
+        this.onOpenProfile = onOpenProfile;
         getStyleClass().add("chat-entry-cell");
         // Lets the list decide the width, so long messages wrap instead of making the list wider.
         setPrefWidth(0);
@@ -30,7 +34,7 @@ class ChatEntryCell extends ListCell<ChatEntry> {
     private Node viewFor(ChatEntry entry) {
         return switch (entry) {
             case ChatEntry.Intro intro -> createIntro(intro.channelName(), intro.isPrivate());
-            case ChatEntry.Text text -> new MessageView(text.message(), text.startsGroup(), linkOpener, saver);
+            case ChatEntry.Text text -> new MessageView(text.message(), text.startsGroup(), linkOpener, saver, onOpenProfile);
         };
     }
 

@@ -18,7 +18,7 @@ public final class ListNavigation {
 
     private ListNavigation() {}
 
-    // Starts over at the other end. Works like a click, so whoever listens to the selection is told.
+    /** Starts over at the other end. Works like a click, so whoever listens to the selection is told.*/
     public static void selectRelative(ListView<?> listView, int steps) {
         int size = listView.getItems().size();
         if (size == 0) {

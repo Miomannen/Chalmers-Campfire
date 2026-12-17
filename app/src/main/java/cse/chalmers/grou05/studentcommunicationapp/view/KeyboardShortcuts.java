@@ -33,7 +33,7 @@ public class KeyboardShortcuts {
     private final IntConsumer stepChannel;
     private final Predicate<String> typeIntoMessageBox;
 
-    // The steps are 1 for down and -1 for up. typeIntoMessageBox returns false if there is nowhere to write.
+    /** The steps are 1 for down and -1 for up. typeIntoMessageBox returns false if there is nowhere to write.*/
     public KeyboardShortcuts(BooleanSupplier isBlocked, Runnable openSettings, IntConsumer stepWorkspace,
                              IntConsumer stepChannel, Predicate<String> typeIntoMessageBox) {
         this.isBlocked = isBlocked;
@@ -43,8 +43,8 @@ public class KeyboardShortcuts {
         this.typeIntoMessageBox = typeIntoMessageBox;
     }
 
-    // Filters on the root, so they run before the focused control. Otherwise the message box
-    // would use Ctrl+Tab itself to move the focus.
+    /** Filters on the root, so they run before the focused control. Otherwise, the message box
+     * would use Ctrl+Tab itself to move the focus.*/
     public void installOn(Node root) {
         root.addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
         root.addEventFilter(KeyEvent.KEY_TYPED, this::onKeyTyped);
@@ -70,8 +70,8 @@ public class KeyboardShortcuts {
         event.consume();
     }
 
-    // Typing when no text field has the focus writes in the message box, like in Discord.
-    // Not for shortcuts (Ctrl/Cmd), and not for space and Enter, which press the focused button.
+    /** Typing when no text field has the focus writes in the message box, like in Discord.
+     * Not for shortcuts (Ctrl/Cmd), and not for space and Enter, which press the focused button.*/
     private void onKeyTyped(KeyEvent event) {
         if (isBlocked.getAsBoolean()) {
             return;

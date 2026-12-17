@@ -1,30 +1,33 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessage;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessageRegistry;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasChannelRegistry;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.UseChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 import java.util.List;
+import java.util.Optional;
 
 public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
+    private final DirectMessageRegistry directMessages = new DirectMessageRegistry();
 
 
     public Workspace(String name) {
         super(name);
     }
 
-    // for creating object from database
+    /** For creating object from database*/
     public Workspace(String id, String name) {
         this(id, name, new ChannelAccess());
     }
@@ -37,12 +40,11 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     }
 
     /** ChannelRegistry methods  **/
-
     public void addChannel(Channel channel) throws IllegalArgumentException{
         channels.addChannel(channel);
     }
 
-    //same thing the other way: channel needs to be removed before profiles that had it saved
+    /**{@link Channel} needs to be removed before {@link profiles} that had it saved*/
     public void removeChannel(Channel channel) throws IllegalArgumentException {
         if(!channels.containsChannel(channel.getId())){
             throw new IllegalArgumentException("Channel not in workspace");
@@ -90,9 +92,9 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         channelAccess.addProfile(profile);
     }
 
-    //when removing a profile you have to remove the access as well,
-    //otherwise the saved Channels are stuck under a profile that does not exist
-    //the channels are read first, since the profile has no access to look up once it is removed
+    /** When removing a profile you have to remove the access as well,
+    // otherwise the saved Channels are stuck under a profile that does not exist
+    // the channels are read first, since the profile has no access to look up once it is removed*/
     @Override
     public void removeProfile(Profile profile) {
         profiles.removeProfile(profile);
@@ -127,7 +129,58 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return hasProfileAccess(profile, channel) && getPermittedProfiles(channel).size() == 1;
     }
 
-    // Public channels are kept even when empty, since anyone in the workspace can join them again.
+    /**
+     * Returns the direct message between the two profiles, in either order, or starts one the first time.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, or both are the same profile
+     */
+    public DirectMessage getOrCreateDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+        Optional<DirectMessage> existing = getDirectMessage(profile, other);
+        if (existing.isPresent()) {
+            return existing.get();
+        } else {
+            return createDirectMessage(profile, other);
+        }
+    }
+
+    /**
+     * Returns the direct message between the two profiles, in either order, if one has been started.
+     * Empty if either profile is not in this workspace.
+     */
+    public Optional<DirectMessage> getDirectMessage(Profile profile, Profile other) {
+        if (!isInWorkspace(profile) || !isInWorkspace(other)) {
+            return Optional.empty();
+        }
+        return directMessages.get(profile, other);
+    }
+
+    /**
+     * Starts a direct message between the two profiles. Only the two profiles take part in it.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, both are the same profile,
+     *                                  or the two already have a direct message
+     */
+    public DirectMessage createDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+        if (!isInWorkspace(profile) || !isInWorkspace(other)) {
+            throw new IllegalArgumentException("Both profiles must be in this workspace");
+        }
+        return directMessages.create(profile, other);
+    }
+
+    /** The direct messages the profile takes part in. Empty for a profile that is not in this workspace. */
+    public List<DirectMessage> getDirectMessages(Profile profile) {
+        if (!isInWorkspace(profile)) {
+            return List.of();
+        }
+        return directMessages.getDirectMessages(profile);
+    }
+
+    /** Profiles are equal when their ids are, and every profile has its own id.*/
+    private boolean isInWorkspace(Profile profile) {
+        return profile != null && profiles.containsProfile(profile.getId());
+    }
+
+    /** Public channels are kept even when empty, since anyone in the workspace can join them again.*/
     private void deleteIfAbandoned(Channel channel) {
         if (!channel.isPublic()
                 && channels.containsChannel(channel.getId())
@@ -144,10 +197,10 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     public List<Profile> getProfiles() {
         return profiles.getProfiles();
     }
-/**
- * Returns the members of a channel together with their roles.
- * Admins come first, then members.
- */
+    /**
+     * Returns the members of a channel together with their roles.
+     * Admins come first, then members.
+     */
     public List<ChannelMember> getMembers(Channel channel) {
         List<ChannelMember> members = new ArrayList<>();
         for (Profile profile : channelAccess.getPermittedProfiles(channel)) {
@@ -181,8 +234,8 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return channelAccess.getProfileAccess(profile);
     }
 
-    //Both profile and the Channel must be in the current workspace
-    //obs: this does not check public/private, use joinChannel or inviteToChannel instead
+    /**Both profile and the {@link Channel} must be in the current {@link Workspace}<br>
+     * NOTE: This does not check public/private, use {@link joinChannel} or {@link inviteToChannel} instead*/
     @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
@@ -214,7 +267,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if ((profile == null) || !profiles.containsProfile(profile.getId())) {
+        if (!isInWorkspace(profile)) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
@@ -225,7 +278,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return channelAccess.canSee(profile, channel);
     }
 
-    // Goes through leaveChannel so that losing access follows the same rules as leaving.
+    /** Goes through leaveChannel so that losing access follows the same rules as leaving.*/
     @Override
     public void revokeAccess(Profile profile, Channel channel) {
         leaveChannel(profile, channel);

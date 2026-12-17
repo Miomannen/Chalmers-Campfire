@@ -2,8 +2,12 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Attachment;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.Avatar;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -11,15 +15,17 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
+import java.util.function.Consumer;
 
 /**
  * JavaFX component that shows a message with sender, time and text. The text can use markdown.
  * Only the first message of a group shows the sender, the ones after it only the text.
- * @author Alfred
+ * Clicking the sender's avatar or name opens their profile.
  */
 public class MessageView extends HBox {
-    // saver saves a copy of one of the message's files.
-    public MessageView(Message message, boolean startsGroup, LinkOpener linkOpener, AttachmentSaver saver) {
+    /** saver saves a copy of one of the message's files, and onOpenProfile opens the sender's profile.*/
+    public MessageView(Message message, boolean startsGroup, LinkOpener linkOpener, AttachmentSaver saver,
+                       Consumer<Profile> onOpenProfile) {
         getStyleClass().add("message");
         if (startsGroup) {
             getStyleClass().add("first-in-group");
@@ -37,8 +43,9 @@ public class MessageView extends HBox {
         if (startsGroup) {
             Avatar avatar = new Avatar();
             avatar.showName(message.getSender().getName());
+            opensProfile(avatar, message.getSender(), onOpenProfile);
             avatarSlot.getChildren().add(avatar);
-            body.getChildren().add(createHeader(message));
+            body.getChildren().add(createHeader(message, onOpenProfile));
         } else {
             // Only shown on hover, see style.css.
             Label hoverTime = new Label(MessageTime.timeOnly(message.getTime()));
@@ -55,7 +62,7 @@ public class MessageView extends HBox {
         getChildren().addAll(avatarSlot, body);
     }
 
-    // The files side by side, wrapping to the next row when they don't fit.
+    /** The files side by side, wrapping to the next row when they don't fit.*/
     private FlowPane createAttachments(Message message, AttachmentSaver saver) {
         FlowPane attachments = new FlowPane();
         attachments.getStyleClass().add("message-attachments");
@@ -65,10 +72,11 @@ public class MessageView extends HBox {
         return attachments;
     }
 
-        // Name, titles and time on one line, wrapping if there are many titles.
-    private FlowPane createHeader(Message message) {
+    /** Name, titles and time on one line, wrapping if there are many titles.*/
+    private FlowPane createHeader(Message message, Consumer<Profile> onOpenProfile) {
         Label sender = new Label(message.getSender().getName());
         sender.getStyleClass().add("message-sender");
+        opensProfile(sender, message.getSender(), onOpenProfile);
 
         FlowPane header = new FlowPane(sender);
         header.getStyleClass().add("message-header");
@@ -81,7 +89,18 @@ public class MessageView extends HBox {
         return header;
     }
 
-    // A small rounded "pill" that shows one of the sender's titles next to the name.
+    /** Like in Discord, both the avatar and the name open the profile, with a left click.*/
+    private static void opensProfile(Node node, Profile sender, Consumer<Profile> onOpenProfile) {
+        node.setCursor(Cursor.HAND);
+        node.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                onOpenProfile.accept(sender);
+                event.consume();
+            }
+        });
+    }
+
+    /** A small rounded "pill" that shows one of the sender's titles next to the name.*/
     private Label createTitleBadge(String title) {
         Label badge = new Label(title);
         badge.getStyleClass().add("title-badge");

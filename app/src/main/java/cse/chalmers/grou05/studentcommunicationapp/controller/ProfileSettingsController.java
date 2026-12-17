@@ -12,10 +12,9 @@ public class ProfileSettingsController {
     private final WorkspaceSummaryDisplay summary;
 
     /**
-     * Controller for the profile settings window.
+     * Controller for the profile settings window.<br>
      * Registers a save handler on the {@link ProfileSettingsDisplay} and passes the user's changes
      * on to the {@link Model}, which checks them and saves them all at once.
-     * @author Alfred
      */
     public ProfileSettingsController(Model model, ProfileSettingsDisplay view, WorkspaceSummaryDisplay summary) {
         this.model = model;
@@ -26,14 +25,14 @@ public class ProfileSettingsController {
         view.setOnOpen(this::showSavedSettings);
     }
 
-    // Every time the settings open they show what is saved, and no message from an earlier save.
+    /** Every time the settings open they show what is saved, and no message from an earlier save.*/
     private void showSavedSettings() {
         view.clearStatus();
         view.showProfile(model.getActiveProfile());
         view.showAccount(model.getActiveAccount());
     }
 
-    // If something is invalid the view isn't refreshed, so the user's edits stay in the fields and can be fixed.
+    /** If something is invalid the view isn't refreshed, so the user's edits stay in the fields and can be fixed.*/
     private void save(ProfileSettingsForm form) {
         try {
             model.saveProfileSettings(form.displayName(), form.email(), form.titles());

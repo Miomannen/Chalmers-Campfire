@@ -6,6 +6,6 @@ package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
  */
 @FunctionalInterface
 public interface LinkOpener {
-    // Only gets http and https addresses, see Links.
+    /** Only gets http and https addresses, see Links.*/
     void open(String address);
 }

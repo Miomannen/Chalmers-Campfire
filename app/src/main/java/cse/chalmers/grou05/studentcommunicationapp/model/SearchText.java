@@ -2,8 +2,8 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import java.util.Locale;
 
-// How names and other text are compared when searching: ignoring case and surrounding spaces.
-// In one place, so that every search in the app agrees.
+/** How names and other text are compared when searching: ignoring case and surrounding spaces.
+ * In one place, so that every search in the app behaves the same.*/
 public final class SearchText {
     private SearchText() {}
 

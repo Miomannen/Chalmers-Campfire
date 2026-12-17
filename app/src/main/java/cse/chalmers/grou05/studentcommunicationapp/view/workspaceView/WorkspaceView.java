@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-// The rail of workspace icons on the far left.
+/** The rail of workspace icons on the far left.*/
 public class WorkspaceView extends VBox
         implements HasWorkspaceViewListeners, WorkspaceListDisplay, WorkspaceSelectDisplay, WorkspaceLeaveDisplay {
     private final ObservableList<Workspace> workspaces = FXCollections.observableArrayList();
@@ -30,13 +30,14 @@ public class WorkspaceView extends VBox
     private final Button findWorkspacesButton = new Button("+");
 
     private final Confirmation confirmation;
-    // Whether "Leave workspace" can be chosen in the icons' menu. Set by a controller.
+    /** Whether "Leave workspace" can be chosen in the icons' menu. Set by a controller.*/
     private final BooleanProperty leaveEnabled = new SimpleBooleanProperty(true);
 
-    // Do nothing until a controller registers a real handler
+    /** Does nothing until a controller registers a real handler*/
     private BiConsumer<Workspace, Integer> onMoveWorkspace = (workspace, index) -> {};
+    /** Does nothing until a controller registers a real handler*/
     private Consumer<Workspace> onLeave = workspace -> {};
-    // Reordering the list makes the selection jump around, which isn't a choice by the user.
+    /** Reordering the list makes the selection jump around, which isn't a choice by the user.*/
     private boolean isUpdatingList = false;
 
     /**
