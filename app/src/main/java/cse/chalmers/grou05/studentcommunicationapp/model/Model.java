@@ -3,6 +3,8 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
@@ -15,6 +17,7 @@ public class Model{
     private Account activeAccount;
     // Every account in the app, so that other people can be found.
     private final HandlesAccounts accounts;
+    private final HandlesWorkspaces workspaces;
     private Workspace activeWorkspace;
     private Channel activeChannel;
     // The channel that was last open in each workspace, so switching back returns to it.
@@ -23,12 +26,14 @@ public class Model{
 
     // With no other accounts: only the given one is known.
     public Model(Account account){
-        this(account, new AccountDirectory());
+        this(account, new AccountDirectory(), new WorkspaceDirectory(List.of()));
         accounts.addAccount(account);
     }
 
     // accounts is every account in the app, the given one included or not.
-    public Model(Account account, HandlesAccounts accounts){
+    public Model(Account account, HandlesAccounts accounts, HandlesWorkspaces workspaces){
+        this.workspaces = Objects.requireNonNull(workspaces);
+
         activeAccount = account;
         this.accounts = Objects.requireNonNull(accounts);
 
@@ -37,11 +42,20 @@ public class Model{
         activeChannel = null;
     }
 
+    // for UserSearchControllerTest
+    public Model(Account account, HandlesAccounts accounts){
+        this(account, accounts, new WorkspaceDirectory());
+    }
+
     public List<Workspace> getWorkspaces(){
-      return List.copyOf(activeAccount.getAllWorkspaces().keySet());
+        return List.copyOf(activeAccount.getAllWorkspaces().keySet());
     }
     public Workspace getActiveWorkspace(){
         return activeWorkspace;
+    }
+
+    public List<Workspace> searchWorkspaces(String query){
+        return workspaces.searchWorkspaces(query);
     }
 
     public void selectWorkspace(Workspace workspace){
@@ -56,8 +70,18 @@ public class Model{
     }
 
     public void addWorkspace(Workspace workspace){
-        activeAccount.addWorkspace(workspace);
+        workspaces.joinWorkspace(activeAccount, workspace);
         notifyWorkspacesChanged();
+    }
+
+    public void addWorkspaceToWorkspaces(Workspace workspace){
+        workspaces.addWorkspace(workspace);
+    }
+
+    public Workspace createWorkspace(String workspaceName){
+        Workspace workspace = workspaces.createWorkspace(activeAccount, workspaceName);
+        notifyWorkspacesChanged();
+        return workspace;
     }
 
     // Only changes the order, the active workspace and channel stay the same.
