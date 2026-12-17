@@ -5,10 +5,12 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchResult;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -21,6 +23,7 @@ public class UserSearchControllerTest {
     private final Account alice = new MainAccount("2", "Alice Andersson", "alice@example.com");
     private final Account erik = new MainAccount("3", "Erik Berg");
     private final FakeDisplay display = new FakeDisplay();
+    private final List<Profile> opened = new ArrayList<>();
 
     public UserSearchControllerTest() {
         john.addWorkspace(chalmers);
@@ -31,14 +34,14 @@ public class UserSearchControllerTest {
         directory.addAccount(john);
         directory.addAccount(alice);
         directory.addAccount(erik);
-        new UserSearchController(new Model(john, directory), display);
+        new UserSearchController(new Model(john, directory), display, opened::add);
     }
 
     @Test
     public void aMatchShowsTheNameAndTheSharedWorkspaces() {
         display.onSearch.accept("alice");
 
-        assertEquals(List.of(new UserSearchResult("Alice Andersson", List.of("Chalmers", "TDA367"))),
+        assertEquals(List.of(new UserSearchResult("2", "Alice Andersson", List.of("Chalmers", "TDA367"))),
                 display.results);
     }
 
@@ -46,7 +49,7 @@ public class UserSearchControllerTest {
     public void someoneYouShareNothingWithHasNoSharedWorkspaces() {
         display.onSearch.accept("erik");
 
-        assertEquals(List.of(new UserSearchResult("Erik Berg", List.of())), display.results);
+        assertEquals(List.of(new UserSearchResult("3", "Erik Berg", List.of())), display.results);
     }
 
     @Test
@@ -74,10 +77,45 @@ public class UserSearchControllerTest {
         assertNull(display.results);
     }
 
+    // John's active workspace is Chalmers, the first one he joined.
+    @Test
+    public void clickingSomeoneOpensTheirProfileInTheActiveWorkspaceAndClosesTheSearch() {
+        display.onSearch.accept("alice");
+
+        display.onOpen.accept("2");
+
+        assertEquals(List.of(alice.getProfile(chalmers)), opened);
+        assertTrue(display.closed);
+    }
+
+    @Test
+    public void someoneYouShareNothingWithStillHasAProfileToOpen() {
+        Workspace hers = new Workspace("e", "Erik's");
+        erik.addWorkspace(hers);
+        display.onSearch.accept("erik");
+
+        display.onOpen.accept("3");
+
+        assertEquals(List.of(erik.getProfile(hers)), opened);
+    }
+
+    // Erik is in no workspace, so he has no profile.
+    @Test
+    public void someoneWithoutAProfileOpensNothingAndKeepsTheSearchOpen() {
+        display.onSearch.accept("erik");
+
+        display.onOpen.accept("3");
+
+        assertTrue(opened.isEmpty());
+        assertFalse(display.closed);
+    }
+
     private static class FakeDisplay implements UserSearchDisplay {
         List<UserSearchResult> results;
         boolean showsHint;
         Consumer<String> onSearch;
+        Consumer<String> onOpen;
+        boolean closed;
 
         @Override
         public void showResults(List<UserSearchResult> results) {
@@ -94,6 +132,16 @@ public class UserSearchControllerTest {
         @Override
         public void setOnSearch(Consumer<String> handler) {
             onSearch = handler;
+        }
+
+        @Override
+        public void setOnOpenPerson(Consumer<String> handler) {
+            onOpen = handler;
+        }
+
+        @Override
+        public void close() {
+            closed = true;
         }
     }
 }

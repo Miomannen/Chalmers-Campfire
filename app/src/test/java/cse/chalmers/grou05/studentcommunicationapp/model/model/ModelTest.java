@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.model;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.ChannelMembersListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -262,6 +264,88 @@ public class ModelTest {
     @Test
     public void noSharedWorkspacesGivesAnEmptyList(){
         assertTrue(model.getSharedWorkspaces(new MainAccount("2", "Alice")).isEmpty());
+    }
+
+    // --- members of the open channel ---
+
+    @Test
+    public void noOpenChannelHasNoMembers(){
+        assertTrue(model.getActiveChannelMembers().isEmpty());
+    }
+
+    @Test
+    public void theOpenChannelsMembersAreShown(){
+        Channel channel = model.getActiveWorkspace().getAllChannels().getFirst();
+        model.joinChannel(channel);
+        model.selectChannel(channel);
+
+        assertEquals(List.of(model.getActiveProfile()),
+                model.getActiveChannelMembers().stream().map(member -> member.profile()).toList());
+    }
+
+    @Test
+    public void channelMembersListenersAreToldWhenTheOpenChannelOrItsMembersChange(){
+        Channel channel = model.getActiveWorkspace().getAllChannels().getFirst();
+        List<Integer> told = new ArrayList<>();
+        model.addChannelMembersListener(members -> told.add(members.size()));
+
+        model.joinChannel(channel);
+        model.selectChannel(channel);
+        model.saveProfileSettings("New name", "", List.of());
+        model.leaveChannel(channel);
+        model.selectWorkspace(workspaces.get(1));
+
+        // join (no channel open), open, renamed, left, other workspace.
+        assertEquals(List.of(0, 1, 1, 0, 0), told);
+    }
+
+    @Test
+    public void aRemovedChannelMembersListenerIsNotTold(){
+        List<Integer> told = new ArrayList<>();
+        ChannelMembersListener listener = members -> told.add(members.size());
+        model.addChannelMembersListener(listener);
+        model.removeChannelMembersListener(listener);
+
+        model.selectWorkspace(workspaces.get(1));
+
+        assertTrue(told.isEmpty());
+    }
+
+    // --- which profile of someone else is shown ---
+
+    @Test
+    public void someoneInTheActiveWorkspaceIsShownWithThatProfile(){
+        Account alice = new MainAccount("2", "Alice");
+        alice.addWorkspace(workspaces.get(2));
+        alice.addWorkspace(model.getActiveWorkspace());
+
+        assertEquals(Optional.of(alice.getProfile(model.getActiveWorkspace())), model.getProfileToShow(alice));
+    }
+
+    @Test
+    public void otherwiseTheFirstSharedWorkspacesProfileIsShown(){
+        Account alice = new MainAccount("2", "Alice");
+        Workspace notShared = new Workspace("Not shared");
+        alice.addWorkspace(notShared);
+        alice.addWorkspace(workspaces.get(2));
+        alice.addWorkspace(workspaces.get(1));
+
+        // Your order is workspace 0, 1, 2, so 1 is the first shared one.
+        assertEquals(Optional.of(alice.getProfile(workspaces.get(1))), model.getProfileToShow(alice));
+    }
+
+    @Test
+    public void someoneYouShareNothingWithIsShownWithTheirFirstProfile(){
+        Account alice = new MainAccount("2", "Alice");
+        Workspace hers = new Workspace("Hers");
+        alice.addWorkspace(hers);
+
+        assertEquals(Optional.of(alice.getProfile(hers)), model.getProfileToShow(alice));
+    }
+
+    @Test
+    public void someoneInNoWorkspaceHasNoProfileToShow(){
+        assertTrue(model.getProfileToShow(new MainAccount("2", "Alice")).isEmpty());
     }
 
     // --- leaving workspaces ---

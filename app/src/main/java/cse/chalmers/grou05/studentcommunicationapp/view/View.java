@@ -12,6 +12,8 @@ import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDis
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.LinkOpener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ProfileOpenDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.memberView.ChannelMembersDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.memberView.ChannelMembersPanel;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfilePanel;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
@@ -47,9 +49,10 @@ public class View extends StackPane {
     private final ChatWindow chatView;
     private final SidebarView sidebarView;
     private final ProfilePanel profilePanel;
+    private final ChannelMembersPanel membersPanel = new ChannelMembersPanel();
     private final ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     private final ModalOverlay settingsOverlay;
-    private final UserSearchView userSearchView = new UserSearchView();
+    private final UserSearchView userSearchView = new UserSearchView(this::closeUserSearch);
     private final ModalOverlay userSearchOverlay;
     private final WorkspaceSearchView workspaceSearchView = new WorkspaceSearchView(this::closeWorkspaceSearch);
     private final ModalOverlay workspaceSearchOverlay;
@@ -74,8 +77,13 @@ public class View extends StackPane {
         // Hidden until someone's avatar or name is clicked in the chat.
         profilePanel = new ProfilePanel(this::openProfileSettings);
 
-        // Workspace rail | sidebar with channels | chat | profile panel.
-        HBox appLayout = new HBox(workspaceView, sidebarView, chatView, profilePanel);
+        // Hidden until the members button in the chat header is clicked.
+        chatView.setOnToggleMembers(this::toggleMembers);
+        // The button in the header shows the same count as the list.
+        membersPanel.memberCountProperty().addListener((observable, oldCount, count) -> chatView.setMemberCount(count.intValue()));
+
+        // Workspace rail | sidebar with channels | chat | member list | profile panel.
+        HBox appLayout = new HBox(workspaceView, sidebarView, chatView, membersPanel, profilePanel);
         appLayout.getStyleClass().add("app-layout");
         HBox.setHgrow(chatView, Priority.ALWAYS);
         chatView.setMaxWidth(Double.MAX_VALUE);
@@ -102,6 +110,11 @@ public class View extends StackPane {
         getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, workspaceSearchOverlay, confirmOverlay);
     }
 
+    private void toggleMembers() {
+        membersPanel.toggle();
+        chatView.setMembersShown(membersPanel.isOpen());
+    }
+
     /** A handler and not a filter, so an open dialog gets Esc first and only the dialog closes.*/
     private void closeProfilePanelOnEscape() {
         addEventHandler(KeyEvent.KEY_PRESSED, event -> {
@@ -126,6 +139,10 @@ public class View extends StackPane {
         // Lets the controller fill in the saved values before they are shown.
         profileSettingsView.aboutToOpen();
         settingsOverlay.open();
+    }
+
+    private void closeUserSearch() {
+        userSearchOverlay.close();
     }
 
     private void openUserSearch() {
@@ -169,6 +186,13 @@ public class View extends StackPane {
     public ProfileOpenDisplay getProfileOpenDisplay(){return chatView;}
 
     public ProfileDisplay getProfileDisplay(){return profilePanel;}
+
+    /**
+     * Returns the member list of the open channel.
+     *
+     * @return the channel members display
+     */
+    public ChannelMembersDisplay getChannelMembersDisplay(){return membersPanel;}
 
     /**
      * Returns the workspace list display used to order workspaces.

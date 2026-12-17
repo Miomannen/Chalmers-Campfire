@@ -9,6 +9,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** Finding other people in the app by name or email. Shown in a card on top of the app (see View).*/
@@ -20,10 +21,14 @@ public class UserSearchView extends VBox implements UserSearchDisplay {
     private final ObservableList<UserSearchResult> results = FXCollections.observableArrayList();
     private final ListView<UserSearchResult> resultList = new ListView<>(results);
     private final Label placeholder = new Label(HINT);
-    // Does nothing until a controller sets it.
+    private final Runnable onClose;
+    // Do nothing until a controller sets them.
     private Consumer<String> onSearch = query -> {};
+    private Consumer<String> onOpenPerson = id -> {};
 
-    public UserSearchView() {
+    /** onClose closes the card the search is shown in, e.g. when a profile is opened.*/
+    public UserSearchView(Runnable onClose) {
+        this.onClose = Objects.requireNonNull(onClose);
         getStyleClass().add("user-search");
 
         Label title = new Label("Find people");
@@ -39,9 +44,9 @@ public class UserSearchView extends VBox implements UserSearchDisplay {
         searchField.textProperty().addListener((observable, oldText, newText) -> onSearch.accept(newText));
 
         resultList.getStyleClass().add("user-search-results");
-        resultList.setCellFactory(list -> new UserSearchCell());
+        resultList.setCellFactory(list -> new UserSearchCell(id -> onOpenPerson.accept(id)));
         resultList.setPlaceholder(placeholder);
-        // The results are only shown, not chosen.
+        // The results are clicked to open a profile, never chosen.
         resultList.setFocusTraversable(false);
         resultList.setSelectionModel(null);
         ListNavigation.disableKeyboardNavigation(resultList);
@@ -74,5 +79,15 @@ public class UserSearchView extends VBox implements UserSearchDisplay {
     @Override
     public void setOnSearch(Consumer<String> handler) {
         onSearch = handler;
+    }
+
+    @Override
+    public void setOnOpenPerson(Consumer<String> handler) {
+        onOpenPerson = Objects.requireNonNull(handler);
+    }
+
+    @Override
+    public void close() {
+        onClose.run();
     }
 }

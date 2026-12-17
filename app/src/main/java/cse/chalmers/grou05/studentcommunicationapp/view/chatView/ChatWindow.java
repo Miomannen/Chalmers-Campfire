@@ -5,10 +5,13 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
 import javafx.css.PseudoClass;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -21,6 +24,13 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
 
     private final ChannelSymbol channelSymbol = new ChannelSymbol();
     private final Label channelName = new Label();
+    /** A person, drawn as a shape in style.css like the channel lock.*/
+    private final Region membersIcon = new Region();
+    /** The person icon and how many members the open channel has. Shows and hides the member list,
+     * and looks pressed while the list is shown.*/
+    private final ToggleButton membersButton = new ToggleButton("0", membersIcon);
+    /** Does nothing until the View sets it.*/
+    private Runnable onToggleMembers = () -> {};
     private final TextWritingWindow textWritingWindow = new TextWritingWindow();
     private final ChatLogWindow chatLogWindow;
     // Does nothing until a controller sets it.
@@ -36,7 +46,17 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
         this.setMaxHeight(Double.MAX_VALUE);
 
         channelName.getStyleClass().add("chat-header-title");
-        HBox header = new HBox(channelSymbol, channelName);
+        membersIcon.getStyleClass().add("members-icon");
+        membersButton.getStyleClass().add("members-button");
+        membersButton.setTooltip(new Tooltip("Show members"));
+        // The View decides if the list is shown, the button only follows it (see setMembersShown).
+        membersButton.setOnAction(event -> {
+            membersButton.setSelected(!membersButton.isSelected());
+            onToggleMembers.run();
+        });
+        Region space = new Region();
+        HBox.setHgrow(space, Priority.ALWAYS);
+        HBox header = new HBox(channelSymbol, channelName, space, membersButton);
         header.getStyleClass().add("chat-header");
 
         VBox.setVgrow(chatLogWindow, Priority.ALWAYS);
@@ -90,6 +110,22 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
         chatLogWindow.showConversation(null, false, null);
         textWritingWindow.hidePlaceholder();
         textWritingWindow.setDisable(true);
+    }
+
+    /** Runs the handler when the members button in the header is clicked.*/
+    public void setOnToggleMembers(Runnable handler) {
+        onToggleMembers = handler;
+    }
+
+    /** Shows how many members the open channel has, next to the person icon on the members button.*/
+    public void setMemberCount(int count) {
+        membersButton.setText(String.valueOf(count));
+    }
+
+    /** Makes the members button look pressed while the member list is shown.*/
+    public void setMembersShown(boolean shown) {
+        membersButton.setSelected(shown);
+        membersButton.getTooltip().setText(shown ? "Hide members" : "Show members");
     }
 
     /** Returns false if there is nowhere to write, e.g. no channel is open.*/

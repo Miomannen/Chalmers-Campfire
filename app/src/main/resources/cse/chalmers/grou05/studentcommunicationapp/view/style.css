@@ -3,33 +3,43 @@
  * Colors are defined once here as named colors and used everywhere else by name,
  * so changing the theme means changing this block only.
  * JavaFX doesn't understand oklch, so the design's colors are converted to hex.
- * The purples are spread further apart in lightness than in the design, so the sidebar, the
- * profile card, lines and the selected channel are easy to tell apart. White text on -accent
- * has a contrast of 4.7, keep it above 4.5 (WCAG AA) if the accent is changed.
+ * The theme is wine red fading into plum, with a navy blue selected channel.
+ * White text on -accent has a contrast of 7.4, keep it above 4.5 (WCAG AA) if the accent is changed.
+ * -accent-ink has 10.3 on white and 8.9 on -accent-soft.
  */
 /*
- * Font: Comic Sans MS ofc. It comes with macOS and Windows but can't be bundled with the app
- * (Microsoft owns the license), so other systems fall back to their default font.
+ * Font: Trebuchet MS. It comes with macOS and Windows, with bold and italic, so nothing has to be
+ * bundled with the app. Other systems, e.g. Linux, fall back to their default font.
  */
 .root {
-    /* Workspace rail (far left) */
-    -rail-bg: #0d1624;
-    -rail-indicator: #f3f5f8;
+    /* Workspace rail (far left): darker and calmer than the sidebar, so the sidebar stands out.
+       The selected workspace has the sidebar's red-orange.
+       Text on the icons: -rail-icon-text 9+ on -rail-icon, white 6.2 on the lightest part of -rail-selected. */
+    -rail-bg: #1c0b14;
+    -rail-icon: #4a2230;
+    -rail-icon-hover: #5c2a3a;
+    -rail-icon-text: #f5d9cc;
+    -rail-selected: linear-gradient(to bottom, #a8401a 0%, -side-top 100%);
+    -rail-indicator: #ffe4d4;
 
-    /* Sidebar with the channels (Chalmers purple theme) */
-    -side-bg: #3e2660;
-    -side-deep: #140725;
-    -side-line: #604b83;
-    -side-title: #f6f4fb;
-    -side-text: #eae5f4;
-    -side-muted: #c2b7da;
-    -side-icon: #4c3173;
-    -side-icon-text: #e5d4ff;
+    /* Sidebar with the channels: orange-tinted red at the top fading into plum at the bottom.
+       The text is checked against the lightest part, the red at the top (WCAG, 4.5 is AA):
+       -side-title 9.7, -side-text 8.7, -side-muted 7.0, and -side-text on a hovered channel 6.5.
+       Keep them above 4.5 if the red is made lighter. */
+    -side-top: #7f2416;
+    -side-bottom: #3d0f3e;
+    -side-bg: linear-gradient(to bottom, -side-top 0%, -side-bottom 100%);
+    -side-deep: #2a0a2a;
+    -side-selected: #0e1a5c;
+    -side-line: #a8607e;
+    -side-title: #ffffff;
+    -side-text: #fbeff4;
+    -side-muted: #f0d3e0;
 
     /* Accent colors */
-    -accent: #8f54dc;
-    -accent-ink: #6f3bb2;
-    -accent-soft: #eee7fd;
+    -accent: #a3213f;
+    -accent-ink: #7d1631;
+    -accent-soft: #fbeaf0;
     -presence: #53be70;
 
     /* Chat area */
@@ -55,7 +65,7 @@
     /* Text on colored avatars */
     -avatar-ink: #151b24;
 
-    -fx-font-family: "Comic Sans MS";
+    -fx-font-family: "Trebuchet MS";
     -fx-font-size: 14px;
     -fx-text-fill: -text;
     -fx-background-color: -main-bg;
@@ -132,9 +142,9 @@
     -fx-max-width: 46px;
     -fx-max-height: 46px;
     -fx-alignment: center;
-    -fx-background-color: -side-icon;
+    -fx-background-color: -rail-icon;
     -fx-background-radius: 23px;
-    -fx-text-fill: -side-icon-text;
+    -fx-text-fill: -rail-icon-text;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
@@ -149,32 +159,34 @@
     -fx-padding: 0 0.1 3 0;
     -fx-background-radius: 23px;
     -fx-background-color: transparent;
-    -fx-border-color: -side-line;
+    -fx-border-color: -rail-icon-hover;
     -fx-border-radius: 23px;
-    -fx-border-width: 1px;
-    -fx-text-fill: -side-icon-text;
+    -fx-border-width: 1.5px;
+    -fx-text-fill: -rail-icon-text;
     -fx-font-size: 22px;
 }
 
 .workspace-rail .find-workspaces-button:hover {
-    -fx-background-color: -accent;
+    -fx-background-color: -rail-selected;
     -fx-background-radius: 14px;
-    -fx-border-color: -accent;
+    -fx-border-color: transparent;
     -fx-border-radius: 14px;
     -fx-text-fill: white;
 }
 
 .workspace-cell:hover .workspace-icon {
+    -fx-background-color: -rail-icon-hover;
     -fx-background-radius: 14px;
 }
 
+/* The open workspace: the sidebar's red-orange. */
 .workspace-cell:selected .workspace-icon {
-    -fx-background-color: -accent;
+    -fx-background-color: -rail-selected;
     -fx-background-radius: 14px;
     -fx-text-fill: white;
 }
 
-/* The white bar at the left edge: small on hover, tall on the selected workspace. */
+/* The light bar at the left edge: small on hover, tall on the selected workspace. */
 .workspace-indicator {
     -fx-background-color: -rail-indicator;
     -fx-background-radius: 0 4 4 0;
@@ -273,8 +285,9 @@
     -fx-padding: 6 10 6 10;
 }
 
+/* White and not -accent, which wouldn't show on the red sidebar. */
 .sidebar .channel-search:focused {
-    -fx-border-color: -accent;
+    -fx-border-color: -side-title;
 }
 
 /* "Joined" after a channel you are already a member of, in the search results. */
@@ -283,16 +296,17 @@
     -fx-font-size: 12px;
 }
 
+/* Light with dark plum text, since a red button would disappear on the red sidebar. */
 .sidebar .join-button {
-    -fx-background-color: -accent;
-    -fx-text-fill: white;
+    -fx-background-color: -side-title;
+    -fx-text-fill: -side-bottom;
     -fx-font-size: 12px;
     -fx-padding: 2 10 2 10;
     -fx-background-radius: 6px;
 }
 
 .sidebar .join-button:hover {
-    -fx-background-color: derive(-accent, -12%);
+    -fx-background-color: -side-muted;
 }
 
 /* Small heading above a group of channels, e.g. "Channels". */
@@ -319,14 +333,15 @@
     -fx-alignment: center;
 }
 
+/* 0.8 and not lower, so the symbols keep a contrast above 3 on the red. */
 .sidebar .channel-hash {
     -fx-text-fill: -side-text;
-    -fx-opacity: 0.6;
+    -fx-opacity: 0.8;
 }
 
 .sidebar .channel-lock {
     -fx-background-color: -side-text;
-    -fx-opacity: 0.6;
+    -fx-opacity: 0.8;
 }
 
 .sidebar .channel-name {
@@ -338,8 +353,9 @@
     -fx-background-color: rgba(255, 255, 255, 0.12);
 }
 
+/* Navy and not -accent, since a red row would disappear on the red sidebar. White on it has 15.9:1. */
 .channel-cell:selected .channel-cell-content {
-    -fx-background-color: -accent;
+    -fx-background-color: -side-selected;
 }
 
 .sidebar .channel-cell:selected .channel-name,
@@ -457,7 +473,7 @@ Also mega AI because what is going on with -fx-shape */
 .avatar-color-2 { -fx-background-color: #88ca95; }
 .avatar-color-3 { -fx-background-color: #79c0f1; }
 .avatar-color-4 { -fx-background-color: #d0b56a; }
-.avatar-color-5 { -fx-background-color: #c1a9ee; }
+.avatar-color-5 { -fx-background-color: #f0b37a; }
 .avatar-color-6 { -fx-background-color: #5ecbcb; }
 .avatar-color-7 { -fx-background-color: #aab1f7; }
 
@@ -503,6 +519,43 @@ Also mega AI because what is going on with -fx-shape */
 .chat-header-title {
     -fx-font-size: 17px;
     -fx-font-weight: bold;
+}
+
+/* A person and the member count at the right of the chat header. Looks pressed while the member list is shown.
+   Prefixed with .chat-header so it wins over the general .button rules. */
+.chat-header .members-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-color: -main-line;
+    -fx-border-radius: 6px;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 13px;
+    -fx-padding: 5 12 5 12;
+    -fx-graphic-text-gap: 7;
+}
+
+.chat-header .members-button:hover {
+    -fx-background-color: -main-hover;
+}
+
+.chat-header .members-button:selected {
+    -fx-background-color: -accent-soft;
+    -fx-border-color: -accent-soft;
+    -fx-text-fill: -accent-ink;
+}
+
+/* A simple person: a round head and a half circle as the body. */
+.members-icon {
+    -fx-shape: "M4.5 4.5 A3.5 3.5 0 1 1 11.5 4.5 A3.5 3.5 0 1 1 4.5 4.5 Z M1 16 A7 7 0 0 1 15 16 Z";
+    -fx-background-color: -text-secondary;
+    -fx-min-width: 13px;
+    -fx-max-width: 13px;
+    -fx-min-height: 14px;
+    -fx-max-height: 14px;
+}
+
+.chat-header .members-button:selected .members-icon {
+    -fx-background-color: -accent-ink;
 }
 
 /* The list of messages (a ListView). Messages are read, not chosen, so rows never look selected. */
@@ -641,7 +694,7 @@ Also mega AI because what is going on with -fx-shape */
 
 /* Text nodes don't get the font from .root like labels do, so it's set here. */
 .message-text .md-text {
-    -fx-font-family: "Comic Sans MS";
+    -fx-font-family: "Trebuchet MS";
     -fx-font-size: 15px;
     -fx-fill: -text;
 }
@@ -693,7 +746,7 @@ Also mega AI because what is going on with -fx-shape */
     -fx-padding: 0 0 0 6;
 }
 
-/* Code is not in Comic Sans, so the characters line up. */
+/* Code is in a monospace font, so the characters line up. */
 .message-text .md-code,
 .message-text .md-code-block {
     -fx-font-family: "Menlo", "Consolas", "DejaVu Sans Mono", monospace;
@@ -799,7 +852,7 @@ Also mega AI because what is going on with -fx-shape */
 }
 
 .format-icon {
-    -fx-font-family: "Comic Sans MS";
+    -fx-font-family: "Trebuchet MS";
     -fx-font-size: 15px;
     -fx-fill: -text-secondary;
 }
@@ -810,6 +863,10 @@ Also mega AI because what is going on with -fx-shape */
 
 .format-icon.format-bold {
     -fx-font-weight: bold;
+}
+
+.format-icon.format-italic {
+    -fx-font-style: italic;
 }
 
 .text-area-scroll-bar {
@@ -991,12 +1048,6 @@ Also mega AI because what is going on with -fx-shape */
     -fx-font-size: 12.5px;
 }
 
-.composer-hint {
-    -fx-text-fill: -text-faint;
-    -fx-font-size: 12px;
-    -fx-padding: 0 0 8 0;
-}
-
 /* ---------- Profile settings window ---------- */
 
 /* The card's background is on .modal-card, so it stays in place when the settings scroll. */
@@ -1038,6 +1089,12 @@ Also mega AI because what is going on with -fx-shape */
     -fx-padding: 8 6 8 6;
     -fx-spacing: 12;
     -fx-alignment: center-left;
+}
+
+/* A person can be clicked to open their profile. */
+.user-search-cell:hover .user-search-cell-content {
+    -fx-background-color: -main-hover;
+    -fx-background-radius: 8px;
 }
 
 .user-search-name {
@@ -1086,9 +1143,9 @@ Also mega AI because what is going on with -fx-shape */
     -fx-max-width: 36px;
     -fx-max-height: 36px;
     -fx-alignment: center;
-    -fx-background-color: -side-icon;
+    -fx-background-color: -rail-icon;
     -fx-background-radius: 10px;
-    -fx-text-fill: -side-icon-text;
+    -fx-text-fill: -rail-icon-text;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
@@ -1294,7 +1351,7 @@ Also mega AI because what is going on with -fx-shape */
 }
 
 .app-menu .menu-item .label {
-    -fx-font-family: "Comic Sans MS";
+    -fx-font-family: "Trebuchet MS";
     -fx-font-size: 13px;
     -fx-text-fill: #1b2026;
 }
@@ -1587,4 +1644,88 @@ Also mega AI because what is going on with -fx-shape */
 
 .profile-panel-close:hover {
     -fx-background-color: rgba(13, 22, 36, 0.7);
+}
+
+/* ---------- Member list (ChannelMembersPanel.java) ---------- */
+
+/* To the right of the chat, like the profile panel. */
+.members-panel {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent transparent transparent -main-line;
+    -fx-border-width: 0 0 0 1;
+    -fx-pref-width: 260px;
+    -fx-min-width: 260px;
+    -fx-max-width: 260px;
+}
+
+.members-heading {
+    -fx-padding: 22 16 8 16;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.members-list {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 8 8 8;
+}
+
+.members-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.members-list .placeholder .label {
+    -fx-text-fill: -text-faint;
+}
+
+.member-cell-content {
+    -fx-padding: 6 8 6 8;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+/* A member can be clicked to open their profile. */
+.member-cell:hover .member-cell-content {
+    -fx-background-color: -main-hover;
+    -fx-background-radius: 8px;
+}
+
+.avatar.member-avatar {
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+    -fx-background-radius: 10px;
+    -fx-font-size: 12px;
+}
+
+.member-text {
+    -fx-spacing: 3;
+}
+
+.member-name-row {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+}
+
+.member-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* Like the "You" badge in the profile panel. */
+.member-admin-badge {
+    -fx-background-color: -accent-soft;
+    -fx-background-radius: 5px;
+    -fx-text-fill: -accent-ink;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 6 1 6;
+}
+
+.member-titles {
+    -fx-hgap: 4;
+    -fx-vgap: 4;
 }

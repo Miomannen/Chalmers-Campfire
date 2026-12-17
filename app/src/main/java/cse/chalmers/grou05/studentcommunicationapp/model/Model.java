@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelMember;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
@@ -23,6 +24,7 @@ public class Model{
     /** The channel that was last open in each workspace, so switching back returns to it.*/
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
+    private final List<ChannelMembersListener> channelMembersListeners = new CopyOnWriteArrayList<>();
 
     /** With no other accounts: only the given one is known.*/
     public Model(Account account){
@@ -65,6 +67,7 @@ public class Model{
             /// note: this will fail if we ever check against a copy of the object
             activeWorkspace = workspace;
             activeChannel = null;
+            notifyChannelMembersChanged();
         } else {
             throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of workspace " + workspace.getId());
         }
@@ -104,6 +107,7 @@ public class Model{
         if (workspace.equals(activeWorkspace)) {
             activeWorkspace = getWorkspaces().getFirst();
             activeChannel = null;
+            notifyChannelMembersChanged();
         }
         notifyWorkspacesChanged();
     }
@@ -152,6 +156,23 @@ public class Model{
                 .toList();
     }
 
+    /**
+     * The profile of another account to show, e.g. when they are clicked in the user search.
+     * Every workspace has its own profile, so it is their profile in the active workspace if they are in it,
+     * otherwise in the first workspace you share, otherwise in their own first workspace.
+     *
+     * @return the profile, or empty if the account isn't in any workspace
+     */
+    public Optional<Profile> getProfileToShow(Account other){
+        Set<Workspace> theirs = other.getAllWorkspaces().keySet();
+        if (theirs.contains(activeWorkspace)) {
+            return Optional.of(other.getProfile(activeWorkspace));
+        }
+        return getSharedWorkspaces(other).stream().findFirst()
+                .or(() -> theirs.stream().findFirst())
+                .map(other::getProfile);
+    }
+
     /** The account's profile in the active workspace. Read it when it's needed instead of storing it,
      * since it changes when the workspace does. */
     public Profile getActiveProfile(){
@@ -174,6 +195,8 @@ public class Model{
         if (emailChanged) {
             activeAccount.setEmail(checkedEmail);
         }
+        // The name and titles are shown in the member list.
+        notifyChannelMembersChanged();
     }
 
     public Channel getActiveChannel(){
@@ -201,6 +224,7 @@ public class Model{
      * e.g. that private channels need an invite.*/
     public void joinChannel(Channel channel){
         activeWorkspace.joinChannel(getActiveProfile(), channel);
+        notifyChannelMembersChanged();
     }
 
     /**
@@ -212,6 +236,7 @@ public class Model{
         if (channel == activeChannel) {
             activeChannel = null;
         }
+        notifyChannelMembersChanged();
     }
 
     /** Tells if the active profile is the only member left in the channel. */
@@ -231,8 +256,39 @@ public class Model{
         ){
             activeChannel = channel;
             lastChannels.put(activeWorkspace, channel);
+            notifyChannelMembersChanged();
         } else {
             throw new IllegalArgumentException("Account " + activeAccount.getId() + " doesn't have access to channel " + channel.getId());
+        }
+    }
+
+    /**
+     * The members of the open channel with their roles, admins first and then by name.
+     *
+     * @return the members, or an empty list if no channel is open
+     */
+    public List<ChannelMember> getActiveChannelMembers(){
+        if (activeChannel == null) {
+            return List.of();
+        }
+        return activeWorkspace.getMembers(activeChannel);
+    }
+
+    /** The listener is told every time the members of the open channel may have changed. */
+    public void addChannelMembersListener(ChannelMembersListener listener){
+        channelMembersListeners.add(Objects.requireNonNull(listener));
+    }
+
+    public void removeChannelMembersListener(ChannelMembersListener listener){
+        channelMembersListeners.remove(listener);
+    }
+
+    // Called after anything that can change who is in the open channel, or how they are shown:
+    // opening another channel or workspace, joining or leaving, and changing your name or titles.
+    private void notifyChannelMembersChanged(){
+        List<ChannelMember> members = getActiveChannelMembers();
+        for (ChannelMembersListener listener : channelMembersListeners){
+            listener.onChannelMembersChanged(members);
         }
     }
 }
