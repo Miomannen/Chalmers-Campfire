@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -79,5 +80,16 @@ class MessageTest {
         assertEquals(1, message.getAttachments().size());
         assertThrows(UnsupportedOperationException.class,
                 () -> message.getAttachments().add(new Attachment("c.txt", new byte[]{3})));
+    }
+
+    // E.g. a message read from the database, which was sent earlier.
+    @Test
+    public void aMessageCanBeGivenTheTimeItWasSent() {
+        LocalDateTime sent = LocalDateTime.of(2026, 12, 1, 9, 30);
+
+        Message message = new Message("hej", alice, List.of(), sent);
+
+        assertEquals(sent, message.getTime());
+        assertThrows(NullPointerException.class, () -> new Message("hej", alice, List.of(), null));
     }
 }

@@ -9,6 +9,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileLi
 import java.time.LocalDateTime;
 
 import java.util.List;
+import java.util.Objects;
 
 /** A message contains: <br>
  * <code>id, text body, sender, time and a list of files.</code><br>
@@ -33,6 +34,16 @@ public final class Message extends AbstractHasId implements MessageMethods, Prof
 
     /** A message needs text, at least one file, or both. The text may be empty when there are files.*/
     public Message(String message, Profile sender, List<Attachment> attachments) {
+        this(message, sender, attachments, LocalDateTime.now());
+    }
+
+    /**
+     * A message sent at the given time, e.g. one read from the database, which was sent earlier.
+     *
+     * @throws IllegalArgumentException if there is neither text nor a file
+     * @throws NullPointerException if the time is null
+     */
+    public Message(String message, Profile sender, List<Attachment> attachments, LocalDateTime time) {
         String text = message == null ? "" : message;
         List<Attachment> files = attachments == null ? List.of() : List.copyOf(attachments);
         if (text.isBlank() && files.isEmpty()) {
@@ -41,7 +52,7 @@ public final class Message extends AbstractHasId implements MessageMethods, Prof
 
         this.message = text;
         this.sender = sender;
-        this.time = LocalDateTime.now();
+        this.time = Objects.requireNonNull(time, "time");
         this.attachments = files;
         sender.addListener(this);
     }
