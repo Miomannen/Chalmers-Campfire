@@ -36,6 +36,28 @@ class WorkspaceDirectMessageTest {
     }
 
     @Test
+    void getOrCreateStartsADirectMessageTheFirstTime() {
+        DirectMessage created = workspace.getOrCreateDirectMessage(alice, bob);
+
+        assertSame(created, workspace.getDirectMessage(alice, bob).orElseThrow());
+    }
+
+    @Test
+    void getOrCreateReturnsTheExistingDirectMessageInEitherOrder() {
+        DirectMessage created = workspace.createDirectMessage(alice, bob);
+
+        assertSame(created, workspace.getOrCreateDirectMessage(alice, bob));
+        assertSame(created, workspace.getOrCreateDirectMessage(bob, alice));
+        assertEquals(1, workspace.getDirectMessages(alice).size());
+    }
+
+    @Test
+    void getOrCreateThrowsForProfileOutsideTheWorkspace() {
+        assertThrows(IllegalArgumentException.class,
+                () -> workspace.getOrCreateDirectMessage(alice, new Profile("p4", "Dave")));
+    }
+
+    @Test
     void getIsEmptyBeforeADirectMessageIsCreated() {
         assertTrue(workspace.getDirectMessage(alice, bob).isEmpty());
         assertTrue(workspace.getDirectMessages(alice).isEmpty());

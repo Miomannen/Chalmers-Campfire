@@ -108,6 +108,8 @@ public class View extends StackPane {
 
     public ChannelSearchDisplay getChannelSearchDisplay(){return channelView;}
 
+
+    //returns the channelview as only its leave part,
     public ChannelLeaveDisplay getChannelLeaveDisplay(){return channelView;}
 
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}

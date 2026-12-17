@@ -129,6 +129,20 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     }
 
     /**
+     * Returns the direct message between the two profiles, in either order, or starts one the first time.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, or both are the same profile
+     */
+    public DirectMessage getOrCreateDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+        Optional<DirectMessage> existing = getDirectMessage(profile, other);
+        if (existing.isPresent()) {
+            return existing.get();
+        } else {
+            return createDirectMessage(profile, other);
+        }
+    }
+
+    /**
      * Returns the direct message between the two profiles, in either order, if one has been started.
      * Empty if either profile is not in this workspace.
      */
