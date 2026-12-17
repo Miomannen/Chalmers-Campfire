@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelMember;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelRole;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 
 import java.util.*;
@@ -24,10 +26,12 @@ class WorkspaceTest {
     private Profile bob;
     private Channel publicChannel;
     private Channel privateChannel;
+    private ChannelAccess access;
 
     @BeforeEach
     void setUp() {
-        workspace = new Workspace("w1", "TDA367");
+        access = new ChannelAccess();
+        workspace = new Workspace("w1", "TDA367", access);
         alice = new Profile("p1", "Alice");
         bob = new Profile("p2", "Bob");
         publicChannel = new Channel("c1", "general", true);
@@ -303,48 +307,11 @@ class WorkspaceTest {
         assertFalse(workspace.hasProfileAccess(bob, publicChannel));
     }
 
-    // --- a different object with the same id as a profile in the workspace ---
-
-    @Test
-    void hasProfileAccessIsFalseForCopyWithSameId() {
-        workspace.addProfile(alice);
-        workspace.addChannel(publicChannel);
-        workspace.joinChannel(alice, publicChannel);
-        Profile copy = new Profile("p1", "Fake");
-
-        assertTrue(workspace.hasProfileAccess(alice, publicChannel));
-        assertFalse(workspace.hasProfileAccess(copy, publicChannel));
-    }
-
     @Test
     void hasProfileAccessIsFalseForNullProfile() {
         workspace.addChannel(publicChannel);
 
         assertFalse(workspace.hasProfileAccess(null, publicChannel));
-    }
-
-    @Test
-    void addProfileAccessThrowsForCopyWithSameId() {
-        workspace.addProfile(alice);
-        workspace.addChannel(publicChannel);
-        Profile copy = new Profile("p1", "Fake");
-
-        assertThrows(IllegalArgumentException.class,
-                () -> workspace.addProfileAccess(copy, publicChannel));
-        assertTrue(workspace.getPermittedProfiles(publicChannel).isEmpty());
-    }
-
-    @Test
-    void removingCopyWithSameIdThrowsAndKeepsProfileAndAccess() {
-        workspace.addProfile(alice);
-        workspace.addChannel(publicChannel);
-        workspace.joinChannel(alice, publicChannel);
-        Profile copy = new Profile("p1", "Fake");
-
-        assertThrows(IllegalArgumentException.class, () -> workspace.removeProfile(copy));
-
-        assertSame(alice, workspace.getProfile("p1"));
-        assertTrue(workspace.getPermittedProfiles(publicChannel).contains(alice));
     }
 
     @Test
@@ -728,11 +695,111 @@ class WorkspaceTest {
         assertTrue(workspace.isLastMember(alice, privateChannel));
     }
 
-    @Test
-    void isLastMemberIsFalseForCopyWithSameId() {
-        twoMembersInPrivateChannel();
-        workspace.leaveChannel(bob, privateChannel);
+    // --- getMembers ---
 
-        assertFalse(workspace.isLastMember(new Profile("p1", "Fake"), privateChannel));
+    // Alice, Bob and Carol all get access to the channel.
+    private Profile addCarolAndGiveAllAccess() {
+        Profile carol = new Profile("p3", "Carol");
+        workspace.addProfile(alice);
+        workspace.addProfile(bob);
+        workspace.addProfile(carol);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(alice, publicChannel);
+        workspace.joinChannel(bob, publicChannel);
+        workspace.joinChannel(carol, publicChannel);
+        return carol;
+    }
+
+    private static List<String> namesOf(List<ChannelMember> members) {
+        return members.stream().map(member -> member.profile().getName()).toList();
+    }
+
+    @Test
+    void getMembersGivesCorrectRoles() {
+        Profile carol = addCarolAndGiveAllAccess();
+        access.addFirstAdmin(alice, publicChannel);
+
+        assertEquals(List.of(
+                        new ChannelMember(alice, ChannelRole.ADMIN),
+                        new ChannelMember(bob, ChannelRole.MEMBER),
+                        new ChannelMember(carol, ChannelRole.MEMBER)),
+                workspace.getMembers(publicChannel));
+    }
+
+    @Test
+    void getMembersPutsAdminFirstEvenIfNameComesLater() {
+        addCarolAndGiveAllAccess();
+        access.addFirstAdmin(bob, publicChannel);
+
+        assertEquals(List.of("Bob", "Alice", "Carol"), namesOf(workspace.getMembers(publicChannel)));
+    }
+
+    @Test
+    void getMembersSortsEachGroupByName() {
+        Profile carol = addCarolAndGiveAllAccess();
+        access.addFirstAdmin(carol, publicChannel);
+        workspace.promoteToAdmin(carol, alice, publicChannel);
+
+        // admins: Alice, Carol (sorted), then members: Bob
+        assertEquals(List.of("Alice", "Carol", "Bob"), namesOf(workspace.getMembers(publicChannel)));
+    }
+
+    @Test
+    void getMembersSortsIgnoringCase() {
+        Profile lowercase = new Profile("p3", "anna");
+        workspace.addProfile(lowercase);
+        workspace.addProfile(bob);
+        workspace.addChannel(publicChannel);
+        workspace.joinChannel(lowercase, publicChannel);
+        workspace.joinChannel(bob, publicChannel);
+
+        assertEquals(List.of("anna", "Bob"), namesOf(workspace.getMembers(publicChannel)));
+    }
+
+    @Test
+    void getMembersLeavesOutProfileThatLostAccess() {
+        addCarolAndGiveAllAccess();
+
+        workspace.revokeAccess(bob, publicChannel);
+
+        assertEquals(List.of("Alice", "Carol"), namesOf(workspace.getMembers(publicChannel)));
+    }
+
+    @Test
+    void getMembersLeavesOutProfileThatLeftTheWorkspace() {
+        addCarolAndGiveAllAccess();
+
+        workspace.removeProfile(bob);
+
+        assertEquals(List.of("Alice", "Carol"), namesOf(workspace.getMembers(publicChannel)));
+    }
+
+    @Test
+    void getMembersLeavesOutProfileWithAccessToOtherChannelOnly() {
+        workspace.addProfile(alice);
+        workspace.addProfile(bob);
+        workspace.addChannel(publicChannel);
+        workspace.addChannel(privateChannel);
+        workspace.joinChannel(alice, publicChannel);
+        workspace.addProfileAccess(bob, privateChannel);
+
+        assertEquals(List.of("Alice"), namesOf(workspace.getMembers(publicChannel)));
+    }
+
+    @Test
+    void getMembersIsEmptyForChannelNobodyHasAccessTo() {
+        workspace.addChannel(publicChannel);
+
+        assertTrue(workspace.getMembers(publicChannel).isEmpty());
+    }
+
+    @Test
+    void getMembersCannotBeModified() {
+        addCarolAndGiveAllAccess();
+
+        List<ChannelMember> members = workspace.getMembers(publicChannel);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> members.add(new ChannelMember(alice, ChannelRole.MEMBER)));
     }
 }

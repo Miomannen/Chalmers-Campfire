@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp;
 
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelSearchController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
@@ -49,6 +50,7 @@ public class Main extends Application {
     view.addWorkspaceViewListener(new WorkspaceController(model, view.getChannelListDisplay(), view.getWorkspaceSummaryDisplay()));
     new WorkspaceOrderController(model, view.getWorkspaceListDisplay());
     new ChannelSearchController(model, view.getChannelSearchDisplay(), view.getChannelListDisplay());
+    new LeaveChannelController(model, view.getChannelLeaveDisplay(), view.getChannelListDisplay());
     new UserSearchController(model, view.getUserSearchDisplay());
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
@@ -73,6 +75,8 @@ public class Main extends Application {
   // Public channels the placeholder profile hasn't joined, so there is something to find and join in the search.
   private static final Set<String> NOT_JOINED_CHANNELS =
           Set.of("buy-and-sell", "housing", "labs", "photo-walks", "darkroom", "flygning");
+  // The only private channel the other people are members of too, so that leaving it doesn't delete it.
+  private static final String SHARED_PRIVATE_CHANNEL = "group-5";
 
   private static Map<String, List<String>> placeholderWorkspaces() {
     Map<String, List<String>> workspaces = new LinkedHashMap<>();
@@ -117,12 +121,21 @@ public class Main extends Application {
       for (Workspace w : workspaces) {
         if (person.workspaces().contains(w.getName())) {
           account.addWorkspace(w);
+          giveAccessToSharedPrivateChannel(account, w);
         }
       }
       accounts.addAccount(account);
       id++;
     }
     return accounts;
+  }
+
+  private static void giveAccessToSharedPrivateChannel(Account account, Workspace workspace) {
+    for (Channel c : workspace.getAllChannels()) {
+      if (c.getName().equals(SHARED_PRIVATE_CHANNEL)) {
+        workspace.addProfileAccess(account.getProfile(workspace), c);
+      }
+    }
   }
 
   private static Account getPlaceHolderAccount(List<Workspace> workspaces){

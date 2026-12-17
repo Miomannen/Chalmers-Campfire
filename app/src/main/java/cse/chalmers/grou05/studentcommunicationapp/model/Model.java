@@ -76,7 +76,7 @@ public class Model{
     }
 
     private void notifyWorkspacesChanged(){
-        // Unmodifiable list, so it's safe to share between the listeners.
+        // One unmodifiable list, so it's safe to share between the listeners.
         List<Workspace> workspaces = getWorkspaces();
         for (WorkspacesListener listener : workspacesListeners){
             listener.onWorkspacesChanged(workspaces);
@@ -149,6 +149,22 @@ public class Model{
      * e.g. that private channels need an invite.*/
     public void joinChannel(Channel channel){
         activeWorkspace.joinChannel(getActiveProfile(), channel);
+    }
+
+    /**
+     * Leaves a channel in the active workspace. If it was the open channel, no channel is open afterwards.
+     * The workspace deletes a private channel when its last member leaves.
+     */
+    public void leaveChannel(Channel channel){
+        activeWorkspace.leaveChannel(getActiveProfile(), channel);
+        if (channel == activeChannel) {
+            activeChannel = null;
+        }
+    }
+
+    /** Tells if the active profile is the only member left in the channel. */
+    public boolean isLastMember(Channel channel){
+        return activeWorkspace.isLastMember(getActiveProfile(), channel);
     }
 
     /** The last open channel in the active workspace. Empty if none has been open or the access is gone.*/

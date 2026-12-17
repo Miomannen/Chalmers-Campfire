@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,38 +12,38 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-public class MainAccount implements Account {
-
-    private final String id;
+public class MainAccount extends AbstractHasId implements Account {
     private final String name;
     private String email;
-    /**LinkedHashMap keeps the order the workspaces were joined in.*/
-    private final Map<Workspace, Profile> workspaces;
+    /** LinkedHashMap keeps the order the workspaces were joined in.*/
+    private final Map<Workspace, Profile> workspaces = new LinkedHashMap<>();
 
-    /** Very simple check: <pre>something@something.something</pre><br>
+    /** Very simple check: <code>something@something.something</code>
      * Checks for no spaces and the pattern. Good enough to catch typos.*/
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
-    public MainAccount(String id, String name) {
-        this.id = id;
+    public MainAccount(String name) {
         this.name = name;
         this.email = "";
-        this.workspaces = new LinkedHashMap<>();
     }
 
+    // for creating object from database
+    public MainAccount(String id, String name) {
+        super(id);
+        this.name = name;
+        this.email = "";
+    }
+
+    /** For creating object from database*/
     public MainAccount(String id, String name, String email) {
-        this(id, name);
+        super(id);
+        this.name = name;
         setEmail(email);
     }
 
-    @Override
-    public String getId() {
-        return this.id;
-    }
 
-    @Override
-    public String getName() {
-        return this.name;
+    public String getName(){
+        return name;
     }
 
     @Override
@@ -100,7 +101,7 @@ public class MainAccount implements Account {
         if (workspaces.containsKey(workspace)) {
             throw new IllegalArgumentException("Account is already a member of this workspace");
         }
-        Profile profile = new Profile(UUID.randomUUID().toString(), this.name);
+        Profile profile = new Profile(this.name);
         workspaces.put(workspace, profile);
         workspace.addProfile(profile);
     }

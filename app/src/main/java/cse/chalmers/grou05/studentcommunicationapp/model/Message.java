@@ -1,26 +1,26 @@
 package cse.chalmers.grou05.studentcommunicationapp.model;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId;
+import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.HasId;
+
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
 
 import java.time.LocalDateTime;
+
 import java.util.List;
-import java.util.UUID;
 
 /** A message contains: <br>
  * <code>id, text body, sender, time and a list of files.</code><br>
  * The text or the list can be empty, but not both.*/
-interface MessageMethods {
-    String getId();
+interface MessageMethods extends HasId{
     String getText();
     Profile getSender();
     LocalDateTime getTime();
     List<Attachment> getAttachments();
 }
 
-public final class Message implements MessageMethods, ProfileListener {
-
-    private final String id;
+public final class Message extends AbstractHasId implements MessageMethods, ProfileListener {
     private final String message;
     private final Profile sender;
     private final LocalDateTime time;
@@ -38,18 +38,12 @@ public final class Message implements MessageMethods, ProfileListener {
         if (text.isBlank() && files.isEmpty()) {
             throw new IllegalArgumentException("A message needs text or a file");
         }
-        // UUID so every message has a unique id, even if there are two identical messages.
-        this.id = UUID.randomUUID().toString();
+
         this.message = text;
         this.sender = sender;
         this.time = LocalDateTime.now();
         this.attachments = files;
         sender.addListener(this);
-    }
-
-    @Override
-    public String getId() {
-        return this.id;
     }
 
     @Override
@@ -75,6 +69,6 @@ public final class Message implements MessageMethods, ProfileListener {
 
     @Override
     public void updateOnProfileChange() {
-        // TODO: Will have updateMessageListeners Here
+        // Will have updateMessageListeners here to update the window for edited message or profile.
     }
 }

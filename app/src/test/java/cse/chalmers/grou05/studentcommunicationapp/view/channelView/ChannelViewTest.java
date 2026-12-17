@@ -23,7 +23,7 @@ public class ChannelViewTest {
 
     private final Channel first = new Channel("1", "general", true);
     private final Channel second = new Channel("2", "random", true);
-    private final ChannelView view = new ChannelView(List.of(first, second));
+    private final ChannelView view = new ChannelView(List.of(first, second), (title, text, confirmText, onConfirm) -> {});
     private Channel chosen;
 
     public ChannelViewTest() {
@@ -118,5 +118,28 @@ public class ChannelViewTest {
         searchField().fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false));
 
         assertEquals("", searchField().getText());
+    }
+
+    @Test
+    public void rightClickMenuLeavesTheChannelOfTheRow() {
+        Channel[] left = new Channel[1];
+        view.setOnLeave(channel -> left[0] = channel);
+        @SuppressWarnings("unchecked")
+        ListView<Channel> list = (ListView<Channel>) view.lookup(".list-view");
+        ChannelCell cell = (ChannelCell) list.getCellFactory().call(list);
+        cell.updateItem(second, false);
+
+        cell.getContextMenu().getItems().getFirst().fire();
+
+        assertSame(second, left[0]);
+    }
+
+    @Test
+    public void emptyRowHasNoMenu() {
+        ChannelCell cell = new ChannelCell(channel -> {});
+
+        cell.updateItem(null, true);
+
+        assertNull(cell.getContextMenu());
     }
 }

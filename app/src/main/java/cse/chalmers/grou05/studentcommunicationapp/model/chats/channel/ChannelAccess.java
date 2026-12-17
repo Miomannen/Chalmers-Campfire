@@ -17,8 +17,12 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
 
     @Override
     public void removeProfile(Profile profile){
-        super.removeProfile(profile);
-        profileToRoles.remove(profile);
+        if ((profile == null) || !profile.equals(profiles.get(profile.getId()))) {
+            throw new IllegalArgumentException("ChannelAccess doesn't recognize profile");
+        } else {
+            super.removeProfile(profile);
+            profileToRoles.remove(profile);
+        }
     }
 
 
@@ -53,7 +57,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
      * */
     @Override
     public boolean canSee(Profile profile, Channel channel) {
-        if (channel == null || !isSameProfile(profile)) {
+        if ((profile == null) || !profile.equals(profiles.get(profile.getId()))) {
             return false;
         }
         return channel.isPublic() || hasProfileAccess(profile, channel);
@@ -90,7 +94,7 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
     @Override
     public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
-        if (!isSameProfile(profile)) {
+        if ((profile == null) || !profile.equals(profiles.get(profile.getId()))) {
             throw new IllegalArgumentException("ChannelAccess doesn't recognize profile");
         }
         profileToRoles.get(profile).putIfAbsent(channel, ChannelRole.MEMBER);
