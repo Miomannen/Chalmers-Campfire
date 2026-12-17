@@ -1,6 +1,8 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.chats;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.*;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessage;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessageRegistry;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HasChannelRegistry;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.UseChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasIdName;
@@ -11,11 +13,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import java.util.List;
+import java.util.Optional;
 
 public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
     private HandlesChannelAccess channelAccess = new ChannelAccess();
+    private final DirectMessageRegistry directMessages = new DirectMessageRegistry();
 
 
     public Workspace(String name) {
@@ -124,6 +129,57 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return hasProfileAccess(profile, channel) && getPermittedProfiles(channel).size() == 1;
     }
 
+    /**
+     * Returns the direct message between the two profiles, in either order, or starts one the first time.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, or both are the same profile
+     */
+    public DirectMessage getOrCreateDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+        Optional<DirectMessage> existing = getDirectMessage(profile, other);
+        if (existing.isPresent()) {
+            return existing.get();
+        } else {
+            return createDirectMessage(profile, other);
+        }
+    }
+
+    /**
+     * Returns the direct message between the two profiles, in either order, if one has been started.
+     * Empty if either profile is not in this workspace.
+     */
+    public Optional<DirectMessage> getDirectMessage(Profile profile, Profile other) {
+        if (!isInWorkspace(profile) || !isInWorkspace(other)) {
+            return Optional.empty();
+        }
+        return directMessages.get(profile, other);
+    }
+
+    /**
+     * Starts a direct message between the two profiles. Only the two profiles take part in it.
+     *
+     * @throws IllegalArgumentException if either profile is not in this workspace, both are the same profile,
+     *                                  or the two already have a direct message
+     */
+    public DirectMessage createDirectMessage(Profile profile, Profile other) throws IllegalArgumentException {
+        if (!isInWorkspace(profile) || !isInWorkspace(other)) {
+            throw new IllegalArgumentException("Both profiles must be in this workspace");
+        }
+        return directMessages.create(profile, other);
+    }
+
+    /** The direct messages the profile takes part in. Empty for a profile that is not in this workspace. */
+    public List<DirectMessage> getDirectMessages(Profile profile) {
+        if (!isInWorkspace(profile)) {
+            return List.of();
+        }
+        return directMessages.getDirectMessages(profile);
+    }
+
+    /** Profiles are equal when their ids are, and every profile has its own id.*/
+    private boolean isInWorkspace(Profile profile) {
+        return profile != null && profiles.containsProfile(profile.getId());
+    }
+
     /** Public channels are kept even when empty, since anyone in the workspace can join them again.*/
     private void deleteIfAbandoned(Channel channel) {
         if (!channel.isPublic()
@@ -211,7 +267,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     @Override
     public boolean hasProfileAccess(Profile profile, Channel channel) {
-        if ((profile == null) || !profiles.containsProfile(profile.getId())) {
+        if (!isInWorkspace(profile)) {
             return false;
         }
         return channelAccess.hasProfileAccess(profile, channel);
