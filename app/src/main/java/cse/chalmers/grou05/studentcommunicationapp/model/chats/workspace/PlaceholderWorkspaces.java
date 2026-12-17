@@ -2,11 +2,14 @@ package cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 
 import java.util.*;
 
 public class PlaceholderWorkspaces {
 
+    private static final Account CHANNEL_CREATOR = new MainAccount("Creator");
 
     // Workspaces and their channels, in the order they are shown in the workspace rail.
     private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
@@ -43,12 +46,14 @@ public class PlaceholderWorkspaces {
 
     public static Workspace generatePlaceholderWorkspace(String id, String name, List<String> channelNames){
         Workspace workspace = new Workspace(id, name);
+        CHANNEL_CREATOR.addWorkspace(workspace);
         for (int i = 0; i < channelNames.size(); i++) {
             // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
             String channelName = channelNames.get(i);
-            Channel channel = new Channel(id + "-" + i, channelName, !PRIVATE_CHANNELS.contains(channelName));
-            workspace.addChannel(channel);
+            workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), name, !PRIVATE_CHANNELS.contains(channelName));
         }
         return workspace;
     }
+
+    public static Account getChannelCreator(){return CHANNEL_CREATOR;}
 }

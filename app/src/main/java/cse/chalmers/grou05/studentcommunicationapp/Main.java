@@ -155,7 +155,7 @@ public class Main extends Application {
         } else if (c.isPublic()) {
           w.joinChannel(account.getProfile(w), c);
         } else {
-          w.inviteToChannel(CHANNEL_CREATOR.getProfile(w), account.getProfile(w), c);
+          w.inviteToChannel(PlaceholderWorkspaces.getChannelCreator().getProfile(w), account.getProfile(w), c);
         }
       }
     }
