@@ -48,11 +48,13 @@ public class ModelTest {
 
     @Test
     public void selectingUnauthorizedChannelThrowsError (){
-        Channel unauthorized = new Channel("Un Authorized", false);
-        activeWorkspace.addChannel(unauthorized);
+        Account inviter = new MainAccount("Inviter");
+        inviter.addWorkspace(model.getActiveWorkspace());
+        Channel c = model.getActiveWorkspace().createChannel(
+                inviter.getProfile(model.getActiveWorkspace()), "test", false);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            model.selectChannel(unauthorized);
+            model.selectChannel(c);
         });
     }
 
