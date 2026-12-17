@@ -60,7 +60,7 @@ public class ChannelRegistry implements HandlesChannels {
         return channelsWithStatus(ChannelStatus.ARCHIVED);
     }
 
-    // Reads the names from the channels instead of storing them, so that renames are always included.
+    /** Reads the names from the {@link Channel} instead of storing them, so that renames are always included.*/
     @Override
     public boolean isNameTaken(String name) {
         String wanted = SearchText.normalize(Objects.requireNonNull(name, "name"));
@@ -73,7 +73,7 @@ public class ChannelRegistry implements HandlesChannels {
         return false;
     }
 
-    // Like isNameTaken it reads the current names, so a renamed channel is found by its new name.
+    /** Like {@link isNameTaken} it reads the current names, so a renamed {@link Channel} is found by its new name.*/
     @Override
     public List<Channel> searchActiveChannels(String query) {
         String wanted = SearchText.normalize(Objects.requireNonNull(query, "query"));
@@ -108,7 +108,7 @@ public class ChannelRegistry implements HandlesChannels {
         return entry;
     }
 
-    // Keeps a channel and its status together, so that one can never exist without the other.
+    /** Keeps a {@link Channel} and its {@link ChannelStatus} together, so that one can never exist without the other.*/
     private static class Entry {
         private final Channel channel;
         private ChannelStatus status = ChannelStatus.ACTIVE;

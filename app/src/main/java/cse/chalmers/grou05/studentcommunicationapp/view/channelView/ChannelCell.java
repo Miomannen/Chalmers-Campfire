@@ -6,11 +6,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
-
 import java.util.function.Consumer;
 
-// One row in the channel list: a "#" (or a lock for a private channel) and the channel's name.
-// Right-clicking it shows a menu for leaving the channel.
+/** One row in the channel list: a "#" (or a lock for a private channel) and the channel's name.
+ * Right-clicking it shows a menu for leaving the channel.*/
 class ChannelCell extends ListCell<Channel> {
     private final ChannelSymbol symbol = new ChannelSymbol();
     private final Label name = new Label();

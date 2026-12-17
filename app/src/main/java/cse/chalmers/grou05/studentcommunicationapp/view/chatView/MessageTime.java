@@ -14,12 +14,12 @@ final class MessageTime {
 
     private MessageTime() {}
 
-    // For a message that continues a group: the first one already shows the day.
+    /** For a message that continues a group: the first one already shows the day.*/
     static String timeOnly(LocalDateTime time) {
         return time.format(TODAY_FORMAT);
     }
 
-    // today is passed in instead of read here, so the rule can be tested with any date.
+    /** Today is passed in instead of read here, so the rule can be tested with any date.*/
     static String format(LocalDateTime time, LocalDate today) {
         LocalDate day = time.toLocalDate();
         if (day.equals(today.minusDays(1))) {

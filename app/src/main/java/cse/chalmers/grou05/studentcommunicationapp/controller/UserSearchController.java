@@ -7,7 +7,7 @@ import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDispl
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchResult;
 
 /**
- * Controller for finding other people.
+ * Controller for finding other people.<br>
  * Asks the {@link Model} who matches the search and which workspaces you share with them,
  * and shows that in the {@link UserSearchDisplay}.
  */
@@ -21,7 +21,7 @@ public class UserSearchController {
         display.setOnSearch(this::search);
     }
 
-    // An empty field shows a hint and not everyone in the app.
+    /** An empty field shows a hint and not everyone in the app.*/
     private void search(String query) {
         if (query == null || query.isBlank()) {
             display.showHint();

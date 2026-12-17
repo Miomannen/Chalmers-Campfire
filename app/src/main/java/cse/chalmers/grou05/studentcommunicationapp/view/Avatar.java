@@ -3,7 +3,8 @@ package cse.chalmers.grou05.studentcommunicationapp.view;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 
-// Someone's initials in a color picked from their name, so the same person always gets the same color.
+/** The avatar is the icon showing initials of the user, as well as a color picked from their name,
+ * so the same person always gets the same color.*/
 public class Avatar extends Label {
     // As many as there are .avatar-color-N classes in style.css.
     private static final int COLOR_COUNT = 8;

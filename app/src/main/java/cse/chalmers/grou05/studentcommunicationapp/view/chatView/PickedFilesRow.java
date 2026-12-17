@@ -18,13 +18,13 @@ import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-// The files picked to be sent, in a row above the text (see TextWritingWindow). Images are small
-// squares, like in Messenger, other files show their name and size. Each has an × to remove it.
+/** The files picked to be sent, in a row above the text (see {@link TextWritingWindow}). Images are small
+ * squares, like in Messenger, other files show their name and size. Each has an × to remove it.*/
 class PickedFilesRow extends FlowPane {
     private static final double THUMBNAIL_SIZE = 64;
     private static final double CORNER_RADIUS = 10;
 
-    // Called with the index of the file whose × was pressed.
+    /** Called with the index of the file whose × was pressed.*/
     private final IntConsumer onRemove;
 
     PickedFilesRow(IntConsumer onRemove) {
@@ -32,8 +32,8 @@ class PickedFilesRow extends FlowPane {
         getStyleClass().add("picked-files");
     }
 
-    // Built again every time, so each × knows the index of its file in the new list.
-    // Hidden, and takes no space, when there are no files.
+    /** Built again every time, so each × knows the index of its file in the new list.
+     * Hidden, and takes no space, when there are no files.*/
     void show(List<PickedFile> files) {
         getChildren().clear();
         for (int i = 0; i < files.size(); i++) {
@@ -44,7 +44,7 @@ class PickedFilesRow extends FlowPane {
         setManaged(!files.isEmpty());
     }
 
-    // The file's name and size with an × to remove it, like an attachment in an email.
+    /** The file's name and size with an × to remove it, like an attachment in an email.*/
     private HBox chip(PickedFile file, int index) {
         Region icon = new Region();
         icon.getStyleClass().add("file-icon");
@@ -59,8 +59,8 @@ class PickedFilesRow extends FlowPane {
         return chip;
     }
 
-    // An image cropped to a square from its middle, with an × in the corner to remove it.
-    // A file that can't be shown as an image gets the chip, so it can still be seen and removed.
+    /** An image cropped to a square from its middle, with an × in the corner to remove it.
+     * A file that can't be shown as an image gets the chip, so it can still be seen and removed.*/
     private Node thumbnail(PickedFile file, int index) {
         Image picture = new Image(new ByteArrayInputStream(file.image()));
         if (picture.isError()) {
@@ -91,7 +91,7 @@ class PickedFilesRow extends FlowPane {
         return remove;
     }
 
-    // The largest square in the middle of the image, so it isn't stretched to fit the square.
+    /** The largest square in the middle of the image, so it isn't stretched to fit the square.*/
     private static Rectangle2D squareFromMiddle(Image image) {
         double side = Math.min(image.getWidth(), image.getHeight());
         return new Rectangle2D((image.getWidth() - side) / 2, (image.getHeight() - side) / 2, side, side);

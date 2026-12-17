@@ -10,14 +10,14 @@ public class Channel extends AbstractHasIdName {
     // Stored as the interface so the rest of the app never sees the concrete ChatLog (DIP).
     private final ObservableConversation chatlog;
 
-    // The channel creates its own ChatLog, to make sure two channels never share the same log.
+    /** The channel creates its own ChatLog, to make sure two channels never share the same log.*/
     public Channel(String name, boolean isPublic) {
         super(name);
         this.isPublic = isPublic;
         this.chatlog = new ChatLog();
     }
 
-    // for creating object from database
+    /** For creating object from database*/
     public Channel(String id, String name, boolean isPublic) {
         super(id, name);
         this.isPublic = isPublic;
@@ -32,7 +32,7 @@ public class Channel extends AbstractHasIdName {
         return this.chatlog;
     }
 
-    // The ChatLog owns the messages, so it does the lookup
+    /** The ChatLog owns the messages, so it does the lookup for that message*/
     public boolean containsMessage(String messageId) {
         return chatlog.containsMessage(messageId);
     }

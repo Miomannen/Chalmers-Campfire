@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
-
+/**A channels list of messages they hold in "storage".*/
 public class ChatLog implements ObservableConversation {
 
     private final List<Message> messages;
 
-    // CopyOnWriteArrayList lets a listener remove itself while being notified without crashing.
+    /** CopyOnWriteArrayList lets a listener remove itself while being notified without crashing.*/
     private final List<ChatLogListener> listeners = new CopyOnWriteArrayList<>();
 
     public ChatLog() {

@@ -33,7 +33,7 @@ final class Links {
         return canOpen(toAddress(written)) ? written : null;
     }
 
-    // Addresses that start with www. are opened with https.
+    /** Addresses that start with www. are opened with https.*/
     static String toAddress(String written) {
         return written.regionMatches(true, 0, "www.", 0, 4) ? "https://" + written : written;
     }
@@ -48,8 +48,8 @@ final class Links {
         }
     }
 
-    // Removes punctuation at the end, and a ) or ] that closes a ( or [ from before the address,
-    // e.g. "(see www.a.se)" or "[see www.a.se]".
+    /** Removes punctuation at the end, and a ")" or "]" that closes a "(" or "[" from before the address,
+     * e.g. "(see www.a.se)" or "[see www.a.se]".*/
     private static String trimEnd(String address) {
         int end = address.length();
         while (end > 0) {

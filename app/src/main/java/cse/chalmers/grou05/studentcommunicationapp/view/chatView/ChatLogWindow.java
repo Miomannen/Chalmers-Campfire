@@ -29,9 +29,9 @@ import java.util.function.Consumer;
  * Follows the senders' profiles, so a changed name or title shows up in their messages right away.
  */
 public class ChatLogWindow extends StackPane implements ChatLogListener {
-    // Messages from the same sender closer than this are shown as one group.
+    /** Messages from the same sender closer than this are shown as one group.*/
     private static final Duration GROUP_TIME = Duration.ofMinutes(5);
-    // How much of the newest message (in pixels) may be hidden for the chat to still follow new ones.
+    /** How much of the newest message (in pixels) may be hidden for the chat to still follow new ones.*/
     static final double NEAR_BOTTOM = 80;
 
     // Needs to both read messages and listen for new ones.
@@ -47,7 +47,8 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
     // A field, so the same listener can be removed again.
     private final ProfileListener senderChanged = listView::refresh;
 
-    // linkOpener opens the links in the messages, saver saves their files and onOpenProfile opens a sender's profile.
+    /** {@link LinkOpener} opens the links in the messages,
+     * saver saves their files and onOpenProfile opens a sender's profile.*/
     public ChatLogWindow(LinkOpener linkOpener, AttachmentSaver saver, Consumer<Profile> onOpenProfile) {
         this.setMaxHeight(Double.MAX_VALUE);
         listView.getStyleClass().add("message-list");
@@ -94,7 +95,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         conversation.removeListener(this);
     }
 
-    // Otherwise the profiles would keep redrawing a conversation that is no longer shown.
+    /** Called to stop profiles from redrawing a conversation that is no longer shown.*/
     private void stopFollowingSenders() {
         for (Profile sender : followedSenders) {
             sender.removeListener(senderChanged);
@@ -102,7 +103,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         followedSenders.clear();
     }
 
-    // Stops listening to the old conversation and shows the new one (null shows nothing).
+    /** Stops listening to the old conversation and shows the new one (null shows nothing).*/
     public void showConversation(String channelName, boolean isPrivate, ObservableConversation conversation) {
         detach();
         this.conversation = conversation;
@@ -131,7 +132,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         return newMessagesButton.isVisible();
     }
 
-    // Also true before the list is shown, and when everything fits.
+    /** Also true before the list is shown, and when everything fits.*/
     boolean isNearBottom() {
         VirtualFlow<?> flow = flow();
         IndexedCell<?> last = flow == null ? null : flow.getLastVisibleCell();
@@ -164,7 +165,7 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
         newMessagesButton.setVisible(false);
     }
 
-    // null until the list has a skin.
+    /** null until the list has a skin.*/
     private VirtualFlow<?> flow() {
         return listView.lookup(".virtual-flow") instanceof VirtualFlow<?> flow ? flow : null;
     }
@@ -174,8 +175,8 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
                 || startsGroup(lastMessage.getSender().getName(), lastMessage.getTime(), message.getSender().getName(), message.getTime());
     }
 
-    // Takes the values instead of two Messages, so it can be tested with any times
-    // (a Message always gets the current time).
+    /** Takes the values instead of two {@link Message}, so it can be tested with any times
+     * (a {@link Message} always gets the current time).*/
     static boolean startsGroup(String previousSender, LocalDateTime previousTime, String sender, LocalDateTime time) {
         return !Objects.equals(previousSender, sender)
                 || Duration.between(previousTime, time).compareTo(GROUP_TIME) > 0;
