@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.TestWorkspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -83,7 +84,7 @@ public class WorkspaceControllerTest {
     }
 
     private Workspace joinedWorkspace(String id) {
-        Workspace workspace = new Workspace("Workspace " + id);
+        TestWorkspace workspace = new TestWorkspace("Workspace " + id);
         account.addWorkspace(workspace);
         for (int i = 0; i < 2; i++) {
             Channel channel = new Channel("Channel " + i, true);

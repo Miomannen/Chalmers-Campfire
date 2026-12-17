@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.TestWorkspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -13,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ChannelControllerTest {
     private final Account account = new MainAccount("Account");
-    private final Workspace workspace = new Workspace("Workspace");
+    private final TestWorkspace workspace = new TestWorkspace("Workspace");
     private final Channel channel = new Channel("Channel", true);
     private final FakeDisplay display = new FakeDisplay();
     private final Model model;

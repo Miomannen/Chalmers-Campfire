@@ -141,7 +141,6 @@ public class ChannelAccess extends AbstractHandlesProfiles implements HandlesCha
     }
 
     //a new channel has no admin who can promote anyone, so the first one is set here
-    //not in HandlesChannelAccess, otherwise anyone with a Workspace could make themselves admin
     public void addFirstAdmin(Profile member, Channel channel) throws IllegalArgumentException {
         for (Profile profile : getPermittedProfiles(channel)) {
             if (isAdmin(profile, channel)) {

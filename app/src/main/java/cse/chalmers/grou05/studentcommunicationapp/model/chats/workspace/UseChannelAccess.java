@@ -7,7 +7,6 @@ import java.util.List;
 
 public interface UseChannelAccess {
     public List<Channel> getProfileAccess(Profile profile);
-    public void addProfileAccess(Profile profile, Channel channel);
     public void joinChannel(Profile profile, Channel channel);
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel);
     public List<Profile> getPermittedProfiles(Channel channel);

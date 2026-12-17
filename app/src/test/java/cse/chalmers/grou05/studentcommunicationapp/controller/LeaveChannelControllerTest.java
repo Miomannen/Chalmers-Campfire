@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.TestWorkspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
@@ -18,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class LeaveChannelControllerTest {
     private final Account account = new MainAccount("1", "Account");
     private final Account other = new MainAccount("2", "Other");
-    private final Workspace workspace = new Workspace("w", "Workspace");
+    private final TestWorkspace workspace = new TestWorkspace("w", "Workspace");
     private final Channel general = new Channel("g", "general", true);
     private final Channel secret = new Channel("s", "secret", false);
     private final FakeLeave display = new FakeLeave();
@@ -152,4 +153,5 @@ public class LeaveChannelControllerTest {
             this.selected = selected;
         }
     }
+
 }

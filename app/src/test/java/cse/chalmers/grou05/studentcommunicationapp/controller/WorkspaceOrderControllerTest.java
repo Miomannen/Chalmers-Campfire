@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.TestWorkspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -15,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class WorkspaceOrderControllerTest {
     private final Account account = new MainAccount("Account");
-    private final Workspace first = new Workspace("A");
-    private final Workspace second = new Workspace("B");
+    private final TestWorkspace first = new TestWorkspace("A");
+    private final TestWorkspace second = new TestWorkspace("B");
     private final FakeWorkspaceList list = new FakeWorkspaceList();
     private final Model model;
 

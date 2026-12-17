@@ -2,9 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.WorkspaceWithAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
-import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -19,30 +17,29 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ChannelMembersControllerTest {
-    private final ChannelAccess access = new ChannelAccess();
-    private final Workspace workspace = WorkspaceWithAccess.create("w1", "Chalmers", access);
+    private final Workspace workspace = new Workspace("w1", "Chalmers");
     private final Workspace other = new Workspace("w2", "CHARM");
     private final Account me = new MainAccount("1", "Mio");
     private final Account bertil = new MainAccount("2", "Bertil");
     private final Account anna = new MainAccount("3", "Anna");
-    private final Channel general = new Channel("c1", "general", true);
-    private final Channel games = new Channel("c2", "games", true);
+    private final Channel general;
+    private final Channel games;
     private final FakeMembers display = new FakeMembers();
     private final List<Profile> opened = new ArrayList<>();
     private final Model model;
 
-    // Everyone is in general, where Bertil is admin. Only you are in games.
+    // Everyone is in general, which Bertil made, so he is its admin.
+    // Only you are in games, which you made, so you are its admin.
     public ChannelMembersControllerTest() {
-        workspace.addChannel(general);
-        workspace.addChannel(games);
-        other.addChannel(new Channel("c3", "info", true));
         for (Account account : List.of(me, bertil, anna)) {
             account.addWorkspace(workspace);
-            workspace.joinChannel(profile(account), general);
         }
         me.addWorkspace(other);
-        workspace.joinChannel(profile(me), games);
-        access.addFirstAdmin(profile(bertil), general);
+        general = workspace.createChannel(profile(bertil), "general", true);
+        workspace.joinChannel(profile(me), general);
+        workspace.joinChannel(profile(anna), general);
+        games = workspace.createChannel(profile(me), "games", true);
+        other.createChannel(me.getProfile(other), "info", true);
         profile(anna).setTitles(List.of("TA"));
 
         model = new Model(me);
@@ -73,7 +70,7 @@ public class ChannelMembersControllerTest {
 
         model.selectChannel(games);
 
-        assertEquals(List.of(row(me, false)), display.members);
+        assertEquals(List.of(row(me, true)), display.members);
     }
 
     @Test
@@ -100,7 +97,7 @@ public class ChannelMembersControllerTest {
 
         model.saveProfileSettings("Mio F", "", List.of("Student"));
 
-        assertEquals(List.of(new ChannelMemberRow(profile(me).getId(), "Mio F", List.of("Student"), false)), display.members);
+        assertEquals(List.of(new ChannelMemberRow(profile(me).getId(), "Mio F", List.of("Student"), true)), display.members);
     }
 
     @Test

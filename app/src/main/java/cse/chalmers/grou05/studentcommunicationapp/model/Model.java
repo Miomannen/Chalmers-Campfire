@@ -207,8 +207,12 @@ public class Model{
         return List.copyOf(activeWorkspace.getAllChannels());
     }
 
-    /** Only the channels the active profile has joined or been invited to, in the workspace's order.*/
-    public List<Channel> getAccessibleChannels(){
+
+    public Channel createChannel(String name, boolean isPublic, List<Profile> invitees){
+        return activeWorkspace.createChannel(getActiveProfile(), name, isPublic, invitees);
+    }
+
+    /** Only the channels the active profile has joined or been invited to, in the workspace's order.*/public List<Channel> getAccessibleChannels(){
         Profile profile = getActiveProfile();
         return activeWorkspace.getAllChannels().stream()
                 .filter(channel -> activeWorkspace.hasProfileAccess(profile, channel))

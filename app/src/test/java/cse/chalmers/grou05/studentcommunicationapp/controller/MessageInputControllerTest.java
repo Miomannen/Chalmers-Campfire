@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
+import cse.chalmers.grou05.studentcommunicationapp.TestWorkspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.Attachment;
 import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
@@ -26,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class MessageInputControllerTest {
     private final Account account = new MainAccount("Account");
-    private final Workspace first = new Workspace("A");
-    private final Workspace second = new Workspace("B");
+    private final TestWorkspace first = new TestWorkspace("A");
+    private final TestWorkspace second = new TestWorkspace("B");
     private final Channel firstChannel = joinedChannel(first);
     private final Channel secondChannel = joinedChannel(second);
     private final FakeInput input = new FakeInput();
@@ -89,7 +90,7 @@ public class MessageInputControllerTest {
         assertEquals("hello", message.getText());
     }
 
-    private Channel joinedChannel(Workspace workspace) {
+    private Channel joinedChannel(TestWorkspace workspace) {
         Channel channel = new Channel("Channel", true);
         account.addWorkspace(workspace);
         workspace.addChannel(channel);
