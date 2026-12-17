@@ -39,7 +39,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         if(!containsProfile(creator.getId())){
             throw new IllegalArgumentException("Creator not in workspace");
         }
-        Channel channel = new Channel(name, isPublic);
+        Channel channel = new Channel(AbstractHasIdName.checkName(name), isPublic);
         addChannel(channel);
         addProfileAccess(creator, channel);
         channelAccess.addFirstAdmin(creator, channel);
