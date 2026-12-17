@@ -40,7 +40,32 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     }
 
     /** ChannelRegistry methods  **/
-    public void addChannel(Channel channel) throws IllegalArgumentException{
+
+    public Channel createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees){
+        if(!containsProfile(creator.getId())){
+            throw new IllegalArgumentException("Creator not in workspace");
+        }
+        Channel channel = new Channel(AbstractHasIdName.checkName(name), isPublic);
+        addChannel(channel);
+        addProfileAccess(creator, channel);
+        channelAccess.addFirstAdmin(creator, channel);
+        for(Profile invitee: invitees){
+            if(!containsProfile(invitee.getId())){
+                throw new IllegalArgumentException("Invitee "+ invitee +" not in workspace");
+            }
+            inviteToChannel(creator, invitee, channel);
+        }
+        return channel;
+    }
+
+    public Channel createChannel(Profile creator, String name, boolean isPublic){
+        return createChannel(creator, name, isPublic, List.of());
+    }
+
+    /** protected, not private for test purposes.
+     * use creatChannel to add new Channel
+     * */
+    protected void addChannel(Channel channel) throws IllegalArgumentException{
         channels.addChannel(channel);
     }
 
@@ -236,8 +261,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     /**Both profile and the {@link Channel} must be in the current {@link Workspace}<br>
      * NOTE: This does not check public/private, use {@link joinChannel} or {@link inviteToChannel} instead*/
-    @Override
-    public void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
+    protected void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
         } else if (!containsProfile(profile.getId())) {

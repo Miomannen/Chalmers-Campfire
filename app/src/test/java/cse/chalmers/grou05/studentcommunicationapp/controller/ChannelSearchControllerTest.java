@@ -18,17 +18,19 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ChannelSearchControllerTest {
     private final Account account = new MainAccount("1", "Account");
     private final Workspace workspace = new Workspace("w", "Workspace");
-    private final Channel general = new Channel("g", "general", true);
-    private final Channel games = new Channel("ga", "games", true);
-    private final Channel secret = new Channel("s", "general secrets", false);
+    private final Channel general;
+    private final Channel games;
+    private final Channel secret;
     private final FakeSearch search = new FakeSearch();
     private final FakeChannelList channelList = new FakeChannelList();
     private final Model model;
+    private final Account CHANNEL_CREATOR = new MainAccount("2", "Creator");
 
     public ChannelSearchControllerTest() {
-        workspace.addChannel(general);
-        workspace.addChannel(games);
-        workspace.addChannel(secret);
+        CHANNEL_CREATOR.addWorkspace(workspace);
+        general = workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), "general", true);
+        games = workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), "games", true);
+        secret = workspace.createChannel(CHANNEL_CREATOR.getProfile(workspace), "general secrets", false);
         account.addWorkspace(workspace);
         workspace.joinChannel(account.getProfile(workspace), general);
         model = new Model(account);

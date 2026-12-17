@@ -6,7 +6,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import java.util.List;
 
 public interface HasChannelRegistry {
-    public void addChannel(Channel channel);
+    public Channel createChannel(Profile creator, String name, boolean isPublic, List<Profile> invitees);
     public void removeChannel(Channel channel);
     public void archiveChannel(Channel channel);
     public List<Channel> getAllChannels();

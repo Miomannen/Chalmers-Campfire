@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cse.chalmers.grou05.studentcommunicationapp.model.ObservableConversation;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
+import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelMember;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelRole;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
@@ -19,13 +21,17 @@ import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 class WorkspaceTest {
 
     private Workspace workspace;
     private Profile alice;
     private Profile bob;
+    private Profile chris;
     private Channel publicChannel;
     private Channel privateChannel;
+    private final Account CHANNEL_CREATOR = new MainAccount("2", "Creator");
     private ChannelAccess access;
 
     @BeforeEach
@@ -34,6 +40,7 @@ class WorkspaceTest {
         workspace = new Workspace("w1", "TDA367", access);
         alice = new Profile("p1", "Alice");
         bob = new Profile("p2", "Bob");
+        chris = new Profile("p3", "Chris");
         publicChannel = new Channel("c1", "general", true);
         privateChannel = new Channel("c2", "secret", false);
     }
@@ -694,6 +701,33 @@ class WorkspaceTest {
 
         assertTrue(workspace.isLastMember(alice, privateChannel));
     }
+
+    void addAliceAndBob(){
+        workspace.addProfile(alice);
+        workspace.addProfile(bob);
+    }
+
+    @Test
+    void createChannelTest(){
+        addAliceAndBob();
+        List<Profile> invitees = List.of(bob);
+        Channel created = workspace.createChannel(alice, "general", true, invitees);
+
+        assertNotNull(created);
+        assertEquals("general", created.getName());
+        assertTrue(created.isPublic());
+        assertTrue(workspace.containsChannel(created.getId()));
+
+        // Verify creator has access and is admin (adjust method names if needed)
+        assertTrue(workspace.hasProfileAccess(alice, created));
+        assertTrue(workspace.isAdmin(alice, created));
+
+        // Verify invitee received access
+        assertTrue(workspace.hasProfileAccess(bob, created));
+    }
+
+
+
 
     // --- getMembers ---
 

@@ -17,5 +17,5 @@ public interface HandlesChannelAccess extends HandlesProfiles {
     public void inviteToChannel(Profile inviter, Profile invitee, Channel channel);
     public boolean isAdmin(Profile profile, Channel channel);
     public void promoteToAdmin(Profile admin, Profile member, Channel channel);
-
+    public void addFirstAdmin(Profile member, Channel channel);
 }
