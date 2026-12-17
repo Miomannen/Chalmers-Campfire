@@ -11,6 +11,9 @@ import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.LinkOpener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ProfileOpenDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfilePanel;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
@@ -21,6 +24,8 @@ import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceL
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.scene.Node;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
@@ -37,6 +42,7 @@ public class View extends StackPane {
     private final ChannelView channelView;
     private final ChatWindow chatView;
     private final SidebarView sidebarView;
+    private final ProfilePanel profilePanel;
     private final ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     private final ModalOverlay settingsOverlay;
     private final UserSearchView userSearchView = new UserSearchView();
@@ -59,8 +65,11 @@ public class View extends StackPane {
         sidebarView = new SidebarView(channelView, this::openProfileSettings,
                 KeyboardShortcuts.OPEN_SETTINGS.getDisplayText());
 
-        // Workspace rail | sidebar with channels | chat.
-        HBox appLayout = new HBox(workspaceView, sidebarView, chatView);
+        // Hidden until someone's avatar or name is clicked in the chat.
+        profilePanel = new ProfilePanel(this::openProfileSettings);
+
+        // Workspace rail | sidebar with channels | chat | profile panel.
+        HBox appLayout = new HBox(workspaceView, sidebarView, chatView, profilePanel);
         appLayout.getStyleClass().add("app-layout");
         HBox.setHgrow(chatView, Priority.ALWAYS);
         chatView.setMaxWidth(Double.MAX_VALUE);
@@ -78,8 +87,20 @@ public class View extends StackPane {
                 workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
                 .installOn(this);
 
+        closeProfilePanelOnEscape();
+
         getStylesheets().add(STYLESHEET);
         getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, confirmOverlay);
+    }
+
+    /** A handler and not a filter, so an open dialog gets Esc first and only the dialog closes.*/
+    private void closeProfilePanelOnEscape() {
+        addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE && profilePanel.isOpen()) {
+                profilePanel.closeProfile();
+                event.consume();
+            }
+        });
     }
 
     private void confirm(Node title, String text, String confirmText, Runnable onConfirm) {
@@ -125,6 +146,10 @@ public class View extends StackPane {
      * @return the conversation display
      */
     public ConversationDisplay getConversationDisplay(){return chatView;}
+
+    public ProfileOpenDisplay getProfileOpenDisplay(){return chatView;}
+
+    public ProfileDisplay getProfileDisplay(){return profilePanel;}
 
     /**
      * Returns the workspace list display used to order workspaces.

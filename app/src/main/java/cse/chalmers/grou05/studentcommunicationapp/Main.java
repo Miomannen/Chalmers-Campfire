@@ -5,6 +5,7 @@ import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelSearchContr
 import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.MessageInputController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileViewController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceOrderController;
@@ -12,6 +13,9 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.PlaceholderWorkspaces;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.HandlesAccounts;
@@ -38,10 +42,12 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
-    HandlesAccounts accounts = getPlaceholderAccounts();
+    List<Workspace> workspaceList = PlaceholderWorkspaces.generatePlaceholderWorkspaces();
+    HandlesAccounts accounts = getPlaceholderAccounts(workspaceList);
     Account placeHolderAccount = accounts.getAccount(LOGGED_IN_ACCOUNT_ID);
+    HandlesWorkspaces workspaces = new WorkspaceDirectory(workspaceList);
 
-    Model model = new Model(placeHolderAccount, accounts);
+    Model model = new Model(placeHolderAccount, accounts, workspaces);
     // Links in messages open in the computer's web browser.
     View view = new View(model, getHostServices()::showDocument);
     new MessageInputController(model, view.getMessageInput());
@@ -52,6 +58,7 @@ public class Main extends Application {
     new ChannelSearchController(model, view.getChannelSearchDisplay(), view.getChannelListDisplay());
     new LeaveChannelController(model, view.getChannelLeaveDisplay(), view.getChannelListDisplay());
     new UserSearchController(model, view.getUserSearchDisplay());
+    view.addWorkspaceViewListener(new ProfileViewController(model, view.getProfileOpenDisplay(), view.getProfileDisplay()));
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);
@@ -67,9 +74,7 @@ public class Main extends Application {
    * These are STILL all placeholders
    */
   // Workspaces and their channels, in the order they are shown in the workspace rail.
-  private static final Map<String, List<String>> PLACEHOLDER_WORKSPACES = placeholderWorkspaces();
-  // The channels only invited members can see. All other channels are public.
-  // Looked up by name, so these names are only used once in PLACEHOLDER_WORKSPACES.
+
   private static final Set<String> PRIVATE_CHANNELS =
           Set.of("group-5", "styrelsen", "betalningar", "projektgruppen", "presidiet");
   // Public channels the placeholder profile hasn't joined, so there is something to find and join in the search.
@@ -111,8 +116,7 @@ public class Main extends Application {
                   List.of("Chalmers", "CHARM")));
 
   // All accounts share the same workspaces, so the other people are members of the logged-in account's workspaces.
-  private static HandlesAccounts getPlaceholderAccounts(){
-    List<Workspace> workspaces = generatePlaceholderWorkspaces();
+  private static HandlesAccounts getPlaceholderAccounts(List<Workspace> workspaces){
     HandlesAccounts accounts = new AccountDirectory();
     accounts.addAccount(getPlaceHolderAccount(workspaces));
     int id = 2;
@@ -157,26 +161,9 @@ public class Main extends Application {
     return account;
   }
 
-  public static List<Workspace> generatePlaceholderWorkspaces(){
-    List<Workspace> workspaces = new ArrayList<>();
-    int id = 0;
-    for (Map.Entry<String, List<String>> entry : PLACEHOLDER_WORKSPACES.entrySet()) {
-      workspaces.add(generatePlaceholderWorkspace("" + id, entry.getKey(), entry.getValue()));
-      id++;
-    }
-    return workspaces;
-  }
 
-  public static Workspace generatePlaceholderWorkspace(String id, String name, List<String> channelNames){
-    Workspace workspace = new Workspace(id, name);
-    for (int i = 0; i < channelNames.size(); i++) {
-      // The "-" keeps the ids unique, e.g. workspace 1 channel 10 and workspace 11 channel 0.
-      String channelName = channelNames.get(i);
-      Channel channel = new Channel(id + "-" + i, channelName, !PRIVATE_CHANNELS.contains(channelName));
-      workspace.addChannel(channel);
-    }
-    return workspace;
-  }
+
+
   /////////////////////////////////////////////////////////
 
 }
