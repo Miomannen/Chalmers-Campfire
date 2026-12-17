@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.model;
 
+import cse.chalmers.grou05.studentcommunicationapp.TestWorkspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -7,6 +8,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -17,12 +19,18 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ModelTest {
     Model model;
     Account account;
-    List<Workspace> workspaces = new ArrayList<>();
+    List<TestWorkspace> workspaces = new ArrayList<>();
+    TestWorkspace activeWorkspace;
 
     public ModelTest(){
         generateTestWorkspaces(3);
         createAccount();
         model = new Model(account);
+    }
+
+    @BeforeEach
+    public void setUp(){
+        activeWorkspace = new TestWorkspace(model.getActiveWorkspace());
     }
 
     @Test
@@ -44,7 +52,7 @@ public class ModelTest {
     @Test
     public void selectingUnauthorizedChannelThrowsError (){
         Channel unauthorized = new Channel("Un Authorized", false);
-        model.getActiveWorkspace().addChannel(unauthorized);
+        activeWorkspace.addChannel(unauthorized);
 
         assertThrows(IllegalArgumentException.class, () -> {
             model.selectChannel(unauthorized);
@@ -71,10 +79,10 @@ public class ModelTest {
 
     @Test
     public void canSelectJoinedChannel(){
-        Channel c = new Channel("test", true);
-        model.getActiveWorkspace().addChannel(c);
+        Channel c =model.getActiveWorkspace().createChannel(
+                account.getProfile(activeWorkspace), "test", true);
 
-        model.getActiveWorkspace().joinChannel(account.getProfile(model.getActiveWorkspace()), c);
+        model.joinChannel(c);
         model.selectChannel(c);
 
         assertNotNull(model.getActiveChannel());
@@ -82,13 +90,11 @@ public class ModelTest {
 
     @Test
     public void canSelectPrivateChannelIfHasAccess(){
-        Channel c = new Channel("test", false);
         Account inviter = new MainAccount("Inviter");
         inviter.addWorkspace(model.getActiveWorkspace());
+        Channel c = model.getActiveWorkspace().createChannel(
+                inviter.getProfile(model.getActiveWorkspace()), "test", true);
 
-        model.getActiveWorkspace().addChannel(c);
-
-        model.getActiveWorkspace().addProfileAccess(inviter.getProfile(model.getActiveWorkspace()), c);
 
         model.getActiveWorkspace().inviteToChannel(inviter.getProfile(
                 model.getActiveWorkspace()),
@@ -103,7 +109,7 @@ public class ModelTest {
     @Test
     public void canNotSelectPublicChannelNotJoined(){
         Channel c = new Channel("test", true);
-        model.getActiveWorkspace().addChannel(c);
+        activeWorkspace.addChannel(c);
 
         assertThrows(IllegalArgumentException.class, () -> {
             model.selectChannel(c);;
@@ -118,12 +124,12 @@ public class ModelTest {
     @Test
     public void accessibleChannelsAreOnlyTheJoinedOnes(){
         Workspace workspace = model.getActiveWorkspace();
-        Channel joined = new Channel("joined", true);
-        Channel notJoined = new Channel("not joined", true);
-        Channel privateChannel = new Channel("private", false);
-        workspace.addChannel(joined);
-        workspace.addChannel(notJoined);
-        workspace.addChannel(privateChannel);
+        Account other = new MainAccount("other");
+        other.addWorkspace(workspace);
+
+        Channel joined = model.createChannel("joined", true, List.of());
+        Channel notJoined = workspace.createChannel(other.getProfile(workspace), "not joined", true);
+        Channel privateChannel = workspace.createChannel(other.getProfile(workspace), "private", false);
 
         workspace.joinChannel(account.getProfile(workspace), joined);
 
@@ -146,14 +152,15 @@ public class ModelTest {
     @Test
     public void searchChannelsFindsVisibleChannelsInTheActiveWorkspace(){
         Workspace workspace = model.getActiveWorkspace();
-        Channel notJoined = new Channel("n", "Study group", true);
-        Channel privateChannel = new Channel("p", "study secrets", false);
-        workspace.addChannel(notJoined);
-        workspace.addChannel(privateChannel);
+        Account other = new MainAccount("other");
+        other.addWorkspace(workspace);
+
+        Channel notJoined = workspace.createChannel(other.getProfile(workspace), "Study group", true);
+        Channel privateChannel = workspace.createChannel(other.getProfile(workspace), "study secrets", false);
 
         assertEquals(List.of(notJoined), model.searchChannels(" STUDY "));
 
-        workspace.addProfileAccess(model.getActiveProfile(), privateChannel);
+        model.getActiveWorkspace().inviteToChannel(other.getProfile(workspace), model.getActiveProfile(), privateChannel);
 
         assertEquals(List.of(notJoined, privateChannel), model.searchChannels("study"));
     }
@@ -169,8 +176,12 @@ public class ModelTest {
 
     @Test
     public void joinChannelGivesTheActiveProfileAccess(){
-        Channel channel = new Channel("t", "test", true);
-        model.getActiveWorkspace().addChannel(channel);
+        Account other = new MainAccount("other");
+        other.addWorkspace(model.getActiveWorkspace());
+
+        Channel channel = model.getActiveWorkspace().createChannel(
+                other.getProfile(model.getActiveWorkspace()), "test", true
+        );
 
         model.joinChannel(channel);
 
@@ -180,7 +191,7 @@ public class ModelTest {
     @Test
     public void joiningAPrivateChannelThrows(){
         Channel channel = new Channel("t", "test", false);
-        model.getActiveWorkspace().addChannel(channel);
+        activeWorkspace.addChannel(channel);
 
         assertThrows(IllegalArgumentException.class, () -> model.joinChannel(channel));
         assertFalse(model.getAccessibleChannels().contains(channel));
@@ -279,8 +290,8 @@ public class ModelTest {
         }
     }
 
-    public Workspace generateTestWorkspace(String name, int channelAmount){
-        Workspace workspace = new Workspace(name);
+    public TestWorkspace generateTestWorkspace(String name, int channelAmount){
+        TestWorkspace workspace = new TestWorkspace(name);
         for (int i = 0; i < channelAmount; i++) {
             Channel channel = new Channel(workspace.getId() + ": Channel " + i, true);
             workspace.addChannel(channel);

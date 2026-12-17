@@ -14,7 +14,7 @@ import java.util.List;
 public class Workspace extends AbstractHasIdName implements HasChannelRegistry, HandlesProfiles, UseChannelAccess {
     private final HandlesProfiles profiles = new ProfileRegistry();
     private final HandlesChannels channels = new ChannelRegistry();
-    private HandlesChannelAccess channelAccess = new ChannelAccess();
+    protected HandlesChannelAccess channelAccess = new ChannelAccess();
 
 
     public Workspace(String name) {
@@ -52,11 +52,14 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return channel;
     }
 
-    public void createChannel(Profile creator, String name, boolean isPublic){
-        createChannel(creator, name, isPublic, List.of());
+    public Channel createChannel(Profile creator, String name, boolean isPublic){
+        return createChannel(creator, name, isPublic, List.of());
     }
 
-    private void addChannel(Channel channel) throws IllegalArgumentException{
+    /** protected, not private for test purposes.
+     * use creatChannel to add new Channel
+     * */
+    protected void addChannel(Channel channel) throws IllegalArgumentException{
         channels.addChannel(channel);
     }
 
@@ -184,8 +187,10 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
 
     //Both profile and the Channel must be in the current workspace
     //obs: this does not check public/private, use joinChannel or inviteToChannel instead
-
-    private void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
+    /** protected, not private for test purposes.
+     * use inviteToChannel, or joinChannel to get access
+     * */
+    protected void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
         } else if (!containsProfile(profile.getId())) {
@@ -253,4 +258,6 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     public String toString(){
         return getName();
     }
+
+
 }
