@@ -18,6 +18,9 @@ import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSum
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSearchDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSearchView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSelectDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.scene.Node;
@@ -37,6 +40,8 @@ public class View extends StackPane {
     private final ModalOverlay settingsOverlay;
     private final UserSearchView userSearchView = new UserSearchView();
     private final ModalOverlay userSearchOverlay;
+    private final WorkspaceSearchView workspaceSearchView = new WorkspaceSearchView(this::closeWorkspaceSearch);
+    private final ModalOverlay workspaceSearchOverlay;
     private final ConfirmDialog confirmDialog;
     private final ModalOverlay confirmOverlay;
 
@@ -59,18 +64,21 @@ public class View extends StackPane {
 
         settingsOverlay = new ModalOverlay(profileSettingsView, appLayout);
         userSearchOverlay = new ModalOverlay(userSearchView, appLayout);
+        workspaceSearchOverlay = new ModalOverlay(workspaceSearchView, appLayout);
         confirmDialog = new ConfirmDialog(this::closeConfirm);
         confirmOverlay = new ModalOverlay(confirmDialog, appLayout);
         sidebarView.setOnFindPeople(this::openUserSearch);
+        workspaceView.setOnFindWorkspaces(this::openWorkspaceSearch);
 
         // No shortcuts while a card is open: the workspace mustn't change under it.
-        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen() || confirmOverlay.isOpen(),
+        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen()
+                        || workspaceSearchOverlay.isOpen() || confirmOverlay.isOpen(),
                 this::openProfileSettings,
                 workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
                 .installOn(this);
 
         getStylesheets().add(STYLESHEET);
-        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, confirmOverlay);
+        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, workspaceSearchOverlay, confirmOverlay);
     }
 
     private void confirm(Node title, String text, String confirmText, Runnable onConfirm) {
@@ -95,6 +103,16 @@ public class View extends StackPane {
         userSearchView.focusSearchField();
     }
 
+    private void openWorkspaceSearch() {
+        workspaceSearchView.aboutToOpen();
+        workspaceSearchOverlay.open();
+        workspaceSearchView.focusSearchField();
+    }
+
+    private void closeWorkspaceSearch() {
+        workspaceSearchOverlay.close();
+    }
+
     // Returned as small interfaces, so the controllers don't depend on the whole views.
     public ProfileSettingsDisplay getProfileSettingsDisplay() {return profileSettingsView;}
 
@@ -113,6 +131,11 @@ public class View extends StackPane {
     public WorkspaceSummaryDisplay getWorkspaceSummaryDisplay(){return sidebarView;}
 
     public UserSearchDisplay getUserSearchDisplay(){return userSearchView;}
+
+    public WorkspaceSearchDisplay getWorkspaceSearchDisplay(){return workspaceSearchView;}
+
+    // Returns the workspace rail as only the part that selects a workspace.
+    public WorkspaceSelectDisplay getWorkspaceSelectDisplay(){return workspaceView;}
 
     public void addWorkspaceViewListener(WorkspaceViewListener listener){
         workspaceView.addListener(listener);

@@ -33,6 +33,13 @@ public class WorkspaceViewTest {
     }
 
     @Test
+    public void selectingAWorkspaceTellsTheListeners() {
+        view.selectWorkspace(c);
+
+        assertSame(c, chosen);
+    }
+
+    @Test
     public void nextWorkspaceIsTheOneBelow() {
         view.selectRelative(1);
 

@@ -8,6 +8,7 @@ import cse.chalmers.grou05.studentcommunicationapp.controller.ProfileSettingsCon
 import cse.chalmers.grou05.studentcommunicationapp.controller.UserSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceOrderController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.WorkspaceSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
@@ -57,6 +58,7 @@ public class Main extends Application {
     new ChannelSearchController(model, view.getChannelSearchDisplay(), view.getChannelListDisplay());
     new LeaveChannelController(model, view.getChannelLeaveDisplay(), view.getChannelListDisplay());
     new UserSearchController(model, view.getUserSearchDisplay());
+    new WorkspaceSearchController(model, view.getWorkspaceSearchDisplay(), view.getWorkspaceSelectDisplay());
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);
