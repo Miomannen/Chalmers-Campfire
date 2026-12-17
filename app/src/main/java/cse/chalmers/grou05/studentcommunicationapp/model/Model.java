@@ -32,7 +32,7 @@ public class Model{
 
     // accounts is every account in the app, the given one included or not.
     public Model(Account account, HandlesAccounts accounts, HandlesWorkspaces workspaces){
-        this.workspaces = workspaces;
+        this.workspaces = Objects.requireNonNull(workspaces);
 
         activeAccount = account;
         this.accounts = Objects.requireNonNull(accounts);
@@ -44,14 +44,7 @@ public class Model{
 
     // for UserSearchControllerTest
     public Model(Account account, HandlesAccounts accounts){
-        this.workspaces = new WorkspaceDirectory();
-
-        activeAccount = account;
-        this.accounts = Objects.requireNonNull(accounts);
-
-        // Starts in the first workspace of the list
-        activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
-        activeChannel = null;
+        this(account, accounts, new WorkspaceDirectory());
     }
 
     public List<Workspace> getWorkspaces(){
@@ -86,7 +79,9 @@ public class Model{
     }
 
     public Workspace createWorkspace(String workspaceName){
-        return workspaces.createWorkspace(activeAccount, workspaceName);
+        Workspace workspace = workspaces.createWorkspace(activeAccount, workspaceName);
+        notifyWorkspacesChanged();
+        return workspace;
     }
 
     // Only changes the order, the active workspace and channel stay the same.

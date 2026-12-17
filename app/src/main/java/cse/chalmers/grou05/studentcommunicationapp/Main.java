@@ -13,6 +13,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.PlaceholderWorkspaces;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
@@ -40,9 +41,10 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     // Placeholders until there is a logged-in account
-    HandlesAccounts accounts = getPlaceholderAccounts();
+    List<Workspace> workspaceList = PlaceholderWorkspaces.generatePlaceholderWorkspaces();
+    HandlesAccounts accounts = getPlaceholderAccounts(workspaceList);
     Account placeHolderAccount = accounts.getAccount(LOGGED_IN_ACCOUNT_ID);
-    HandlesWorkspaces workspaces = new WorkspaceDirectory(generatePlaceholderWorkspaces());
+    HandlesWorkspaces workspaces = new WorkspaceDirectory(workspaceList);
 
     Model model = new Model(placeHolderAccount, accounts, workspaces);
     // Links in messages open in the computer's web browser.
@@ -114,8 +116,7 @@ public class Main extends Application {
                   List.of("Chalmers", "CHARM")));
 
   // All accounts share the same workspaces, so the other people are members of the logged-in account's workspaces.
-  private static HandlesAccounts getPlaceholderAccounts(){
-    List<Workspace> workspaces = WorkspaceDirectory.generatePlaceholderWorkspaces();
+  private static HandlesAccounts getPlaceholderAccounts(List<Workspace> workspaces){
     HandlesAccounts accounts = new AccountDirectory();
     accounts.addAccount(getPlaceHolderAccount(workspaces));
     int id = 2;
