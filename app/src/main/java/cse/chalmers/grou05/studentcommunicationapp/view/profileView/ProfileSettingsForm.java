@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Everything the user has filled in in the profile settings, sent to the controller in one go
+ * Everything the user has filled in the profile settings, sent to the controller in one go
  * when Save is pressed. Only holds the values, it doesn't check if they are valid.
  */
 public record ProfileSettingsForm(String displayName, String email, List<String> titles) {

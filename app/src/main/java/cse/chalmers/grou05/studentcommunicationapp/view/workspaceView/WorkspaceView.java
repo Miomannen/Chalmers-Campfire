@@ -14,15 +14,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-// The rail of workspace icons on the far left.
+/** The rail of workspace icons on the far left.*/
 public class WorkspaceView extends VBox implements HasWorkspaceViewListeners, WorkspaceListDisplay {
     private final ObservableList<Workspace> workspaces = FXCollections.observableArrayList();
     private final Listeners<WorkspaceViewListener> listeners = new Listeners<>();
     private final ListView<Workspace> listView = new ListView<>(workspaces);
 
-    // Does nothing until a controller registers a real handler
+    /** Does nothing until a controller registers a real handler*/
     private BiConsumer<Workspace, Integer> onMoveWorkspace = (workspace, index) -> {};
-    // Reordering the list makes the selection jump around, which isn't a choice by the user.
+    /** Reordering the list makes the selection jump around, which isn't a choice by the user.*/
     private boolean isUpdatingList = false;
 
     public WorkspaceView(List<Workspace> modelWorkspaces) {

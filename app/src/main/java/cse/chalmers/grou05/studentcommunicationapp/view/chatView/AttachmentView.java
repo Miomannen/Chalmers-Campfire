@@ -15,8 +15,8 @@ import javafx.scene.shape.Rectangle;
 import java.io.ByteArrayInputStream;
 import java.util.Locale;
 
-// The file in a message. An image is only shown as a small preview, without a card: it will be
-// saved from a right-click menu later. Other files get a card with an icon, the name, the size and Save.
+/** The file in a message. An image is only shown as a small preview, without a card: it will be
+ * saved from a right-click menu later. Other files get a card with an icon, the name, the size and Save.*/
 class AttachmentView extends VBox {
     private static final double PREVIEW_WIDTH = 280;
     private static final double PREVIEW_HEIGHT = 200;
@@ -70,8 +70,8 @@ class AttachmentView extends VBox {
         return card;
     }
 
-    // A file's size the way people read it, e.g. "820 B", "14 KB" or "2.4 MB".
-    // One decimal for MB, always with a point so it looks the same on every computer.
+    /** A file's size the way people read it, e.g. "820 B", "14 KB" or "2.4 MB".
+     * One decimal for MB, always with a point so it looks the same on every computer.*/
     static String formatSize(long bytes) {
         if (bytes < 1024) {
             return bytes + " B";
@@ -82,8 +82,8 @@ class AttachmentView extends VBox {
         return String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024));
     }
 
-    // Rounded corners for an image. An ImageView can't get them from CSS, so it's a clip the size
-    // the image is shown in. It only hides the corners: the image itself is not scaled or changed.
+    /** Rounded corners for an image. An ImageView can't get them from CSS, so it's a clip the size
+     * the image is shown in. It only hides the corners: the image itself is not scaled or changed.*/
     static void roundCorners(ImageView view, double radius) {
         Rectangle clip = new Rectangle();
         clip.setArcWidth(radius * 2);

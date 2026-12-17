@@ -27,7 +27,7 @@ public final class Attachment {
         this.content = content.clone();
     }
 
-    // Lets the size be checked before a large file is read into memory.
+    /**Lets the size be checked before a large file is read into memory.*/
     public static void checkSize(long sizeInBytes) {
         if (sizeInBytes > MAX_SIZE_BYTES) {
             throw new IllegalArgumentException(
@@ -43,12 +43,12 @@ public final class Attachment {
         return content.length;
     }
 
-    // A copy, so the attachment stays the same whatever is done with it.
+    /** A copy, so the attachment stays the same whatever is done with it.*/
     public byte[] getContent() {
         return content.clone();
     }
 
-    // Decided from the file name's extension, e.g. "photo.PNG".
+    /** Decided from the file name's extension, e.g. "photo.PNG".*/
     public boolean isImage() {
         int dot = fileName.lastIndexOf('.');
         return dot >= 0 && IMAGE_EXTENSIONS.contains(fileName.substring(dot + 1).toLowerCase(Locale.ROOT));

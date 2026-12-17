@@ -14,10 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Controller for sending messages, with or without files, from the text input to the chat.
+ * Controller for sending messages, with or without files, from the text input to the chat.<br>
  * Registers its handlers on the {@link MessageInput}. The channel and the sender are read from
  * the {@link Model} on each send, so they always belong to the active workspace.
- * @author Alfred
  */
 public class MessageInputController {
     private final Model model;
@@ -52,8 +51,8 @@ public class MessageInputController {
         }
     }
 
-    // Every file that can be added is, also when another one in the same pick can't.
-    // The size is checked before a file is read, so a huge file is never loaded into memory.
+     /**Every file that can be added is, also when another one in the same pick can't.
+     The size is checked before a file is read, so a huge file is never loaded into memory.*/
     private void attach(List<Path> files) {
         List<String> errors = new ArrayList<>();
         for (Path file : files) {
@@ -80,7 +79,7 @@ public class MessageInputController {
         showPendingAttachments();
     }
 
-    // Images get their content too, so the view can show a small preview.
+    /** Images get their content too, so the view can show a small preview.*/
     private void showPendingAttachments() {
         input.showAttachments(pendingAttachments.stream()
                 .map(file -> new PickedFile(file.getFileName(), file.getSize(),

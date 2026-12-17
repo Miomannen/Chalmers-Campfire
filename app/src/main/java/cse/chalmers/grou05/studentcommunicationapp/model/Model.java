@@ -15,29 +15,29 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Model{
     private Account activeAccount;
-    // Every account in the app, so that other people can be found.
+    /** Every account in the app, so that other people can be found.*/
     private final HandlesAccounts accounts;
     private final HandlesWorkspaces workspaces;
     private Workspace activeWorkspace;
     private Channel activeChannel;
-    // The channel that was last open in each workspace, so switching back returns to it.
+    /** The channel that was last open in each workspace, so switching back returns to it.*/
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
 
-    // With no other accounts: only the given one is known.
+    /** With no other accounts: only the given one is known.*/
     public Model(Account account){
         this(account, new AccountDirectory(), new WorkspaceDirectory(List.of()));
         accounts.addAccount(account);
     }
 
-    // accounts is every account in the app, the given one included or not.
+    /** {@link accounts} is every {@link Account} in the app, the given one included or not.*/
     public Model(Account account, HandlesAccounts accounts, HandlesWorkspaces workspaces){
         this.workspaces = Objects.requireNonNull(workspaces);
 
         activeAccount = account;
         this.accounts = Objects.requireNonNull(accounts);
 
-        // Starts in the first workspace of the list
+        /** Starts in the first workspace of the list*/
         activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
         activeChannel = null;
     }
@@ -61,7 +61,8 @@ public class Model{
     public void selectWorkspace(Workspace workspace){
         if(Objects.equals(activeWorkspace.getId(), workspace.getId())){
             return;
-        } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){  /// note: this will fail if we ever check against a copy of the object
+        } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){
+            /// note: this will fail if we ever check against a copy of the object
             activeWorkspace = workspace;
             activeChannel = null;
         } else {
@@ -74,6 +75,7 @@ public class Model{
         notifyWorkspacesChanged();
     }
 
+    /** Add a newly created workspace to the list of known workspaces*/
     public void addWorkspaceToWorkspaces(Workspace workspace){
         workspaces.addWorkspace(workspace);
     }
@@ -84,7 +86,7 @@ public class Model{
         return workspace;
     }
 
-    // Only changes the order, the active workspace and channel stay the same.
+    /** Only changes the order, the active workspace and channel stay the same.*/
     public void moveWorkspace(Workspace workspace, int newIndex){
         activeAccount.moveWorkspace(workspace, newIndex);
         notifyWorkspacesChanged();
@@ -110,12 +112,12 @@ public class Model{
         return activeAccount;
     }
 
-    // Other people whose name or email contains the query. The active account is never in the results.
+    /** Other people whose name or email contains the query. The active account is never in the results.*/
     public List<Account> searchAccounts(String query){
         return accounts.searchAccounts(query, activeAccount);
     }
 
-    // The active account's workspaces that the other account is also a member of, in the active account's order.
+    /** The active account's workspaces that the other account is also a member of, in the active account's order.*/
     public List<Workspace> getSharedWorkspaces(Account other){
         Set<Workspace> theirs = other.getAllWorkspaces().keySet();
         return getWorkspaces().stream()
@@ -123,16 +125,16 @@ public class Model{
                 .toList();
     }
 
-    // The account's profile in the active workspace. Read it when it's needed instead of storing it,
-    // since it changes when the workspace does.
+    /** The account's profile in the active workspace. Read it when it's needed instead of storing it,
+     * since it changes when the workspace does. */
     public Profile getActiveProfile(){
         return activeAccount.getProfile(activeWorkspace);
     }
 
-    // Saves the profile settings of the active profile and account all at once. Everything is checked
-    // before anything is changed, so if one value is invalid nothing is saved.
-    // The email is only changed if it differs, otherwise an account without an email ("")
-    // couldn't save its other settings.
+    /** Saves the profile settings of the active profile and account all at once. Everything is checked
+     * before anything is changed, so if one value is invalid nothing is saved.
+     * The email is only changed if it differs, otherwise an account without an email ("")
+     * couldn't save its other settings.*/
     public void saveProfileSettings(String displayName, String email, List<String> titles){
         Profile profile = getActiveProfile();
         String name = Profile.checkName(displayName);
@@ -155,25 +157,25 @@ public class Model{
         return List.copyOf(activeWorkspace.getAllChannels());
     }
 
+
     public Channel createChannel(String name, boolean isPublic, List<Profile> invitees){
         return activeWorkspace.createChannel(getActiveProfile(), name, isPublic, invitees);
     }
 
-    // Only the channels the active profile has joined or been invited to, in the workspace's order.
-    public List<Channel> getAccessibleChannels(){
+    /** Only the channels the active profile has joined or been invited to, in the workspace's order.*/public List<Channel> getAccessibleChannels(){
         Profile profile = getActiveProfile();
         return activeWorkspace.getAllChannels().stream()
                 .filter(channel -> activeWorkspace.hasProfileAccess(profile, channel))
                 .toList();
     }
 
-    // The channels in the active workspace the active profile may see and whose name contains the query.
+    /** The channels in the active workspace the active profile may see and whose name contains the query.*/
     public List<Channel> searchChannels(String query){
         return activeWorkspace.searchChannels(getActiveProfile(), query);
     }
 
-    // Joins a public channel in the active workspace. Workspace and ChannelAccess check the rules,
-    // e.g. that private channels need an invite.
+    /** Joins a public channel in the active workspace. {@link Workspace} and {@link cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelAccess} check the rules,
+     * e.g. that private channels need an invite.*/
     public void joinChannel(Channel channel){
         activeWorkspace.joinChannel(getActiveProfile(), channel);
     }
@@ -194,7 +196,7 @@ public class Model{
         return activeWorkspace.isLastMember(getActiveProfile(), channel);
     }
 
-    // The last open channel in the active workspace. Empty if none has been open or the access is gone.
+    /** The last open channel in the active workspace. Empty if none has been open or the access is gone.*/
     public Optional<Channel> getLastChannel(){
         return Optional.ofNullable(lastChannels.get(activeWorkspace))
                 .filter(channel -> getAccessibleChannels().contains(channel));

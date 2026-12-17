@@ -5,17 +5,17 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.input.DragEvent;
 
-// Scrolls a list while something from it is dragged close to its top or bottom edge.
+/** Scrolls a list while something from it is dragged close to its top or bottom edge.*/
 class DragAutoScroller {
     private static final double EDGE_SIZE = 40;
     private static final double MAX_PIXELS_PER_SECOND = 400;
 
     private final ListView<?> listView;
-    // Negative scrolls up, positive scrolls down.
+    /** Negative scrolls up, positive scrolls down.*/
     private double pixelsPerSecond = 0;
     private long lastFrame = 0;
 
-    // A timer, so the list keeps scrolling even when the mouse is held still.
+    /** A timer, so the list keeps scrolling even when the mouse is held still.*/
     private final AnimationTimer timer = new AnimationTimer() {
         @Override
         public void handle(long now) {
@@ -45,7 +45,7 @@ class DragAutoScroller {
         }
     }
 
-    // The closer to the edge, the faster it scrolls.
+    /** The closer to the edge, the faster it scrolls.*/
     private double speedAt(double y) {
         double distanceToBottom = listView.getHeight() - y;
         if (y < EDGE_SIZE) {

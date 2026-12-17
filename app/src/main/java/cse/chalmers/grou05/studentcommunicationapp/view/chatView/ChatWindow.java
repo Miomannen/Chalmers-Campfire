@@ -14,9 +14,9 @@ import javafx.scene.layout.VBox;
 import java.io.File;
 import java.util.function.Consumer;
 
-// The chat to the right of the sidebar: the open channel's name, its messages and the box to write in.
+/** The chat to the right of the sidebar: the open channel's name, its messages and the box to write in.*/
 public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpenDisplay {
-    // Set while a file is dragged over the chat, so it shows that it can be dropped there.
+    /** Set while a file is dragged over the chat, so it shows that it can be dropped there.*/
     private static final PseudoClass DRAG_OVER = PseudoClass.getPseudoClass("drag-over");
 
     private final ChannelSymbol channelSymbol = new ChannelSymbol();
@@ -26,8 +26,9 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
     // Does nothing until a controller sets it.
     private Consumer<Profile> onOpenProfile = profile -> {};
 
-    // Depends on the conversation interface, not on a concrete ChatLog or on other views.
-    // linkOpener opens the links in the messages, and saver saves their files.
+    /** Depends on the {@link cse.chalmers.grou05.studentcommunicationapp.model.Conversations} interface,<br>
+     * not on a concrete {@link cse.chalmers.grou05.studentcommunicationapp.model.chatLog.ChatLog} or on other views.
+     * {@link LinkOpener} opens the links in the messages, and saver saves their files.*/
     public ChatWindow(LinkOpener linkOpener, AttachmentSaver saver){
         // The cells are made before a controller has set onOpenProfile, so they ask for the current one when clicked.
         chatLogWindow = new ChatLogWindow(linkOpener, saver, profile -> onOpenProfile.accept(profile));
@@ -45,8 +46,8 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
         acceptDroppedFiles();
     }
 
-    // Files dragged in from another program, e.g. Finder, are picked like with the paperclip.
-    // Only while a channel is open, since there is nowhere to send them otherwise.
+    /** Files dragged in from another program, e.g. Explorer, are picked like with the paperclip.
+     * Only while a channel is open, since there is nowhere to send them otherwise.*/
     private void acceptDroppedFiles() {
         setOnDragOver(event -> {
             if (canTakeFiles(event)) {
@@ -81,7 +82,7 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
         textWritingWindow.setDisable(false);
     }
 
-    // There is nowhere to send messages, so the input is disabled.
+    /** There is nowhere to send messages, so the input is disabled.*/
     @Override
     public void showNoConversation() {
         channelSymbol.setVisible(false);
@@ -91,7 +92,7 @@ public class ChatWindow extends VBox implements ConversationDisplay, ProfileOpen
         textWritingWindow.setDisable(true);
     }
 
-    // Returns false if there is nowhere to write, e.g. no channel is open.
+    /** Returns false if there is nowhere to write, e.g. no channel is open.*/
     public boolean startTyping(String text) {
         if (textWritingWindow.isDisabled()) {
             return false;

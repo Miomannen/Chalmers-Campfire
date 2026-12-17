@@ -31,9 +31,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-// The box to write messages in. Send is on the same row, so the text wraps before it.
-// What is written can use markdown (see Markdown), which is shown when the message is sent.
-// The buttons above the text, and their shortcuts, put the markdown around the selected text.
+/** The box to write messages in. Send is on the same row, so the text wraps before it.
+ * What is written can use markdown (see Markdown), which is shown when the message is sent.
+ * The buttons above the text, and their shortcuts, put the markdown around the selected text.*/
 public class TextWritingWindow extends StackPane implements MessageInput {
     // Cmd + Backspace on macOS, Ctrl + Backspace elsewhere.
     private static final KeyCombination DELETE_TO_LINE_START =
@@ -119,8 +119,8 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         this.getChildren().add(new VBox(errorLabel, card));
     }
 
-    // Opens the computer's file picker, where several files can be chosen at once.
-    // Nothing happens if it's cancelled.
+    /** Opens the computer's file picker, where several files can be chosen at once.
+     * Nothing happens if it's cancelled.*/
     private void pickFiles() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Send files");
@@ -131,7 +131,7 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         textArea.requestFocus();
     }
 
-    // Files dragged onto the chat (see ChatWindow) are picked like with the paperclip.
+    /** Files dragged onto the chat (see {@link ChatWindow}) are picked like with the paperclip.*/
     void filesDropped(List<Path> files) {
         if (!files.isEmpty()) {
             attach(files);
@@ -154,8 +154,8 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         return toolbar;
     }
 
-    // A paperclip, like the attach button in most chat apps. A line, so it's an SVGPath and not a
-    // Region with -fx-shape, which can only be filled. Its color is in style.css.
+    /** A paperclip, like the attach button in most chat apps. A line, so it's an SVGPath and not a
+     * Region with -fx-shape, which can only be filled. Its color is in style.css.*/
     private Button createAttachButton() {
         SVGPath clip = new SVGPath();
         clip.setContent("M10.5 4 V11 A3 3 0 0 1 4.5 11 V3.5 A2 2 0 0 1 8.5 3.5 V10.5 A1 1 0 0 1 6.5 10.5 V5");
@@ -169,7 +169,7 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         return button;
     }
 
-    // Shows what the format looks like, e.g. a bold B, like in Slack and Word.
+    /** Shows what the format looks like, e.g. a bold B, like in Slack and Word.*/
     private Button createFormatButton(TextFormat format) {
         Text icon = new Text(switch (format) {
             case BOLD -> "B";
@@ -275,7 +275,7 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         hideError();
     }
 
-    // managed=false too, so a hidden part takes no space.
+    /** managed=false too, so a hidden part takes no space.*/
     private static void setShown(Region region, boolean shown) {
         region.setVisible(shown);
         region.setManaged(shown);
@@ -312,10 +312,10 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         event.consume();
     }
 
-    // Puts the marker on both sides of the selection and keeps the text selected. With nothing
-    // selected, the caret ends up between the two markers, ready to write in.
-    // Spaces at the ends of the selection (e.g. from double-clicking a word) are left outside,
-    // since markdown doesn't count "** bold **" as bold.
+    /** Puts the marker on both sides of the selection and keeps the text selected. With nothing
+     * selected, the caret ends up between the two markers, ready to write in.
+     * Spaces at the ends of the selection (e.g. from double-clicking a word) are left outside,
+     * since markdown doesn't count "** bold **" as bold.*/
     void wrapSelection(String marker) {
         IndexRange selection = textArea.getSelection();
         int start = selection.getStart();
@@ -350,7 +350,7 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         return true;
     }
 
-    // Shift is allowed, it selects. Alt + Up/Down switches channel (see KeyboardShortcuts).
+    /** Shift is allowed, it selects. Alt + Up/Down switches channel (see KeyboardShortcuts).*/
     private static boolean isPlainArrow(KeyEvent event, KeyCode arrow) {
         return event.getCode() == arrow && !event.isAltDown() && !event.isControlDown()
                 && !event.isMetaDown() && !event.isShortcutDown();
@@ -379,7 +379,7 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         return true;
     }
 
-    // Also with no text, since a file can be sent alone. The controller empties the box once sent.
+    /** Also with no text, since a file can be sent alone. The controller empties the box once sent.*/
     private void send() {
         onSend.accept(textArea.getText().strip());
     }

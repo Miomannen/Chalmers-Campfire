@@ -18,10 +18,10 @@ import javafx.scene.layout.VBox;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-// View for editing a Profile (display name, titles) and the Account's email.
-// The real name comes from the Account and is only shown, it can't be changed.
-// All edits (titles too) are only kept in the view until Save is pressed. Then everything is sent
-// in one ProfileSettingsForm, and the controller and model decide what happens (see issue #23, #94).
+/** View for editing a Profile (display name, titles) and the Account's email.
+ * The real name comes from the Account and is only shown, it can't be changed.
+ * All edits (titles too) are only kept in the view until Save is pressed. Then everything is sent
+ * in one ProfileSettingsForm, and the controller and model decide what happens (see issue #23, #94).*/
 public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay {
     private static final String ERROR_CLASS = "status-error";
     private static final String SAVED_CLASS = "status-saved";
@@ -130,8 +130,8 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
         return field;
     }
 
-    // Shows the saved state of the profile and throws away unsaved edits.
-    // The profile's name is the display name in this workspace.
+    /** Shows the saved state of the profile and throws away unsaved edits.
+     * The profile's name is the display name in this workspace.*/
     @Override
     public void showProfile(Profile profile) {
         displayNameField.setText(profile.getName());
@@ -140,7 +140,7 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
         titleField.clear();
     }
 
-    // Shows the account-wide settings (the real name and email are the same in every workspace).
+    /** Shows the account-wide settings (the real name and email are the same in every workspace).*/
     @Override
     public void showAccount(Account account) {
         realNameLabel.setText(account.getName());
@@ -169,7 +169,7 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
         this.onOpen = Objects.requireNonNull(handler);
     }
 
-    // Called by whoever shows the settings (View), right before they are shown.
+    /** Called by whoever shows the settings (View), right before they are shown.*/
     public void aboutToOpen() {
         onOpen.run();
     }
@@ -190,9 +190,9 @@ public class ProfileSettingsView extends VBox implements ProfileSettingsDisplay 
         statusLabel.setManaged(true);
     }
 
-    // Only changes the list in the view, the profile is changed when Save is pressed.
-    // An empty field adds nothing, there is no title to add. Other checks (e.g. the same title twice)
-    // are made by the model when saving.
+    /** Only changes the list in the view, the profile is changed when Save is pressed.
+     * An empty field adds nothing, there is no title to add. Other checks (e.g. the same title twice)
+     * are made by the model when saving.*/
     private void addTitle() {
         String newTitle = titleField.getText();
         if (!newTitle.isBlank()) {

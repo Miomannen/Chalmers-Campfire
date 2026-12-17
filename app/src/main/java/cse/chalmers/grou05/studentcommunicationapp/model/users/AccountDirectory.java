@@ -9,7 +9,7 @@ import java.util.Objects;
 
 /** Stores every account in the app by id, and finds them by name or email. */
 public class AccountDirectory implements HandlesAccounts {
-    // LinkedHashMap so that accounts are listed in the order they were added.
+    /** LinkedHashMap so that accounts are listed in the order they were added.*/
     private final Map<String, Account> accounts = new LinkedHashMap<>();
 
     @Override
@@ -41,8 +41,8 @@ public class AccountDirectory implements HandlesAccounts {
         return List.copyOf(accounts.values());
     }
 
-    // The searcher is left out by id, so that a copy of their account is left out too.
-    // Reads the names and emails from the accounts, so a changed email is always searched.
+    /**The searcher is left out by id, so that a copy of their account is left out too.
+     * Reads the names and emails from the accounts, so a changed email is always searched.*/
     @Override
     public List<Account> searchAccounts(String query, Account searcher) {
         String wanted = SearchText.normalize(Objects.requireNonNull(query, "query"));

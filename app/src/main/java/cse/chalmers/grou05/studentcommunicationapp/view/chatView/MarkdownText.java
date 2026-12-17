@@ -44,7 +44,7 @@ class MarkdownText extends VBox {
         }
     }
 
-    // The text as it was written, with the markdown characters.
+    /** The text as it was written, with the markdown characters.*/
     String getSource() {
         return source;
     }
@@ -108,7 +108,7 @@ class MarkdownText extends VBox {
         return text;
     }
 
-    /*
+    /**
      * Makes the pieces of one link clickable. Links are Texts and not Hyperlinks, since a Text wraps
      * like the rest of the line and a Hyperlink doesn't. Hovering one piece marks all of them, so the
      * whole link changes color and not only the piece under the mouse. Does nothing if address is null.
@@ -141,8 +141,8 @@ class MarkdownText extends VBox {
         }
     }
 
-    // Comic Sans MS has no italic, and JavaFX then shows the text upright. So the text is slanted
-    // here instead, around its baseline so it stays on the line.
+    /** Comic Sans MS has no italic, and JavaFX then shows the text upright. So the text is slanted
+     * here instead, around its baseline so it stays on the line.*/
     private static void slantIfFontHasNoItalic(Text text) {
         Shear slant = new Shear();
         text.getTransforms().add(slant);
@@ -154,7 +154,7 @@ class MarkdownText extends VBox {
         });
     }
 
-    // The marker gets its own column, so a long item wraps in line with its text and not under the marker.
+    /** The marker gets its own column, so a long item wraps in line with its text and not under the marker.*/
     private HBox listItem(Markdown.ListItem item) {
         Text markerText = new Text(item.marker());
         markerText.getStyleClass().add("md-text");

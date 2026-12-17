@@ -5,8 +5,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
-// "#" in front of a public channel's name, a lock in front of a private one's.
-// The lock is a shape in style.css, since JavaFX shows emoji poorly.
+/** "#" in front of a public channel's name, a lock in front of a private one's.
+ * The lock is a shape in style.css, since JavaFX shows emoji poorly.*/
 public class ChannelSymbol extends StackPane {
     private static final PseudoClass PRIVATE = PseudoClass.getPseudoClass("private");
 

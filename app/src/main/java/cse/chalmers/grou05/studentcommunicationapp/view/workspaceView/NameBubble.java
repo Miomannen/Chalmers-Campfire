@@ -27,7 +27,7 @@ class NameBubble {
         tooltip.setText(text);
     }
 
-    // Outside edge, so it never ends up under the mouse and takes the hover away.
+    /** Outside edge, so it never ends up under the mouse and takes the hover away.*/
     void showBeside(Node edge, Node target) {
         Bounds edgeOnScreen = edge.localToScreen(edge.getBoundsInLocal());
         Bounds targetOnScreen = target.localToScreen(target.getBoundsInLocal());
@@ -40,7 +40,7 @@ class NameBubble {
         tooltip.setAnchorY(centerY - tooltip.getSkin().getNode().getLayoutBounds().getHeight() / 2);
     }
 
-    // Only when shown: hiding a window that isn't showing still has to run on the JavaFX thread.
+    /** Only when shown: hiding a window that isn't showing still has to run on the JavaFX thread.*/
     void hide() {
         if (tooltip.isShowing()) {
             tooltip.hide();

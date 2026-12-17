@@ -1,5 +1,6 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.Model; //only used as ref for check name
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HasProfileListeners;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileListener;
 
@@ -17,19 +18,20 @@ public class Profile extends AbstractHasIdName implements HasProfileListeners {
     private final List<String> titles;
     private final List<ProfileListener> listeners = new ArrayList<>();
 
-    // The display name in this workspace. The person's real name is in Account.
-    // When the profile is created, the name is meant to default to the name from the User the profile belongs to.
+    /** The display name in this workspace. The person's real name is in Account.
+    // When the profile is created, the name is meant to default to the name from the User the profile belongs to.*/
     public Profile(String name) {
         super(name);
         this.titles = new ArrayList<>();
     }
 
-    // for creating object from database
+    /** For creating object from database*/
     public Profile(String id, String name) {
         super(id, name);
         titles = new ArrayList<>();
     }
 
+    /** Surrounding spaces are removed, and a name of only spaces isn't allowed.*/
     @Override
     public void setName(String name){
         super.setName(name);
@@ -58,8 +60,8 @@ public class Profile extends AbstractHasIdName implements HasProfileListeners {
         }
     }
 
-    // Replaces all titles at once, in the given order. Every title is checked before anything is changed,
-    // so if one of them is invalid the profile keeps its old titles.
+    /** Replaces all titles at once, in the given order. Every title is checked before anything is changed,
+     * so if one of them is invalid the profile keeps its old titles.*/
     public void setTitles(List<String> newTitles) {
         List<String> checked = checkTitles(newTitles);
         titles.clear();

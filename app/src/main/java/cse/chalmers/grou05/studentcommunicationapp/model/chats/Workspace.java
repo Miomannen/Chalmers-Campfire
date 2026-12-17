@@ -9,7 +9,6 @@ import cse.chalmers.grou05.studentcommunicationapp.model.hasIdName.AbstractHasId
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.HandlesProfiles;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.profile.ProfileRegistry;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -28,7 +27,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         super(name);
     }
 
-    // for creating object from database
+    /** For creating object from database*/
     public Workspace(String id, String name) {
         this(id, name, new ChannelAccess());
     }
@@ -70,7 +69,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         channels.addChannel(channel);
     }
 
-    //same thing the other way: channel needs to be removed before profiles that had it saved
+    /**{@link Channel} needs to be removed before {@link profiles} that had it saved*/
     public void removeChannel(Channel channel) throws IllegalArgumentException {
         if(!channels.containsChannel(channel.getId())){
             throw new IllegalArgumentException("Channel not in workspace");
@@ -118,9 +117,9 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         channelAccess.addProfile(profile);
     }
 
-    //when removing a profile you have to remove the access as well,
-    //otherwise the saved Channels are stuck under a profile that does not exist
-    //the channels are read first, since the profile has no access to look up once it is removed
+    /** When removing a profile you have to remove the access as well,
+    // otherwise the saved Channels are stuck under a profile that does not exist
+    // the channels are read first, since the profile has no access to look up once it is removed*/
     @Override
     public void removeProfile(Profile profile) {
         profiles.removeProfile(profile);
@@ -201,12 +200,12 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return directMessages.getDirectMessages(profile);
     }
 
-    // Profiles are equal when their ids are, and every profile has its own id.
+    /** Profiles are equal when their ids are, and every profile has its own id.*/
     private boolean isInWorkspace(Profile profile) {
         return profile != null && profiles.containsProfile(profile.getId());
     }
 
-    // Public channels are kept even when empty, since anyone in the workspace can join them again.
+    /** Public channels are kept even when empty, since anyone in the workspace can join them again.*/
     private void deleteIfAbandoned(Channel channel) {
         if (!channel.isPublic()
                 && channels.containsChannel(channel.getId())
@@ -223,10 +222,10 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
     public List<Profile> getProfiles() {
         return profiles.getProfiles();
     }
-/**
- * Returns the members of a channel together with their roles.
- * Admins come first, then members.
- */
+    /**
+     * Returns the members of a channel together with their roles.
+     * Admins come first, then members.
+     */
     public List<ChannelMember> getMembers(Channel channel) {
         List<ChannelMember> members = new ArrayList<>();
         for (Profile profile : channelAccess.getPermittedProfiles(channel)) {
@@ -260,11 +259,8 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return channelAccess.getProfileAccess(profile);
     }
 
-    //Both profile and the Channel must be in the current workspace
-    //obs: this does not check public/private, use joinChannel or inviteToChannel instead
-    /** protected, not private for test purposes.
-     * use inviteToChannel, or joinChannel to get access
-     * */
+    /**Both profile and the {@link Channel} must be in the current {@link Workspace}<br>
+     * NOTE: This does not check public/private, use {@link joinChannel} or {@link inviteToChannel} instead*/
     protected void addProfileAccess(Profile profile, Channel channel) throws IllegalArgumentException {
         if (containsChannel(channel.getId()) && containsProfile(profile.getId())) {
             channelAccess.addProfileAccess(profile, channel);
@@ -306,7 +302,7 @@ public class Workspace extends AbstractHasIdName implements HasChannelRegistry, 
         return channelAccess.canSee(profile, channel);
     }
 
-    // Goes through leaveChannel so that losing access follows the same rules as leaving.
+    /** Goes through leaveChannel so that losing access follows the same rules as leaving.*/
     @Override
     public void revokeAccess(Profile profile, Channel channel) {
         leaveChannel(profile, channel);
