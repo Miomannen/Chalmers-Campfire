@@ -86,6 +86,33 @@ public class Model{
         return workspace;
     }
 
+    /**
+     * Leaves the workspace: the active account's profile in it is removed, and so is its access to the channels.
+     * If it was the active workspace, the first remaining workspace becomes active.
+     *
+     * @throws IllegalArgumentException if the active account is not a member of the workspace
+     * @throws IllegalStateException if it is the last workspace, so that there is always an active workspace
+     */
+    public void leaveWorkspace(Workspace workspace){
+        if (workspace == null || !getWorkspaces().contains(workspace)) {
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of the workspace");
+        } else if (!canLeaveWorkspace()) {
+            throw new IllegalStateException("The last workspace can't be left");
+        }
+        activeAccount.removeWorkspace(workspace);
+        lastChannels.remove(workspace);
+        if (workspace.equals(activeWorkspace)) {
+            activeWorkspace = getWorkspaces().getFirst();
+            activeChannel = null;
+        }
+        notifyWorkspacesChanged();
+    }
+
+    /** Tells if a workspace can be left, which it can't if it is the active account's only one. */
+    public boolean canLeaveWorkspace(){
+        return getWorkspaces().size() > 1;
+    }
+
     /** Only changes the order, the active workspace and channel stay the same.*/
     public void moveWorkspace(Workspace workspace, int newIndex){
         activeAccount.moveWorkspace(workspace, newIndex);

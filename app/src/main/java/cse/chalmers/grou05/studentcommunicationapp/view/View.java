@@ -20,7 +20,11 @@ import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceLeaveDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSearchDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSearchView;
+import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSelectDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
 import javafx.scene.Node;
@@ -47,6 +51,8 @@ public class View extends StackPane {
     private final ModalOverlay settingsOverlay;
     private final UserSearchView userSearchView = new UserSearchView();
     private final ModalOverlay userSearchOverlay;
+    private final WorkspaceSearchView workspaceSearchView = new WorkspaceSearchView(this::closeWorkspaceSearch);
+    private final ModalOverlay workspaceSearchOverlay;
     private final ConfirmDialog confirmDialog;
     private final ModalOverlay confirmOverlay;
 
@@ -58,7 +64,7 @@ public class View extends StackPane {
      * @param linkOpener opens links from messages, for example in the system web browser
      */
     public View(Model model, LinkOpener linkOpener){
-        workspaceView = new WorkspaceView(model.getWorkspaces());
+        workspaceView = new WorkspaceView(model.getWorkspaces(), this::confirm);
         channelView = new ChannelView(model.getAccessibleChannels(), this::confirm);
         // Empty until ChannelController opens the selected channel.
         chatView = new ChatWindow(linkOpener, new AttachmentSaveDialog(this));
@@ -77,12 +83,15 @@ public class View extends StackPane {
 
         settingsOverlay = new ModalOverlay(profileSettingsView, appLayout);
         userSearchOverlay = new ModalOverlay(userSearchView, appLayout);
+        workspaceSearchOverlay = new ModalOverlay(workspaceSearchView, appLayout);
         confirmDialog = new ConfirmDialog(this::closeConfirm);
         confirmOverlay = new ModalOverlay(confirmDialog, appLayout);
         sidebarView.setOnFindPeople(this::openUserSearch);
+        workspaceView.setOnFindWorkspaces(this::openWorkspaceSearch);
 
         // No shortcuts while a card is open: the workspace mustn't change under it.
-        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen() || confirmOverlay.isOpen(),
+        new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen()
+                        || workspaceSearchOverlay.isOpen() || confirmOverlay.isOpen(),
                 this::openProfileSettings,
                 workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
                 .installOn(this);
@@ -90,7 +99,7 @@ public class View extends StackPane {
         closeProfilePanelOnEscape();
 
         getStylesheets().add(STYLESHEET);
-        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, confirmOverlay);
+        getChildren().addAll(appLayout, settingsOverlay, userSearchOverlay, workspaceSearchOverlay, confirmOverlay);
     }
 
     /** A handler and not a filter, so an open dialog gets Esc first and only the dialog closes.*/
@@ -124,6 +133,16 @@ public class View extends StackPane {
         userSearchView.aboutToOpen();
         userSearchOverlay.open();
         userSearchView.focusSearchField();
+    }
+
+    private void openWorkspaceSearch() {
+        workspaceSearchView.aboutToOpen();
+        workspaceSearchOverlay.open();
+        workspaceSearchView.focusSearchField();
+    }
+
+    private void closeWorkspaceSearch() {
+        workspaceSearchOverlay.close();
     }
 
     /**
@@ -192,6 +211,27 @@ public class View extends StackPane {
      * @return the user search display
      */
     public UserSearchDisplay getUserSearchDisplay(){return userSearchView;}
+
+    /**
+     * Returns the display used to search for and join workspaces.
+     *
+     * @return the workspace search display
+     */
+    public WorkspaceSearchDisplay getWorkspaceSearchDisplay(){return workspaceSearchView;}
+
+    /**
+     * Returns the workspace rail as only the part that selects a workspace.
+     *
+     * @return the workspace select display
+     */
+    public WorkspaceSelectDisplay getWorkspaceSelectDisplay(){return workspaceView;}
+
+    /**
+     * Returns the workspace rail as only the part that handles leaving a workspace.
+     *
+     * @return the workspace leave display
+     */
+    public WorkspaceLeaveDisplay getWorkspaceLeaveDisplay(){return workspaceView;}
 
     /**
      * Registers a listener for workspace selection and navigation changes.
