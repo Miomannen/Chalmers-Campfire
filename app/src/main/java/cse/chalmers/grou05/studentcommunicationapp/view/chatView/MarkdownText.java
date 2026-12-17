@@ -141,8 +141,9 @@ class MarkdownText extends VBox {
         }
     }
 
-    /** Comic Sans MS has no italic, and JavaFX then shows the text upright. So the text is slanted
-     * here instead, around its baseline so it stays on the line.*/
+    /** If the font has no italic, JavaFX shows the text upright. So the text is slanted
+     * here instead, around its baseline so it stays on the line. Trebuchet MS has an italic,
+     * so this is only for systems without it, where another font is used.*/
     private static void slantIfFontHasNoItalic(Text text) {
         Shear slant = new Shear();
         text.getTransforms().add(slant);

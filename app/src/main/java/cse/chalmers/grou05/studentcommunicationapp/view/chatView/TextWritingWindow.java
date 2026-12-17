@@ -21,7 +21,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.text.Text;
-import javafx.scene.transform.Shear;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -96,10 +95,7 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         HBox.setHgrow(text, Priority.ALWAYS);
         text.setMinWidth(0);
 
-        Label hint = new Label("Shift + Enter for a new line");
-        hint.getStyleClass().add("composer-hint");
-
-        HBox row = new HBox(text, hint, sendButton);
+        HBox row = new HBox(text, sendButton);
         row.getStyleClass().add("composer-row");
 
         // On top of the box's right edge, not in the row, so it never takes space from the text.
@@ -180,10 +176,6 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         icon.getStyleClass().addAll("format-icon", "format-" + format.name().toLowerCase());
         icon.setUnderline(format == TextFormat.UNDERLINE);
         icon.setStrikethrough(format == TextFormat.STRIKETHROUGH);
-        if (format == TextFormat.ITALIC) {
-            // Comic Sans MS has no italic (see MarkdownText).
-            icon.getTransforms().add(new Shear(-0.2, 0));
-        }
 
         Button button = new Button();
         button.setGraphic(icon);

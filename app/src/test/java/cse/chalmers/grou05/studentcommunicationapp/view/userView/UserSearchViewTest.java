@@ -20,7 +20,8 @@ public class UserSearchViewTest {
         JavaFxTest.start();
     }
 
-    private final UserSearchView view = new UserSearchView();
+    private boolean closed;
+    private final UserSearchView view = new UserSearchView(() -> closed = true);
     private final List<String> searches = new ArrayList<>();
 
     public UserSearchViewTest() {
@@ -56,7 +57,7 @@ public class UserSearchViewTest {
 
     @Test
     public void resultsAreShownAndTheHintClearsThem() {
-        view.showResults(List.of(new UserSearchResult("Alice Andersson", List.of("Chalmers"))));
+        view.showResults(List.of(new UserSearchResult("2", "Alice Andersson", List.of("Chalmers"))));
         assertEquals(1, results().getItems().size());
 
         view.showHint();
@@ -69,5 +70,12 @@ public class UserSearchViewTest {
         view.showResults(List.of());
 
         assertEquals("No one found", ((Label) results().getPlaceholder()).getText());
+    }
+
+    @Test
+    public void closeClosesTheCard() {
+        view.close();
+
+        assertTrue(closed);
     }
 }

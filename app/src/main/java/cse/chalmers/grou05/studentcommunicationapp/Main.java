@@ -1,6 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp;
 
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelController;
+import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelMembersController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.ChannelSearchController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveChannelController;
 import cse.chalmers.grou05.studentcommunicationapp.controller.LeaveWorkspaceController;
@@ -59,15 +60,19 @@ public class Main extends Application {
     new WorkspaceOrderController(model, view.getWorkspaceListDisplay());
     new ChannelSearchController(model, view.getChannelSearchDisplay(), view.getChannelListDisplay());
     new LeaveChannelController(model, view.getChannelLeaveDisplay(), view.getChannelListDisplay());
-    new UserSearchController(model, view.getUserSearchDisplay());
+    ProfileViewController profiles = new ProfileViewController(model, view.getProfileOpenDisplay(), view.getProfileDisplay());
+    view.addWorkspaceViewListener(profiles);
+    // A click on someone in the user search or the member list opens their profile in the same panel.
+    new UserSearchController(model, view.getUserSearchDisplay(), profiles::open);
+    new ChannelMembersController(model, view.getChannelMembersDisplay(), profiles::open);
     new WorkspaceSearchController(model, view.getWorkspaceSearchDisplay(), view.getWorkspaceSelectDisplay());
     new LeaveWorkspaceController(model, view.getWorkspaceLeaveDisplay(), view.getWorkspaceSelectDisplay());
-    view.addWorkspaceViewListener(new ProfileViewController(model, view.getProfileOpenDisplay(), view.getProfileDisplay()));
 
     Scene scene = new Scene(view, 1280, 720); //Set standard size
     stage.setMinWidth(680);
     stage.setMinHeight(405);
 
+    stage.setTitle("Campfire");
     stage.setScene(scene);
     stage.show();
   }

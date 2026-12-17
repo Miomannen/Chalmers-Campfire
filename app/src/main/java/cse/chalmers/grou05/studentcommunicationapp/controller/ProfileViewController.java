@@ -23,7 +23,11 @@ public class ProfileViewController implements WorkspaceViewListener {
         chat.setOnOpenProfile(this::open);
     }
 
-    private void open(Profile profile) {
+    /**
+     * Opens the profile in the profile panel. Also used by the member list and the user search,
+     * so every place that opens a profile shows it the same way.
+     */
+    public void open(Profile profile) {
         display.showProfile(profile, profile == model.getActiveProfile());
     }
 
