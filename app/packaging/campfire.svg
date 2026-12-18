@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Campfire's logo. The colors come from the app's theme in style.css.
+       After a change, run packaging/make-icons.sh to update the icon files. -->
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d0f3e"/>
+      <stop offset="1" stop-color="#1c0b14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="256" cy="330" r="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7a2a" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#a3213f" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#a3213f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="outer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb02e"/>
+      <stop offset="1" stop-color="#e8481c"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6c2"/>
+      <stop offset="1" stop-color="#ffc93a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a5530"/>
+      <stop offset="1" stop-color="#5e2e18"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#night)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- Flame -->
+  <path fill="url(#outer)" d="M256 84 C302 160 372 196 364 290 C358 362 310 398 256 398
+    C202 398 154 362 148 296 C143 238 180 206 196 160 C214 198 226 220 242 226
+    C236 176 238 130 256 84 Z"/>
+  <path fill="url(#inner)" d="M258 206 C284 250 318 276 310 328 C305 364 284 384 256 384
+    C228 384 206 364 204 332 C202 296 232 268 258 206 Z"/>
+
+  <!-- Logs, crossed in front of the flame's base -->
+  <g transform="rotate(-15 256 392)">
+    <rect x="120" y="370" width="272" height="44" rx="22" fill="url(#wood)"/>
+    <circle cx="370" cy="392" r="22" fill="#e0a46a"/>
+    <circle cx="370" cy="392" r="11" fill="none" stroke="#9a5530" stroke-width="4"/>
+  </g>
+  <g transform="rotate(15 256 392)">
+    <rect x="120" y="370" width="272" height="44" rx="22" fill="url(#wood)"/>
+    <circle cx="142" cy="392" r="22" fill="#e0a46a"/>
+    <circle cx="142" cy="392" r="11" fill="none" stroke="#9a5530" stroke-width="4"/>
+  </g>
+
+  <!-- Sparks -->
+  <circle cx="352" cy="132" r="7" fill="#ffd84a"/>
+  <circle cx="168" cy="118" r="5" fill="#ffb02e"/>
+  <circle cx="384" cy="196" r="4" fill="#ffd84a"/>
+</svg>

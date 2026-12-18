@@ -35,7 +35,9 @@ import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceS
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceSelectDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.workspaceView.WorkspaceViewListener;
+import java.util.List;
 import javafx.scene.Node;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
@@ -49,6 +51,14 @@ import javafx.scene.layout.StackPane;
  */
 public class View extends StackPane {
     private static final String STYLESHEET = View.class.getResource("style.css").toExternalForm();
+
+    /** The campfire logo in a few sizes, made from packaging/campfire.svg by packaging/make-icons.sh.
+     * The system picks the size that fits the title bar, taskbar or dock.*/
+    public static List<Image> appIcons() {
+        return List.of(32, 64, 256).stream()
+                .map(size -> new Image(View.class.getResource("campfire-" + size + ".png").toExternalForm()))
+                .toList();
+    }
 
     private final WorkspaceView workspaceView;
     private final ChannelView channelView;

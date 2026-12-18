@@ -95,6 +95,7 @@ public class Main extends Application {
     stage.setMinHeight(405);
 
     stage.setTitle("Campfire");
+    stage.getIcons().addAll(View.appIcons());
     stage.setScene(scene);
     stage.show();
   }
