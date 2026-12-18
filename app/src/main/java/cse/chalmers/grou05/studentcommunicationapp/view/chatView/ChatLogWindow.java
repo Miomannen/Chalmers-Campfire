@@ -105,13 +105,22 @@ public class ChatLogWindow extends StackPane implements ChatLogListener {
 
     /** Stops listening to the old conversation and shows the new one (null shows nothing).*/
     public void showConversation(String channelName, boolean isPrivate, ObservableConversation conversation) {
+        show(new ChatEntry.Intro(channelName, isPrivate), conversation);
+    }
+
+    /** Shows a direct message, which starts with an intro about the other person instead of a channel.*/
+    public void showDirectMessage(String otherName, ObservableConversation conversation) {
+        show(new ChatEntry.DirectIntro(otherName), conversation);
+    }
+
+    private void show(ChatEntry intro, ObservableConversation conversation) {
         detach();
         this.conversation = conversation;
         lastMessage = null;
         entries.clear();
         hideNewMessagesButton();
         if (conversation == null) {return;}
-        entries.add(new ChatEntry.Intro(channelName, isPrivate));
+        entries.add(intro);
         conversation.addListener(this);
         for (Message message : conversation.getMessages()) {
             showMessage(message);

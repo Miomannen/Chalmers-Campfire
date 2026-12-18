@@ -1,9 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.controller;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.Attachment;
-import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
-import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput.PickedFile;
 
@@ -15,8 +13,8 @@ import java.util.List;
 
 /**
  * Controller for sending messages, with or without files, from the text input to the chat.<br>
- * Registers its handlers on the {@link MessageInput}. The channel and the sender are read from
- * the {@link Model} on each send, so they always belong to the active workspace.
+ * Registers its handlers on the {@link MessageInput}. The {@link Model} sends each message to the
+ * open channel or direct message, from the active profile.
  */
 public class MessageInputController {
     private final Model model;
@@ -33,22 +31,18 @@ public class MessageInputController {
     }
 
     private void sendMessage(String text) throws IllegalArgumentException {
-        // The input is disabled when no channel is open, so there is normally always one.
-        if (model.getActiveChannel() == null) {
+        // The input is disabled when nothing is open, so there is normally always somewhere to send.
+        if (!model.hasOpenConversation()) {
             return;
         }
         // Nothing written and no files: nothing to send, which isn't an error.
         if (text.isBlank() && pendingAttachments.isEmpty()) {
             return;
         }
-        Profile sender = model.getActiveProfile();
-        if(!model.getActiveWorkspace().canPost(model.getActiveProfile(), model.getActiveChannel())) {
-            throw new IllegalArgumentException("Can't post to channel");
-        } else {
-            model.getActiveChannel().getChatlog().addMessage(new Message(text, sender, pendingAttachments));
-            pendingAttachments.clear();
-            input.messageSent();
-        }
+        // The model sends it to the open channel or direct message, and checks that it may be posted.
+        model.sendMessage(text, pendingAttachments);
+        pendingAttachments.clear();
+        input.messageSent();
     }
 
      /**Every file that can be added is, also when another one in the same pick can't.

@@ -204,4 +204,26 @@ class MainAccountTest {
         assertThrows(NoSuchElementException.class, () -> account.getProfile(new Workspace("X")));
     }
 
+
+    // --- the account profile, outside the workspaces ---
+
+    @Test
+    public void theAccountProfileHasTheAccountsNameAndIsAlwaysTheSame() {
+        Account account = new MainAccount("9", "Mio Falk");
+
+        assertEquals("Mio Falk", account.getAccountProfile().getName());
+        assertSame(account.getAccountProfile(), account.getAccountProfile());
+    }
+
+    @Test
+    public void anAccountOwnsItsWorkspaceProfilesAndItsAccountProfile() {
+        Account account = new MainAccount("9", "Mio");
+        Workspace workspace = new Workspace("w", "W");
+        account.addWorkspace(workspace);
+
+        assertTrue(account.ownsProfile(account.getProfile(workspace)));
+        assertTrue(account.ownsProfile(account.getAccountProfile()));
+        assertFalse(account.ownsProfile(new Profile("x", "Someone")));
+        assertFalse(account.ownsProfile(null));
+    }
 }

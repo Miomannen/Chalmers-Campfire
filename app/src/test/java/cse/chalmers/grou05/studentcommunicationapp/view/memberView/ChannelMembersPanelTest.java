@@ -119,4 +119,14 @@ public class ChannelMembersPanelTest {
         panel.showMembers(List.of());
         assertEquals(0, panel.memberCountProperty().get());
     }
+
+    @Test
+    public void thePanelCanBeShownAndHidden() {
+        panel.setShown(true);
+        assertTrue(panel.isOpen());
+
+        panel.setShown(false);
+        assertFalse(panel.isOpen());
+        assertFalse(panel.isManaged());
+    }
 }

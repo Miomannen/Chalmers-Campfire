@@ -4,6 +4,10 @@ package cse.chalmers.grou05.studentcommunicationapp.model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.ChannelMember;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessage;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessageLocation;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessageRegistry;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessages;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.HandlesWorkspaces;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.workspace.WorkspaceDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
@@ -20,7 +24,14 @@ public class Model{
     private final HandlesAccounts accounts;
     private final HandlesWorkspaces workspaces;
     private Workspace activeWorkspace;
+    /** Pinned at the top of the rail, e.g. your student section's workspace. Null if none is.*/
+    private Workspace pinnedWorkspace;
     private Channel activeChannel;
+    /** Everything about direct messages, and which one is open. Only a channel or a direct message is open at
+     * a time, never both, which this class makes sure of.*/
+    private final DirectMessages directMessages;
+    /** True while the direct messages are shown instead of a workspace, e.g. so the people search finds everyone.*/
+    private boolean showsDirectMessages = false;
     /** The channel that was last open in each workspace, so switching back returns to it.*/
     private final Map<Workspace, Channel> lastChannels = new HashMap<>();
     private final List<WorkspacesListener> workspacesListeners = new CopyOnWriteArrayList<>();
@@ -34,10 +45,21 @@ public class Model{
 
     /** {@link accounts} is every {@link Account} in the app, the given one included or not.*/
     public Model(Account account, HandlesAccounts accounts, HandlesWorkspaces workspaces){
+        this(account, accounts, workspaces, new DirectMessageRegistry());
+    }
+
+    /**
+     * @param accounts every account in the app, the given one included or not
+     * @param workspaces every workspace in the app
+     * @param outsideWorkspaces every direct message in the app outside the workspaces
+     */
+    public Model(Account account, HandlesAccounts accounts, HandlesWorkspaces workspaces,
+                 DirectMessageRegistry outsideWorkspaces){
         this.workspaces = Objects.requireNonNull(workspaces);
 
         activeAccount = account;
         this.accounts = Objects.requireNonNull(accounts);
+        this.directMessages = new DirectMessages(account, accounts, outsideWorkspaces);
 
         /** Starts in the first workspace of the list*/
         activeWorkspace = (new ArrayList<Workspace>(activeAccount.getAllWorkspaces().keySet())).getFirst();
@@ -62,11 +84,19 @@ public class Model{
 
     public void selectWorkspace(Workspace workspace){
         if(Objects.equals(activeWorkspace.getId(), workspace.getId())){
+            showsDirectMessages = false;
+            // Choosing the active workspace again, e.g. after the direct messages, closes the direct message.
+            if (directMessages.getOpen().isPresent()) {
+                directMessages.close();
+                notifyChannelMembersChanged();
+            }
             return;
         } else if (activeAccount.getAllWorkspaces().containsKey(workspace)){
             /// note: this will fail if we ever check against a copy of the object
             activeWorkspace = workspace;
             activeChannel = null;
+            showsDirectMessages = false;
+            directMessages.close();
             notifyChannelMembersChanged();
         } else {
             throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of workspace " + workspace.getId());
@@ -104,9 +134,20 @@ public class Model{
         }
         activeAccount.removeWorkspace(workspace);
         lastChannels.remove(workspace);
+        if (workspace.equals(pinnedWorkspace)) {
+            pinnedWorkspace = null;
+        }
+        boolean directMessageWasThere = isDirectMessageOpenIn(workspace);
+        boolean openChanges = workspace.equals(activeWorkspace) || directMessageWasThere;
+        if (directMessageWasThere) {
+            directMessages.close();
+        }
         if (workspace.equals(activeWorkspace)) {
             activeWorkspace = getWorkspaces().getFirst();
             activeChannel = null;
+            directMessages.close();
+        }
+        if (openChanges) {
             notifyChannelMembersChanged();
         }
         notifyWorkspacesChanged();
@@ -119,7 +160,35 @@ public class Model{
 
     /** Only changes the order, the active workspace and channel stay the same.*/
     public void moveWorkspace(Workspace workspace, int newIndex){
-        activeAccount.moveWorkspace(workspace, newIndex);
+        if (workspace != null && workspace.equals(pinnedWorkspace)) {
+            throw new IllegalArgumentException("The pinned workspace can't be moved");
+        }
+        // The pinned workspace stays first, so nothing can be moved above it.
+        int firstFree = pinnedWorkspace == null ? 0 : 1;
+        activeAccount.moveWorkspace(workspace, Math.max(newIndex, firstFree));
+        notifyWorkspacesChanged();
+    }
+
+    /** The workspace pinned at the top of the rail, e.g. your student section's. Empty if none is. */
+    public Optional<Workspace> getPinnedWorkspace(){
+        return Optional.ofNullable(pinnedWorkspace);
+    }
+
+    /**
+     * Pins the workspace at the top of the rail, under the direct messages. It is moved first in
+     * {@link #getWorkspaces()} and can't be moved after that. Only one workspace is pinned at a time.
+     *
+     * @param workspace the workspace to pin, or null to pin none
+     * @throws IllegalArgumentException if the active account isn't a member of it
+     */
+    public void setPinnedWorkspace(Workspace workspace){
+        if (workspace != null && !getWorkspaces().contains(workspace)) {
+            throw new IllegalArgumentException("Account " + activeAccount.getId() + " isn't member of the workspace");
+        }
+        pinnedWorkspace = workspace;
+        if (workspace != null) {
+            activeAccount.moveWorkspace(workspace, 0);
+        }
         notifyWorkspacesChanged();
     }
 
@@ -150,10 +219,7 @@ public class Model{
 
     /** The active account's workspaces that the other account is also a member of, in the active account's order.*/
     public List<Workspace> getSharedWorkspaces(Account other){
-        Set<Workspace> theirs = other.getAllWorkspaces().keySet();
-        return getWorkspaces().stream()
-                .filter(theirs::contains)
-                .toList();
+        return directMessages.sharedWorkspaces(other);
     }
 
     /**
@@ -184,7 +250,10 @@ public class Model{
      * The email is only changed if it differs, otherwise an account without an email ("")
      * couldn't save its other settings.*/
     public void saveProfileSettings(String displayName, String email, List<String> titles){
-        Profile profile = getActiveProfile();
+        if (isAppDirectMessageOpen()) {
+            throw new IllegalStateException("Outside the workspaces you are your account, whose name can't be changed");
+        }
+        Profile profile = getCurrentProfile();
         String name = Profile.checkName(displayName);
         List<String> checkedTitles = Profile.checkTitles(titles);
         boolean emailChanged = !Objects.equals(email == null ? null : email.strip(), activeAccount.getEmail());
@@ -259,6 +328,7 @@ public class Model{
                 activeWorkspace.hasProfileAccess(getActiveProfile(), channel)
         ){
             activeChannel = channel;
+            directMessages.close();
             lastChannels.put(activeWorkspace, channel);
             notifyChannelMembersChanged();
         } else {
@@ -267,11 +337,189 @@ public class Model{
     }
 
     /**
+     * Sends a message to the open channel or direct message, from the active profile.
+     *
+     * @throws IllegalStateException if nothing is open
+     * @throws IllegalArgumentException if the message is empty, or the active profile can't post in the open channel
+     */
+    public void sendMessage(String text, List<Attachment> attachments){
+        Optional<DirectMessage> openDirectMessage = directMessages.getOpen();
+        if (openDirectMessage.isPresent()) {
+            // From your profile where the direct message is, which can be another workspace than the active one.
+            openDirectMessage.get().getChatlog().addMessage(new Message(text, directMessages.myProfileInOpen(), attachments));
+            return;
+        }
+        Profile sender = getActiveProfile();
+        if (activeChannel == null) {
+            throw new IllegalStateException("No channel or direct message is open");
+        } else if (!activeWorkspace.canPost(sender, activeChannel)) {
+            throw new IllegalArgumentException("Can't post to channel");
+        } else {
+            activeChannel.getChatlog().addMessage(new Message(text, sender, attachments));
+        }
+    }
+
+    /**
+     * Your profile where you are now: in the open direct message's workspace, which can be another than
+     * the active one, otherwise in the active workspace. The profile settings show and save this one.
+     */
+    public Profile getCurrentProfile(){
+        return directMessages.getOpen().isPresent() ? directMessages.myProfileInOpen() : getActiveProfile();
+    }
+
+    /** Tells if a channel or a direct message is open, so that there is somewhere to send messages. */
+    public boolean hasOpenConversation(){
+        return activeChannel != null || directMessages.getOpen().isPresent();
+    }
+
+    // --- direct messages, see DirectMessages ---
+
+    /** The open direct message, or empty if none is open, e.g. because a channel is. */
+    public Optional<DirectMessage> getActiveDirectMessage(){
+        return directMessages.getOpen();
+    }
+
+    /** Where the open direct message is, or empty if none is open. */
+    public Optional<DirectMessageLocation> getOpenDirectMessageLocation(){
+        return directMessages.getOpenLocation();
+    }
+
+    /** True while a direct message outside the workspaces is open. */
+    public boolean isAppDirectMessageOpen(){
+        return getOpenDirectMessageLocation()
+                .map(location -> location instanceof DirectMessageLocation.OutsideWorkspaces)
+                .orElse(false);
+    }
+
+    /** Tells if the active profile can start a direct message with the profile: someone else in the active workspace. */
+    public boolean canMessage(Profile profile){
+        return profile != null
+                && !profile.equals(getActiveProfile())
+                && activeWorkspace.containsProfile(profile.getId());
+    }
+
+    /**
+     * Everyone the active account has direct messages with, in its workspaces and outside them, each once,
+     * like the list of people in Discord. The one with the newest message comes first.
+     */
+    public List<Account> getDirectMessageContacts(){
+        return directMessages.contacts();
+    }
+
+    /** Everyone the active account has direct messages with in the workspace. Shown under its channels. */
+    public List<Account> getDirectMessageContactsIn(Workspace workspace){
+        return directMessages.contactsIn(workspace);
+    }
+
+    /** Where you can have direct messages with the other account, one tab each, see {@link DirectMessages#locationsWith}. */
+    public List<DirectMessageLocation> getDirectMessageLocations(Account other){
+        return directMessages.locationsWith(other);
+    }
+
+    /** Where to open the direct messages with the other account first, see {@link DirectMessages#newestLocationWith}. */
+    public DirectMessageLocation getNewestDirectMessageLocation(Account other){
+        return directMessages.newestLocationWith(other);
+    }
+
+    /** Tells if there is a tab outside the workspaces with the other account, see {@link DirectMessages#hasOutsideWorkspaces}. */
+    public boolean hasAppDirectMessageTab(Account other){
+        return directMessages.hasOutsideWorkspaces(other);
+    }
+
+    /**
+     * Opens the direct message with the other account at the location, and starts it the first time.
+     * No channel is open while it is. The active workspace stays the same.
+     *
+     * @throws IllegalArgumentException if it is the active account itself, or in a workspace you don't share
+     */
+    public DirectMessage openDirectMessage(Account other, DirectMessageLocation location){
+        DirectMessage directMessage = directMessages.open(other, location);
+        activeChannel = null;
+        notifyChannelMembersChanged();
+        return directMessage;
+    }
+
+    /** Opens the direct message with the other account in a workspace you share. */
+    public DirectMessage openDirectMessage(Account other, Workspace workspace){
+        return openDirectMessage(other, DirectMessageLocation.in(workspace));
+    }
+
+    /** Opens the direct message with the other account outside the workspaces, where you write as your account. */
+    public DirectMessage openAppDirectMessage(Account other){
+        return openDirectMessage(other, DirectMessageLocation.outsideWorkspaces());
+    }
+
+    /** The account a profile belongs to, e.g. someone clicked in the member list. */
+    public Optional<Account> accountOf(Profile profile){
+        return accounts.getAccountOf(profile);
+    }
+
+    /**
+     * Closes the open channel or direct message, e.g. when the direct messages are shown
+     * before someone is chosen. The last open channel is still remembered.
+     */
+    public void closeOpenConversation(){
+        activeChannel = null;
+        directMessages.close();
+        notifyChannelMembersChanged();
+    }
+
+    private boolean isDirectMessageOpenIn(Workspace workspace){
+        return getOpenDirectMessageLocation()
+                .map(location -> location instanceof DirectMessageLocation.InWorkspace in && in.workspace().equals(workspace))
+                .orElse(false);
+    }
+
+    // --- people search ---
+
+    /** The people in the active workspace whose name or email contains the query, not the active account. */
+    public List<Account> searchPeopleInActiveWorkspace(String query){
+        return searchAccounts(query).stream()
+                .filter(account -> account.getAllWorkspaces().containsKey(activeWorkspace))
+                .toList();
+    }
+
+    /**
+     * Everyone in the app whose name or email contains the query, not the active account.
+     * Those you share a workspace with come first, then the others, each group in the directory's order.
+     */
+    public List<Account> searchAllPeople(String query){
+        return searchAccounts(query).stream()
+                .sorted(Comparator.comparing((Account account) -> getSharedWorkspaces(account).isEmpty()))
+                .toList();
+    }
+
+    // --- the direct messages instead of a workspace ---
+
+    /**
+     * True while the direct messages are shown instead of a workspace. The only place this is decided:
+     * the rail, the sidebar and the people search all follow it.
+     */
+    public boolean isShowingDirectMessages(){
+        return showsDirectMessages;
+    }
+
+    /**
+     * Shows the direct messages instead of a workspace, with nothing open, until a workspace is chosen again
+     * ({@link #selectWorkspace}). The active workspace stays the same.
+     */
+    public void showDirectMessages(){
+        showsDirectMessages = true;
+        closeOpenConversation();
+    }
+
+    /**
      * The members of the open channel with their roles, admins first and then by name.
      *
-     * @return the members, or an empty list if no channel is open
+     * While a direct message is open, it is the two in it.
+     *
+     * @return the members, or an empty list if nothing is open
      */
     public List<ChannelMember> getActiveChannelMembers(){
+        // A direct message is only you and one more, so it has no member list.
+        if (directMessages.getOpen().isPresent()) {
+            return List.of();
+        }
         if (activeChannel == null) {
             return List.of();
         }

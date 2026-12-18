@@ -17,6 +17,8 @@ public class MainAccount extends AbstractHasId implements Account {
     private String email;
     /** LinkedHashMap keeps the order the workspaces were joined in.*/
     private final Map<Workspace, Profile> workspaces = new LinkedHashMap<>();
+    /** Made the first time it is needed, with the account's name.*/
+    private Profile accountProfile;
 
     /** Very simple check: <code>something@something.something</code>
      * Checks for no spaces and the pattern. Good enough to catch typos.*/
@@ -136,5 +138,18 @@ public class MainAccount extends AbstractHasId implements Account {
             throw new IllegalArgumentException("Account is not a member of this workspace");
         }
         workspace.removeProfile(profile);
+    }
+
+    @Override
+    public Profile getAccountProfile() {
+        if (accountProfile == null) {
+            accountProfile = new Profile(name);
+        }
+        return accountProfile;
+    }
+
+    @Override
+    public boolean ownsProfile(Profile profile) {
+        return profile != null && (profile.equals(accountProfile) || workspaces.containsValue(profile));
     }
 }

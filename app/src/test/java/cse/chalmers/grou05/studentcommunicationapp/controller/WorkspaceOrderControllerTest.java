@@ -63,6 +63,18 @@ public class WorkspaceOrderControllerTest {
         assertSame(channel, model.getActiveChannel());
     }
 
+    // The rail's list leaves out the pinned workspace, so its index 0 is the model's index 1.
+    @Test
+    public void withAPinnedWorkspaceTheListsIndexIsCountedAfterIt() {
+        TestWorkspace third = new TestWorkspace("C");
+        account.addWorkspace(third);
+        model.setPinnedWorkspace(first);
+
+        list.onMove.accept(third, 0);
+
+        assertEquals(List.of(first, third, second), model.getWorkspaces());
+    }
+
     private static class FakeWorkspaceList implements WorkspaceListDisplay {
         List<Workspace> workspaces;
         BiConsumer<Workspace, Integer> onMove;

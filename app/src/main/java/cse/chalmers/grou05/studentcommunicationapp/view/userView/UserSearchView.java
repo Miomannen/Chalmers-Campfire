@@ -33,7 +33,8 @@ public class UserSearchView extends VBox implements UserSearchDisplay {
 
         Label title = new Label("Find people");
         title.getStyleClass().add("dialog-title");
-        Label subtitle = new Label("Everyone in the app, also people you don't share a workspace with.");
+        Label subtitle = new Label("In a workspace you find its members. In the direct messages you find everyone in the app, "
+                + "and can message anyone.");
         subtitle.getStyleClass().add("dialog-subtitle");
         subtitle.setWrapText(true);
         VBox heading = new VBox(title, subtitle);

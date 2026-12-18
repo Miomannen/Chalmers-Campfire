@@ -28,7 +28,8 @@ public class ProfileViewController implements WorkspaceViewListener {
      * so every place that opens a profile shows it the same way.
      */
     public void open(Profile profile) {
-        display.showProfile(profile, profile == model.getActiveProfile());
+        // "Message" is only shown for someone else in the active workspace, the model decides who that is.
+        display.showProfile(profile, profile == model.getCurrentProfile(), model.canMessage(profile));
     }
 
     @Override

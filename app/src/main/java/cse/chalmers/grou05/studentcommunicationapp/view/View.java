@@ -9,15 +9,21 @@ import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelViewL
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.AttachmentSaveDialog;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ChatWindow;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ConversationDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.chatView.DirectMessageChatDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.LinkOpener;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.ProfileOpenDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageButtonDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageListView;
 import cse.chalmers.grou05.studentcommunicationapp.view.memberView.ChannelMembersDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.memberView.ChannelMembersPanel;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileMessageDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfilePanel;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.profileView.ProfileSettingsView;
+import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarModeDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.SidebarView;
 import cse.chalmers.grou05.studentcommunicationapp.view.sidebarView.WorkspaceSummaryDisplay;
 import cse.chalmers.grou05.studentcommunicationapp.view.userView.UserSearchDisplay;
@@ -46,10 +52,15 @@ public class View extends StackPane {
 
     private final WorkspaceView workspaceView;
     private final ChannelView channelView;
+    /** Shown in the sidebar instead of the channels while the direct messages are chosen in the rail.*/
+    private final DirectMessageListView directMessageListView = new DirectMessageListView();
     private final ChatWindow chatView;
     private final SidebarView sidebarView;
     private final ProfilePanel profilePanel;
     private final ChannelMembersPanel membersPanel = new ChannelMembersPanel();
+    /** If the user has chosen to show the member list. It is only shown while a channel is open, and comes back
+     * when the next channel opens.*/
+    private boolean membersWanted = false;
     private final ProfileSettingsView profileSettingsView = new ProfileSettingsView();
     private final ModalOverlay settingsOverlay;
     private final UserSearchView userSearchView = new UserSearchView(this::closeUserSearch);
@@ -67,11 +78,12 @@ public class View extends StackPane {
      * @param linkOpener opens links from messages, for example in the system web browser
      */
     public View(Model model, LinkOpener linkOpener){
-        workspaceView = new WorkspaceView(model.getWorkspaces(), this::confirm);
+        workspaceView = new WorkspaceView(model.getWorkspaces(), model.getPinnedWorkspace().orElse(null), this::confirm);
+        workspaceView.selectWorkspace(model.getActiveWorkspace());
         channelView = new ChannelView(model.getAccessibleChannels(), this::confirm);
         // Empty until ChannelController opens the selected channel.
         chatView = new ChatWindow(linkOpener, new AttachmentSaveDialog(this));
-        sidebarView = new SidebarView(channelView, this::openProfileSettings,
+        sidebarView = new SidebarView(channelView, directMessageListView, this::openProfileSettings,
                 KeyboardShortcuts.OPEN_SETTINGS.getDisplayText());
 
         // Hidden until someone's avatar or name is clicked in the chat.
@@ -81,6 +93,8 @@ public class View extends StackPane {
         chatView.setOnToggleMembers(this::toggleMembers);
         // The button in the header shows the same count as the list.
         membersPanel.memberCountProperty().addListener((observable, oldCount, count) -> chatView.setMemberCount(count.intValue()));
+        // Hidden in a direct message and when nothing is open, where there are no members to list.
+        chatView.membersAvailableProperty().addListener((observable, wasAvailable, available) -> showMembersPanel());
 
         // Workspace rail | sidebar with channels | chat | member list | profile panel.
         HBox appLayout = new HBox(workspaceView, sidebarView, chatView, membersPanel, profilePanel);
@@ -101,7 +115,7 @@ public class View extends StackPane {
         new KeyboardShortcuts(() -> settingsOverlay.isOpen() || userSearchOverlay.isOpen()
                         || workspaceSearchOverlay.isOpen() || confirmOverlay.isOpen(),
                 this::openProfileSettings,
-                workspaceView::selectRelative, channelView::selectRelative, chatView::startTyping)
+                this::stepWorkspaceOrTab, this::stepInSidebar, chatView::startTyping)
                 .installOn(this);
 
         closeProfilePanelOnEscape();
@@ -111,8 +125,15 @@ public class View extends StackPane {
     }
 
     private void toggleMembers() {
-        membersPanel.toggle();
-        chatView.setMembersShown(membersPanel.isOpen());
+        membersWanted = !membersWanted;
+        showMembersPanel();
+    }
+
+    /** Shown if the user wants it and a channel is open.*/
+    private void showMembersPanel() {
+        boolean shown = membersWanted && chatView.membersAvailableProperty().get();
+        membersPanel.setShown(shown);
+        chatView.setMembersShown(shown);
     }
 
     /** A handler and not a filter, so an open dialog gets Esc first and only the dialog closes.*/
@@ -135,7 +156,30 @@ public class View extends StackPane {
         confirmOverlay.close();
     }
 
+    /** Ctrl+Tab steps through the open direct message's tabs in the direct messages, like tabs in a web browser,
+     * otherwise through the workspaces.*/
+    private void stepWorkspaceOrTab(int steps) {
+        if (sidebarView.showsDirectMessages()) {
+            chatView.selectRelativeDirectMessageTab(steps);
+        } else {
+            workspaceView.selectRelative(steps);
+        }
+    }
+
+    /** Alt+Up/Down steps through what the sidebar shows: the people in the direct messages, otherwise the channels.*/
+    private void stepInSidebar(int steps) {
+        if (sidebarView.showsDirectMessages()) {
+            directMessageListView.selectRelative(steps);
+        } else {
+            channelView.selectRelative(steps);
+        }
+    }
+
+    /** Not in the direct messages before one is chosen, since there is no profile to edit then.*/
     private void openProfileSettings() {
+        if (!sidebarView.canEditProfile()) {
+            return;
+        }
         // Lets the controller fill in the saved values before they are shown.
         profileSettingsView.aboutToOpen();
         settingsOverlay.open();
@@ -186,6 +230,48 @@ public class View extends StackPane {
     public ProfileOpenDisplay getProfileOpenDisplay(){return chatView;}
 
     public ProfileDisplay getProfileDisplay(){return profilePanel;}
+
+    /**
+     * Returns the profile panel as only its "Message" button.
+     *
+     * @return the profile message display
+     */
+    public ProfileMessageDisplay getProfileMessageDisplay(){return profilePanel;}
+
+    /**
+     * Returns the list of people you have direct messages with.
+     *
+     * @return the direct message list display
+     */
+    public DirectMessageListDisplay getDirectMessageListDisplay(){return directMessageListView;}
+
+    /**
+     * Returns the people you have direct messages with in the open workspace, under its channels.
+     *
+     * @return the workspace's direct message list display
+     */
+    public DirectMessageListDisplay getWorkspaceDirectMessageListDisplay(){return channelView;}
+
+    /**
+     * Returns the workspace rail as only its direct messages button.
+     *
+     * @return the direct message button display
+     */
+    public DirectMessageButtonDisplay getDirectMessageButtonDisplay(){return workspaceView;}
+
+    /**
+     * Returns the sidebar as only the part that switches between channels and direct messages.
+     *
+     * @return the sidebar mode display
+     */
+    public SidebarModeDisplay getSidebarModeDisplay(){return sidebarView;}
+
+    /**
+     * Returns the chat as only the part that shows a direct message.
+     *
+     * @return the direct message chat display
+     */
+    public DirectMessageChatDisplay getDirectMessageChatDisplay(){return chatView;}
 
     /**
      * Returns the member list of the open channel.

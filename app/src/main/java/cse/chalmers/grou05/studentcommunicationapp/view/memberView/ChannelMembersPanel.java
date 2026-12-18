@@ -62,6 +62,11 @@ public class ChannelMembersPanel extends VBox implements ChannelMembersDisplay {
         onOpenMember = Objects.requireNonNull(handler);
     }
 
+    /** Shows or hides the panel. */
+    public void setShown(boolean shown) {
+        setOpen(shown);
+    }
+
     /** Shows the panel if it's hidden, and hides it if it's shown. */
     public void toggle() {
         setOpen(!isOpen());

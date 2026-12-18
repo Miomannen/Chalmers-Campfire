@@ -156,7 +156,7 @@
     -fx-min-height: 46px;
     -fx-max-width: 46px;
     -fx-max-height: 46px;
-    -fx-padding: 0 0.1 3 0;
+    -fx-padding: 0 0.1 1.5 0;
     -fx-background-radius: 23px;
     -fx-background-color: transparent;
     -fx-border-color: -rail-icon-hover;
@@ -266,6 +266,12 @@
     -fx-text-fill: -side-title;
     -fx-font-size: 17px;
     -fx-font-weight: bold;
+}
+
+/* The people you have direct messages with (DirectMessageListView.java), in place of the channels. */
+.direct-message-view {
+    -fx-padding: 10 8 8 8;
+    -fx-spacing: 2;
 }
 
 .channel-view {
@@ -452,6 +458,16 @@ Also mega AI because what is going on with -fx-shape */
     -fx-background-color: -side-title;
 }
 
+/* In the direct messages before one is chosen, the card shows your account's name, which can't be edited.
+   It looks like usual, but without the pencil, and doesn't react to the mouse. */
+.sidebar .profile-card:disabled {
+    -fx-opacity: 1;
+}
+
+.sidebar .profile-card:disabled .edit-icon {
+    -fx-opacity: 0;
+}
+
 /* ---------- Avatars ---------- */
 
 /* A rounded square with someone's initials (Avatar.java). */
@@ -584,6 +600,16 @@ Also mega AI because what is going on with -fx-shape */
     -fx-alignment: center;
     -fx-background-color: -accent-soft;
     -fx-background-radius: 14px;
+}
+
+/* The start of a direct message shows the other person's avatar, as big as a channel's icon. */
+.avatar.direct-intro-avatar {
+    -fx-min-width: 52px;
+    -fx-min-height: 52px;
+    -fx-max-width: 52px;
+    -fx-max-height: 52px;
+    -fx-background-radius: 14px;
+    -fx-font-size: 18px;
 }
 
 .channel-intro-icon .channel-hash {
@@ -1728,4 +1754,108 @@ Also mega AI because what is going on with -fx-shape */
 .member-titles {
     -fx-hgap: 4;
     -fx-vgap: 4;
+}
+
+/* ---------- Direct messages in the sidebar (ChannelView.java) ---------- */
+
+/* A small avatar where a channel has its "#", so the rows line up with the channels. */
+.sidebar .avatar.direct-message-avatar {
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-width: 20px;
+    -fx-max-height: 20px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 9px;
+}
+
+.sidebar .direct-message-list .placeholder .label {
+    -fx-text-fill: -side-muted;
+    -fx-font-size: 13px;
+}
+
+/* ---------- Direct messages at the top of the rail ---------- */
+
+/* Like a workspace icon, but with a person in it. Chosen, it looks like the open workspace. */
+.workspace-rail .direct-messages-button {
+    -fx-min-width: 46px;
+    -fx-min-height: 46px;
+    -fx-max-width: 46px;
+    -fx-max-height: 46px;
+    -fx-padding: 0;
+    -fx-background-color: -rail-icon;
+    -fx-background-radius: 23px;
+    -fx-border-width: 0;
+}
+
+.workspace-rail .direct-messages-button:hover {
+    -fx-background-color: -rail-icon-hover;
+    -fx-background-radius: 14px;
+}
+
+.workspace-rail .direct-messages-button:selected {
+    -fx-background-color: -rail-selected;
+    -fx-background-radius: 14px;
+}
+
+/* Two speech bubbles: one in front at the bottom left with its tail down to the left, and one behind at the
+   top right with its tail down to the right. The one behind stops 1.5px from the front one, so they
+   don't melt together, since a shape can only be filled with one color. The cut is rounded around the front
+   one's rounded corner, so the gap is equally wide all the way. */
+.direct-messages-icon {
+    -fx-shape: "M 3 6 H 11 Q 13 6 13 8 V 13 Q 13 15 11 15 H 6 L 2 18 L 3 15 Q 1 15 1 13 V 8 Q 1 6 3 6 Z
+                M 8 1 H 17 Q 19 1 19 3 V 9 Q 19 11 17 11 L 18 14 L 14.5 11 V 8 Q 14.5 4.5 11 4.5 H 6 V 3 Q 6 1 8 1 Z";
+    -fx-background-color: -rail-icon-text;
+    -fx-min-width: 20px;
+    -fx-max-width: 20px;
+    -fx-min-height: 19px;
+    -fx-max-height: 19px;
+}
+
+.direct-messages-button:selected .direct-messages-icon {
+    -fx-background-color: white;
+}
+
+/* A short line between the direct messages and the workspaces, like in Discord. */
+.rail-separator {
+    -fx-background-color: -rail-icon-hover;
+    -fx-min-height: 2px;
+    -fx-max-height: 2px;
+    -fx-min-width: 32px;
+    -fx-max-width: 32px;
+    -fx-background-radius: 1px;
+}
+
+/* ---------- Tabs above a direct message (ChatWindow.java) ---------- */
+
+/* One tab per workspace you share with the person, like tabs in a web browser. */
+.direct-message-tabs {
+    -fx-padding: 8 20 0 20;
+    -fx-spacing: 4;
+    -fx-alignment: bottom-left;
+    -fx-border-color: transparent transparent -main-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.direct-message-tabs .direct-message-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8 8 0 0;
+    -fx-border-width: 1 1 0 1;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 13px;
+    -fx-padding: 6 14 6 14;
+    -fx-max-width: 220px;
+}
+
+.direct-message-tabs .direct-message-tab:hover {
+    -fx-background-color: -main-hover;
+}
+
+/* The open tab: as light as the chat below it and outlined, so it looks attached to the chat. */
+.direct-message-tabs .direct-message-tab:selected {
+    -fx-background-color: white;
+    -fx-border-color: -main-line;
+    -fx-text-fill: -text;
+    -fx-font-weight: bold;
 }

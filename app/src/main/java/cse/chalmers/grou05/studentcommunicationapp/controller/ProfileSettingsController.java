@@ -25,10 +25,11 @@ public class ProfileSettingsController {
         view.setOnOpen(this::showSavedSettings);
     }
 
-    /** Every time the settings open they show what is saved, and no message from an earlier save.*/
+    /** Every time the settings open they show what is saved, and no message from an earlier save.
+     * The profile is the one where you are now, e.g. in an open direct message's workspace.*/
     private void showSavedSettings() {
         view.clearStatus();
-        view.showProfile(model.getActiveProfile());
+        view.showProfile(model.getCurrentProfile());
         view.showAccount(model.getActiveAccount());
     }
 
@@ -41,7 +42,7 @@ public class ProfileSettingsController {
             return;
         }
         // Read from the model after saving, so the view shows the values the way they were stored.
-        view.showProfile(model.getActiveProfile());
+        view.showProfile(model.getCurrentProfile());
         view.showAccount(model.getActiveAccount());
         view.showSaved();
         summary.showWorkspace(model.getActiveWorkspace().getName(), model.getActiveProfile());

@@ -7,6 +7,7 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessage;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
 import cse.chalmers.grou05.studentcommunicationapp.view.chatView.MessageInput;
@@ -63,6 +64,18 @@ public class MessageInputControllerTest {
         Message message = secondChannel.getChatlog().getMessages().getFirst();
         assertEquals("Second name", message.getSender().getName());
         assertEquals(List.of("Teacher"), message.getSender().getTitles());
+        assertTrue(firstChannel.getChatlog().getMessages().isEmpty());
+    }
+
+    @Test
+    public void messageIsSentToTheOpenDirectMessage() {
+        Account other = new MainAccount("Other");
+        other.addWorkspace(first);
+        DirectMessage directMessage = model.openDirectMessage(other, first);
+
+        input.onSend.accept("hej");
+
+        assertEquals("hej", directMessage.getChatlog().getMessages().getFirst().getText());
         assertTrue(firstChannel.getChatlog().getMessages().isEmpty());
     }
 
