@@ -19,7 +19,7 @@ public class SidebarViewTest {
     }
 
     private int editPressed = 0;
-    private final SidebarView sidebar = new SidebarView(new Pane(), () -> editPressed++, "⌘,");
+    private final SidebarView sidebar = new SidebarView(new Pane(), new Pane(), () -> editPressed++, "⌘,");
     private final Profile profile = new Profile("p", "John Doe");
 
     public SidebarViewTest() {
@@ -74,7 +74,68 @@ public class SidebarViewTest {
         assertEquals(1, editPressed);
     }
 
+    @Test
+    public void theProfileCanOnlyBeEditedWhenAProfileIsShown() {
+        sidebar.showWorkspace("TDA367", profile);
+        assertTrue(sidebar.canEditProfile());
+
+        sidebar.showDirectMessageList("John the account");
+        assertFalse(sidebar.canEditProfile());
+
+        sidebar.showDirectMessageProfile(new Profile("c", "John in CHARM"));
+        assertTrue(sidebar.canEditProfile());
+
+        sidebar.showDirectMessageList("John the account");
+        sidebar.showChannelList();
+        assertTrue(sidebar.canEditProfile());
+    }
+
+    @Test
+    public void theProfileCardFollowsTheShownProfile() {
+        sidebar.showWorkspace("TDA367", profile);
+
+        profile.setName("John Renamed");
+
+        assertEquals("John Renamed", label(".profile-card-name").getText());
+    }
+
     private Label label(String selector) {
         return (Label) sidebar.lookup(selector);
+    }
+
+    // --- channels or direct messages ---
+
+    @Test
+    public void theDirectMessagesReplaceTheChannelsAndTheHeader() {
+        sidebar.showWorkspace("TDA367", profile);
+
+        sidebar.showDirectMessageList("John Doe the account");
+        assertEquals("Direct messages", label(".sidebar-header").getText());
+
+        // A workspace shown meanwhile doesn't take the header back while the direct messages are shown.
+        sidebar.showWorkspace("CHARM", profile);
+        assertEquals("Direct messages", label(".sidebar-header").getText());
+
+        sidebar.showChannelList();
+        assertEquals("CHARM", label(".sidebar-header").getText());
+    }
+
+    @Test
+    public void theProfileCardShowsTheAccountsNameInTheDirectMessagesUntilOneIsChosen() {
+        profile.addTitle("TA");
+        sidebar.showWorkspace("TDA367", profile);
+
+        sidebar.showDirectMessageList("John the account");
+        assertEquals("John the account", label(".profile-card-name").getText());
+        assertFalse(label(".profile-card-subtitle").isVisible());
+
+        Profile inCharm = new Profile("c", "John in CHARM");
+        sidebar.showDirectMessageProfile(inCharm);
+        assertEquals("John in CHARM", label(".profile-card-name").getText());
+
+        // Back in the workspace, its profile is shown again.
+        sidebar.showChannelList();
+        assertEquals("John Doe", label(".profile-card-name").getText());
+        assertTrue(label(".profile-card-subtitle").isVisible());
     }
 }

@@ -124,6 +124,22 @@ public class ProfileSettingsControllerTest {
         settings.onSave.accept(new ProfileSettingsForm(displayName, email, titles));
     }
 
+    // --- in a direct message, which can be in another workspace than the active one ---
+
+    @Test
+    public void inADirectMessageTheSettingsShowAndSaveYourProfileInItsWorkspace() {
+        Account other = new MainAccount("Other");
+        other.addWorkspace(second);
+        model.openDirectMessage(other, second);
+
+        settings.onOpen.run();
+        assertSame(secondProfile, settings.profile);
+
+        save("Name in B", "", List.of());
+        assertEquals("Name in B", secondProfile.getName());
+        assertNotEquals("Name in B", firstProfile.getName());
+    }
+
     private static class FakeSettings implements ProfileSettingsDisplay {
         Profile profile;
         Account account;

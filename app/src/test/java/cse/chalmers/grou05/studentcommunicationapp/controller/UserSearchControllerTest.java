@@ -22,20 +22,33 @@ public class UserSearchControllerTest {
     private final Account john = new MainAccount("1", "John Doe");
     private final Account alice = new MainAccount("2", "Alice Andersson", "alice@example.com");
     private final Account erik = new MainAccount("3", "Erik Berg");
+    // Bob is only in TDA367, not in Chalmers, which is John's active workspace (the first he joined).
+    private final Account bob = new MainAccount("4", "Bob Berg");
     private final FakeDisplay display = new FakeDisplay();
     private final List<Profile> opened = new ArrayList<>();
+    private final List<Account> messaged = new ArrayList<>();
+    private final Model model;
 
+    // Alice is in both workspaces with John, Bob only in TDA367, and Erik in none of John's.
     public UserSearchControllerTest() {
         john.addWorkspace(chalmers);
         john.addWorkspace(course);
         alice.addWorkspace(course);
         alice.addWorkspace(chalmers);
+        bob.addWorkspace(course);
         AccountDirectory directory = new AccountDirectory();
-        directory.addAccount(john);
-        directory.addAccount(alice);
-        directory.addAccount(erik);
-        new UserSearchController(new Model(john, directory), display, opened::add);
+        for (Account account : List.of(john, erik, bob, alice)) {
+            directory.addAccount(account);
+        }
+        model = new Model(john, directory);
+        new UserSearchController(model, display, opened::add, messaged::add);
     }
+
+    private List<String> names() {
+        return display.results.stream().map(UserSearchResult::name).toList();
+    }
+
+    // --- in a workspace ---
 
     @Test
     public void aMatchShowsTheNameAndTheSharedWorkspaces() {
@@ -46,10 +59,11 @@ public class UserSearchControllerTest {
     }
 
     @Test
-    public void someoneYouShareNothingWithHasNoSharedWorkspaces() {
-        display.onSearch.accept("erik");
+    public void inAWorkspaceOnlyItsMembersAreFound() {
+        display.onSearch.accept("e");
 
-        assertEquals(List.of(new UserSearchResult("3", "Erik Berg", List.of())), display.results);
+        // Not Erik (no shared workspace) or Bob (only in TDA367).
+        assertEquals(List.of("Alice Andersson"), names());
     }
 
     @Test
@@ -77,37 +91,40 @@ public class UserSearchControllerTest {
         assertNull(display.results);
     }
 
-    // John's active workspace is Chalmers, the first one he joined.
     @Test
-    public void clickingSomeoneOpensTheirProfileInTheActiveWorkspaceAndClosesTheSearch() {
+    public void inAWorkspaceClickingSomeoneOpensTheirProfileThereAndClosesTheSearch() {
         display.onSearch.accept("alice");
 
         display.onOpen.accept("2");
 
         assertEquals(List.of(alice.getProfile(chalmers)), opened);
+        assertTrue(messaged.isEmpty());
         assertTrue(display.closed);
     }
 
+    // --- in the direct messages ---
+
     @Test
-    public void someoneYouShareNothingWithStillHasAProfileToOpen() {
-        Workspace hers = new Workspace("e", "Erik's");
-        erik.addWorkspace(hers);
-        display.onSearch.accept("erik");
+    public void inTheDirectMessagesEveryoneIsFoundThoseYouShareAWorkspaceWithFirst() {
+        model.showDirectMessages();
 
-        display.onOpen.accept("3");
+        display.onSearch.accept("e");
 
-        assertEquals(List.of(erik.getProfile(hers)), opened);
+        // The directory's order is Erik, Bob, Alice. Erik shares no workspace, so he comes last.
+        assertEquals(List.of("Bob Berg", "Alice Andersson", "Erik Berg"), names());
+        assertEquals(List.of(), display.results.getLast().sharedWorkspaces());
     }
 
-    // Erik is in no workspace, so he has no profile.
     @Test
-    public void someoneWithoutAProfileOpensNothingAndKeepsTheSearchOpen() {
+    public void inTheDirectMessagesClickingSomeoneOpensYourDirectMessagesWithThem() {
+        model.showDirectMessages();
         display.onSearch.accept("erik");
 
         display.onOpen.accept("3");
 
+        assertEquals(List.of(erik), messaged);
         assertTrue(opened.isEmpty());
-        assertFalse(display.closed);
+        assertTrue(display.closed);
     }
 
     private static class FakeDisplay implements UserSearchDisplay {

@@ -4,6 +4,11 @@ import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.view.Confirmation;
 import cse.chalmers.grou05.studentcommunicationapp.view.ListNavigation;
 import cse.chalmers.grou05.studentcommunicationapp.view.Listeners;
+import cse.chalmers.grou05.studentcommunicationapp.view.SilentChanges;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageCell;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageListDisplay;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageRow;
+import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
@@ -12,13 +17,17 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The open workspace's channels, and a search field that shows other channels in their place.*/
-public class ChannelView extends VBox implements HasChannelViewListeners, ChannelListDisplay, ChannelSearchDisplay, ChannelLeaveDisplay {
+/** The open workspace's channels, and a search field that shows other channels in their place.
+ * Below them the people you have direct messages with in this workspace.
+ * Only one channel or direct message is selected at a time.*/
+public class ChannelView extends VBox
+        implements HasChannelViewListeners, ChannelListDisplay, ChannelSearchDisplay, ChannelLeaveDisplay, DirectMessageListDisplay {
     private static final String TITLE = "Channels";
     private static final String RESULTS_TITLE = "Search results";
     private static final String LEAVE_TEXT = "Are you sure you want to leave the channel? "
@@ -35,6 +44,16 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
     private final ObservableList<ChannelSearchResult> results = FXCollections.observableArrayList();
     private final ListView<ChannelSearchResult> resultsView = new ListView<>(results);
     private final Confirmation confirmation;
+
+    /** Each row is this high, so the list can be exactly as tall as its rows.*/
+    private static final double DIRECT_MESSAGE_ROW_HEIGHT = 34;
+    private static final int MAX_DIRECT_MESSAGE_ROWS_SHOWN = 6;
+    private final Label directMessagesTitle = new Label("Direct messages");
+    private final ObservableList<DirectMessageRow> directMessages = FXCollections.observableArrayList();
+    private final ListView<DirectMessageRow> directMessageList = new ListView<>(directMessages);
+    /** Selection changes the view makes itself, which the listeners ignore.*/
+    private final SilentChanges silently = new SilentChanges();
+    private Consumer<String> onOpenDirectMessage = id -> {};
     // Do nothing until a controller sets them.
     private Consumer<String> onSearch = query -> {};
     private Consumer<Channel> onJoin = channel -> {};
@@ -52,15 +71,23 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
         getStyleClass().add("channel-view");
 
         setUpSearch();
+        setUpDirectMessages();
 
         VBox.setVgrow(listView, Priority.ALWAYS);
         VBox.setVgrow(resultsView, Priority.ALWAYS);
         this.setMaxHeight(Double.MAX_VALUE);
-        this.getChildren().addAll(searchField, title, listView, resultsView);
+        this.getChildren().addAll(searchField, title, listView, resultsView, directMessagesTitle, directMessageList);
         showList(true);
 
-        listView.getSelectionModel().selectedItemProperty().addListener(
-                (observable, oldChannel, newChannel) -> updateListeners(newChannel));
+        listView.getSelectionModel().selectedItemProperty().addListener((observable, oldChannel, newChannel) -> {
+            if (silently.isActive()) {
+                return;
+            }
+            if (newChannel != null) {
+                clearSelection(directMessageList);
+            }
+            updateListeners(newChannel);
+        });
         listView.getSelectionModel().select(0);
     }
 
@@ -85,6 +112,57 @@ public class ChannelView extends VBox implements HasChannelViewListeners, Channe
                 onOpen.accept(newResult.channel());
             }
         });
+    }
+
+    private void setUpDirectMessages() {
+        directMessagesTitle.getStyleClass().add("section-heading");
+        directMessageList.getStyleClass().add("direct-message-list");
+        directMessageList.setCellFactory(list -> new DirectMessageCell());
+        directMessageList.setPlaceholder(new Label("No direct messages yet"));
+        ListNavigation.disableKeyboardNavigation(directMessageList);
+        // As tall as its rows, but at most a few, so the channels keep most of the room. At least one row,
+        // so the placeholder shows.
+        directMessageList.setFixedCellSize(DIRECT_MESSAGE_ROW_HEIGHT);
+        directMessageList.prefHeightProperty().bind(Bindings.createDoubleBinding(
+                () -> DIRECT_MESSAGE_ROW_HEIGHT * Math.clamp(directMessages.size(), 1, MAX_DIRECT_MESSAGE_ROWS_SHOWN) + 2,
+                directMessages));
+        directMessageList.setMinHeight(Region.USE_PREF_SIZE);
+
+        directMessageList.getSelectionModel().selectedItemProperty().addListener((observable, oldRow, newRow) -> {
+            if (silently.isActive() || newRow == null) {
+                return;
+            }
+            clearSelection(listView);
+            onOpenDirectMessage.accept(newRow.id());
+        });
+    }
+
+    /** Clears a list's selection without telling anyone, since the other list was chosen instead.*/
+    private void clearSelection(ListView<?> list) {
+        silently.run(() -> {
+            list.getSelectionModel().clearSelection();
+        });
+    }
+
+    @Override
+    public void showDirectMessages(List<DirectMessageRow> rows, String selectedId) {
+        silently.run(() -> {
+            directMessages.setAll(rows);
+            DirectMessageRow selected = rows.stream()
+                    .filter(row -> row.id().equals(selectedId))
+                    .findFirst().orElse(null);
+            if (selected == null) {
+                directMessageList.getSelectionModel().clearSelection();
+            } else {
+                directMessageList.getSelectionModel().select(selected);
+                listView.getSelectionModel().clearSelection();
+            }
+        });
+    }
+
+    @Override
+    public void setOnOpenDirectMessage(Consumer<String> handler) {
+        onOpenDirectMessage = handler;
     }
 
     @Override

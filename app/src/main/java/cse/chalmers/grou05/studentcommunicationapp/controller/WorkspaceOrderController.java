@@ -16,7 +16,9 @@ public class WorkspaceOrderController implements WorkspacesListener {
 
     public WorkspaceOrderController(Model model, WorkspaceListDisplay display) {
         this.display = display;
-        display.setOnMoveWorkspace(model::moveWorkspace);
+        // The rail's list leaves out the pinned workspace, which is first in the model's order.
+        display.setOnMoveWorkspace((workspace, index) ->
+                model.moveWorkspace(workspace, index + (model.getPinnedWorkspace().isPresent() ? 1 : 0)));
         model.addWorkspacesListener(this);
     }
 

@@ -6,6 +6,9 @@ import cse.chalmers.grou05.studentcommunicationapp.model.Message;
 sealed interface ChatEntry {
     record Intro(String channelName, boolean isPrivate) implements ChatEntry {}
 
+    /** The start of a direct message, with the name of the other person in it.*/
+    record DirectIntro(String otherName) implements ChatEntry {}
+
     /** Only the first message of a group shows the sender (see {@link MessageView}).*/
     record Text(Message message, boolean startsGroup) implements ChatEntry {}
 }

@@ -68,11 +68,13 @@ public class ProfileViewControllerTest {
     private static class FakeProfileDisplay implements ProfileDisplay {
         Profile shown;
         boolean isOwn;
+        boolean canMessage;
 
         @Override
-        public void showProfile(Profile profile, boolean isOwnProfile) {
+        public void showProfile(Profile profile, boolean isOwnProfile, boolean canMessage) {
             shown = profile;
             isOwn = isOwnProfile;
+            this.canMessage = canMessage;
         }
 
         @Override

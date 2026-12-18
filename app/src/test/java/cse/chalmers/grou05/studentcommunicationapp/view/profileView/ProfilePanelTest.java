@@ -10,6 +10,7 @@ import javafx.scene.layout.FlowPane;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -131,5 +132,28 @@ public class ProfilePanelTest {
 
     private static List<String> colorClasses(Node node) {
         return node.getStyleClass().stream().filter(c -> c.startsWith("avatar-color-")).toList();
+    }
+
+    @Test
+    public void messageIsOnlyShownWhenTheyCanBeMessaged() {
+        panel.showProfile(alice, false, true);
+        assertTrue(panel.lookup(".profile-panel-message").isVisible());
+
+        panel.showProfile(bob, false, false);
+        assertFalse(panel.lookup(".profile-panel-message").isVisible());
+
+        panel.showProfile(alice, false);
+        assertFalse(panel.lookup(".profile-panel-message").isVisible());
+    }
+
+    @Test
+    public void messageReportsTheShownProfile() {
+        List<Profile> messaged = new ArrayList<>();
+        panel.setOnMessage(messaged::add);
+        panel.showProfile(bob, false, true);
+
+        ((Button) panel.lookup(".profile-panel-message")).fire();
+
+        assertEquals(List.of(bob), messaged);
     }
 }

@@ -225,6 +225,13 @@ public class TextWritingWindow extends StackPane implements MessageInput {
         placeholder.setOpacity(1);
     }
 
+    /** "Message @name" for a direct message.*/
+    void showDirectMessagePlaceholder(String otherName) {
+        placeholderSymbol.showDirectMessage();
+        placeholderName.setText(otherName);
+        placeholder.setOpacity(1);
+    }
+
     // When there is no channel, the box is empty and disabled.
     void hidePlaceholder() {
         placeholder.setOpacity(0);
