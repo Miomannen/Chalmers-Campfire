@@ -29,7 +29,7 @@ Each script builds an installer that bundles its own Java runtime, so whoever in
 
 | System | Command | Result | Extra requirement |
 |---|---|---|---|
-| Windows | `package-windows.bat` (or double-click it) | `dist\Campfire-1.0.0.exe`, adds Start menu and desktop shortcuts | WiX Toolset 3: `winget install WiXToolset.WiXToolset`, then open a new terminal |
+| Windows | `package-windows.bat` (or double-click it) | `dist\Campfire-1.0.0.exe`, adds Start menu and desktop shortcuts | WiX Toolset 3: `winget install WiXToolset.WiXToolset` |
 | macOS | `./package-macos.sh` | `dist/Campfire-1.0.0.dmg`: open it and drag Campfire to Applications | none |
 | Fedora | `./package-linux.sh` | `dist/campfire-1.0.0-1.x86_64.rpm`: install with `sudo dnf install ./dist/campfire-*.rpm` | `sudo dnf install java-25-openjdk-jmods rpm-build` |
 

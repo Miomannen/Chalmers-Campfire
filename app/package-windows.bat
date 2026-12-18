@@ -8,7 +8,7 @@ rem   msi        Same as exe, as an .msi file, needs the WiX Toolset
 rem   app-image  A folder that runs without installing: dist\Campfire\Campfire.exe
 rem
 rem Install the WiX Toolset 3 with:  winget install WiXToolset.WiXToolset
-rem then open a new terminal so that it is on PATH.
+rem It may ask to turn on .NET Framework 3.5 first.
 setlocal
 cd /d "%~dp0"
 
@@ -24,6 +24,8 @@ where jpackage >nul 2>nul
 if errorlevel 1 goto nojdk
 
 if "%TYPE%"=="app-image" goto build
+rem The WiX 3 installer does not put WiX on PATH, so look in its default folder too.
+for /d %%d in ("%ProgramFiles(x86)%\WiX Toolset v3*") do if exist "%%d\bin\candle.exe" set "PATH=%%d\bin;%PATH%"
 where candle.exe >nul 2>nul && goto build
 where wix.exe >nul 2>nul && goto build
 goto nowix
