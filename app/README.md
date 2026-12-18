@@ -20,7 +20,7 @@ Make sure you are in ```Chalmers-Campfire\app```
 Build and run a jar file that includes all dependencies:
 ```
 ./mvnw package
-java -jar target/studentcommunicationapp-1.0-SNAPSHOT.jar
+java -jar target/studentcommunicationapp.jar
 ```
 
 ## Building an installer
@@ -34,6 +34,10 @@ Each script builds an installer that bundles its own Java runtime, so whoever in
 | Fedora | `./package-linux.sh` | `dist/campfire-1.0.0-1.x86_64.rpm`: install with `sudo dnf install ./dist/campfire-*.rpm` | `sudo dnf install java-25-openjdk-jmods rpm-build` |
 
 All of them also need JDK 25 with `jpackage` on the `PATH`. If you can't install the extra requirement, pass `app-image` to the script for a version that runs without installing: `dist\Campfire\Campfire.exe` on Windows, `dist/Campfire.app` on macOS, `dist/Campfire/bin/Campfire` on Linux.
+
+The installers take their version from `<version>` in `pom.xml`, which must be three numbers such as `1.2.0`. An installed Campfire doesn't update itself. To give people a new version, raise `<version>`, build the installer again and have them install it: it replaces the old version. With the same version number, the Windows and Fedora installers refuse to replace what is installed.
+
+The logo is drawn in `packaging/campfire.svg`. After changing it, run `packaging/make-icons.sh` (needs ImageMagick and Python with Pillow) to update the icons of the installers and the app window, and commit the results.
 
 The installers aren't signed. On Windows, SmartScreen may warn about an installer downloaded from the internet: choose **More info → Run anyway**. On macOS, a downloaded app is blocked the first time: open **System Settings → Privacy & Security** and choose **Open Anyway**. Neither happens when you build the installer on your own computer. A Mac installer runs only on Macs with the same processor type (Apple Silicon or Intel) as the Mac it was built on.
 

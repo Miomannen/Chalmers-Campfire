@@ -15,8 +15,7 @@ cd /d "%~dp0"
 set "TYPE=%~1"
 if "%TYPE%"=="" set "TYPE=exe"
 set "NAME=Campfire"
-set "VERSION=1.0.0"
-set "JAR=studentcommunicationapp-1.0-SNAPSHOT.jar"
+set "JAR=studentcommunicationapp.jar"
 set "MAIN_CLASS=cse.chalmers.grou05.studentcommunicationapp.Launcher"
 rem Keep this id the same between versions, so a new installer replaces the old installation.
 set "UPGRADE_UUID=27197482-23ee-48f8-80c0-3c4346a1b00b"
@@ -30,6 +29,14 @@ where wix.exe >nul 2>nul && goto build
 goto nowix
 
 :build
+rem The version is set in one place: the version tag in pom.xml. Raise it before building an installer
+rem for a new release, or installing it will not replace the installed version.
+set "VERSION="
+for /f "delims=" %%v in ('call mvnw.cmd -q help:evaluate -Dexpression^=project.version -DforceStdout') do set "VERSION=%%v"
+echo %VERSION%| findstr /r /x "[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*" >nul
+if errorlevel 1 goto badversion
+echo Building %NAME% %VERSION%
+
 call mvnw.cmd -q clean package -DskipTests
 if errorlevel 1 goto fail
 
@@ -52,6 +59,7 @@ jpackage --type %TYPE% ^
   --app-version %VERSION% ^
   --vendor "Group 05" ^
   --description "Chat app for students" ^
+  --icon packaging\campfire.ico ^
   --dest dist ^
   %INSTALLER_ARGS%
 if errorlevel 1 goto fail
@@ -63,6 +71,10 @@ goto end
 :nojdk
 echo jpackage not found. Install JDK 25, for example from https://adoptium.net,
 echo and tick "Add to PATH" in the installer. Then open a new terminal.
+goto fail
+
+:badversion
+echo The version in pom.xml is "%VERSION%". Installers need three numbers, such as 1.2.0.
 goto fail
 
 :nowix

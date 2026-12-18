@@ -11,14 +11,22 @@ cd "$(dirname "$0")"
 
 TYPE="${1:-dmg}"
 NAME="Campfire"
-VERSION="1.0.0"
-JAR="studentcommunicationapp-1.0-SNAPSHOT.jar"
+JAR="studentcommunicationapp.jar"
 MAIN_CLASS="cse.chalmers.grou05.studentcommunicationapp.Launcher"
 
 if ! command -v jpackage >/dev/null; then
   echo "jpackage not found. Install JDK 25 (e.g. https://adoptium.net) and make sure java -version shows 25." >&2
   exit 1
 fi
+
+# The version is set in one place: <version> in pom.xml. Raise it before building an installer
+# for a new release, or installing it will not replace the installed version.
+VERSION="$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)"
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "The version in pom.xml is '$VERSION'. Installers need three numbers, such as 1.2.0." >&2
+  exit 1
+fi
+echo "Building $NAME $VERSION"
 
 # The jar gets the JavaFX native libraries of the machine it is built on (Intel or Apple Silicon),
 # so the app only runs on Macs with the same kind of processor.
@@ -39,6 +47,7 @@ jpackage \
   --vendor "Group 05" \
   --description "Chat app for students" \
   --mac-package-name "$NAME" \
+  --icon packaging/campfire.icns \
   --dest dist
 
 echo "Done:"

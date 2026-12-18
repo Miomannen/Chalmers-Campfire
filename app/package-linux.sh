@@ -11,8 +11,7 @@ cd "$(dirname "$0")"
 
 TYPE="${1:-rpm}"
 NAME="Campfire"
-VERSION="1.0.0"
-JAR="studentcommunicationapp-1.0-SNAPSHOT.jar"
+JAR="studentcommunicationapp.jar"
 MAIN_CLASS="cse.chalmers.grou05.studentcommunicationapp.Launcher"
 
 # jpackage builds the bundled runtime from the JDK's jmods. Fedora's OpenJDK ships them
@@ -26,6 +25,15 @@ if [[ "$TYPE" == "rpm" ]] && ! command -v rpmbuild >/dev/null; then
   echo "Missing rpmbuild. On Fedora: sudo dnf install rpm-build" >&2
   exit 1
 fi
+
+# The version is set in one place: <version> in pom.xml. Raise it before building an installer
+# for a new release, or installing it will not replace the installed version.
+VERSION="$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)"
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "The version in pom.xml is '$VERSION'. Installers need three numbers, such as 1.2.0." >&2
+  exit 1
+fi
+echo "Building $NAME $VERSION"
 
 ./mvnw -q clean package -DskipTests
 
@@ -42,6 +50,7 @@ ARGS=(
   --app-version "$VERSION"
   --vendor "Group 05"
   --description "Chat app for students"
+  --icon packaging/campfire.png
   --dest dist
 )
 

@@ -4,7 +4,7 @@
   <groupId>cse.chalmers.grou05</groupId>
   <artifactId>studentcommunicationapp</artifactId>
   <packaging>jar</packaging>
-  <version>1.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <name>studentCommunicationApp</name>
   <url>http://maven.apache.org</url>
   <properties>
@@ -40,6 +40,8 @@
     </dependency>
   </dependencies>
   <build>
+    <!-- No version in the jar name, so the packaging scripts need no change for a new version. -->
+    <finalName>${project.artifactId}</finalName>
     <plugins>
       <plugin>
         <groupId>org.openjfx</groupId>
