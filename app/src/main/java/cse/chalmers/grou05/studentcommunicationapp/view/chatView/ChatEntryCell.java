@@ -1,5 +1,7 @@
 package cse.chalmers.grou05.studentcommunicationapp.view.chatView;
 
+import cse.chalmers.grou05.studentcommunicationapp.view.Avatar;
+
 import cse.chalmers.grou05.studentcommunicationapp.view.channelView.ChannelSymbol;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Profile;
 import javafx.scene.Node;
@@ -34,8 +36,26 @@ class ChatEntryCell extends ListCell<ChatEntry> {
     private Node viewFor(ChatEntry entry) {
         return switch (entry) {
             case ChatEntry.Intro intro -> createIntro(intro.channelName(), intro.isPrivate());
+            case ChatEntry.DirectIntro intro -> createDirectIntro(intro.otherName());
             case ChatEntry.Text text -> new MessageView(text.message(), text.startsGroup(), linkOpener, saver, onOpenProfile);
         };
+    }
+
+    /** Like a channel's intro, but with the other person's avatar instead of the channel's symbol.*/
+    private static VBox createDirectIntro(String otherName) {
+        Avatar avatar = new Avatar();
+        avatar.showName(otherName);
+        avatar.getStyleClass().add("direct-intro-avatar");
+        Label name = new Label(otherName);
+        name.getStyleClass().add("channel-intro-title");
+        Label text = new Label("This is the beginning of your direct messages with " + otherName
+                + ". Only the two of you can see them.");
+        text.getStyleClass().add("channel-intro-text");
+        text.setWrapText(true);
+
+        VBox intro = new VBox(avatar, name, text);
+        intro.getStyleClass().add("channel-intro");
+        return intro;
     }
 
     private static VBox createIntro(String channelName, boolean isPrivate) {

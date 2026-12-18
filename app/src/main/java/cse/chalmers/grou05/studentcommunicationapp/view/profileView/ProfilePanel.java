@@ -16,13 +16,16 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.util.Objects;
+import java.util.function.Consumer;
+
 /**
  * A panel to the right of the chat with someone's profile, like the profile panel in Discord:
  * a banner in the person's color, a large avatar, the name and the titles.
  * Opened by clicking someone's avatar or name in the chat. Closes with the close button or Esc.
  * Follows the shown profile, so a changed name or title shows up right away.
  */
-public class ProfilePanel extends StackPane implements ProfileDisplay {
+public class ProfilePanel extends StackPane implements ProfileDisplay, ProfileMessageDisplay {
     private final Region banner = new Region();
     private final Avatar avatar = new Avatar();
     private final Label name = new Label();
@@ -30,6 +33,10 @@ public class ProfilePanel extends StackPane implements ProfileDisplay {
     private final FlowPane titles = new FlowPane();
     private final Label noTitles = new Label("No titles yet");
     private final Button editButton = new Button("Edit profile");
+    /** Starts or opens a direct message with the shown person. Not on your own profile.*/
+    private final Button messageButton = new Button("Message");
+    /** Does nothing until a controller sets it.*/
+    private Consumer<Profile> onMessage = profile -> {};
     // A method reference, so the same listener can be removed again.
     private final ProfileListener refresher = this::refresh;
     private Profile shown;
@@ -71,7 +78,15 @@ public class ProfilePanel extends StackPane implements ProfileDisplay {
         editButton.setMaxWidth(Double.MAX_VALUE);
         editButton.setOnAction(event -> onEditProfile.run());
 
-        VBox details = new VBox(nameRow, card, editButton);
+        messageButton.getStyleClass().addAll("primary", "profile-panel-message");
+        messageButton.setMaxWidth(Double.MAX_VALUE);
+        messageButton.setOnAction(event -> {
+            if (shown != null) {
+                onMessage.accept(shown);
+            }
+        });
+
+        VBox details = new VBox(nameRow, card, editButton, messageButton);
         details.getStyleClass().add("profile-panel-details");
 
         // Scrolls if someone has more titles than fit.
@@ -91,7 +106,7 @@ public class ProfilePanel extends StackPane implements ProfileDisplay {
     }
 
     @Override
-    public void showProfile(Profile profile, boolean isOwnProfile) {
+    public void showProfile(Profile profile, boolean isOwnProfile, boolean canMessage) {
         stopFollowing();
         shown = profile;
         profile.addListener(refresher);
@@ -99,8 +114,15 @@ public class ProfilePanel extends StackPane implements ProfileDisplay {
         youBadge.setManaged(isOwnProfile);
         editButton.setVisible(isOwnProfile);
         editButton.setManaged(isOwnProfile);
+        messageButton.setVisible(canMessage);
+        messageButton.setManaged(canMessage);
         refresh();
         setOpen(true);
+    }
+
+    @Override
+    public void setOnMessage(Consumer<Profile> handler) {
+        onMessage = Objects.requireNonNull(handler);
     }
 
     @Override

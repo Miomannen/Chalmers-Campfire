@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Stores every account in the app by id, and finds them by name or email. */
 public class AccountDirectory implements HandlesAccounts {
@@ -52,5 +53,12 @@ public class AccountDirectory implements HandlesAccounts {
                 .filter(account -> SearchText.normalize(account.getName()).contains(wanted)
                         || SearchText.normalize(account.getEmail()).contains(wanted))
                 .toList();
+    }
+
+    @Override
+    public Optional<Account> getAccountOf(Profile profile) {
+        return accounts.values().stream()
+                .filter(account -> account.ownsProfile(profile))
+                .findFirst();
     }
 }

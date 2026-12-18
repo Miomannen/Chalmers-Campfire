@@ -5,6 +5,8 @@ import cse.chalmers.grou05.studentcommunicationapp.model.ChannelMembersListener;
 import cse.chalmers.grou05.studentcommunicationapp.model.Model;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessage;
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.direct.DirectMessageLocation;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.Account;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.AccountDirectory;
 import cse.chalmers.grou05.studentcommunicationapp.model.users.MainAccount;
@@ -360,6 +362,355 @@ public class ModelTest {
     @Test
     public void someoneInNoWorkspaceHasNoProfileToShow(){
         assertTrue(model.getProfileToShow(new MainAccount("2", "Alice")).isEmpty());
+    }
+
+    // --- direct messages ---
+
+    // Alice is in workspace 0 and 1 with you, Bob only in workspace 2, and Carl in no workspace of yours.
+    // Every account is known to this model.
+    private Account alice;
+    private Account bob;
+    private Account carl;
+
+    private Model modelWithAliceAndBob(){
+        alice = new MainAccount("2", "Alice");
+        alice.addWorkspace(workspaces.get(0));
+        alice.addWorkspace(workspaces.get(1));
+        bob = new MainAccount("3", "Bob");
+        bob.addWorkspace(workspaces.get(2));
+        carl = new MainAccount("4", "Carl");
+        carl.addWorkspace(new Workspace("Carl's own"));
+        AccountDirectory directory = new AccountDirectory();
+        directory.addAccount(account);
+        directory.addAccount(alice);
+        directory.addAccount(bob);
+        directory.addAccount(carl);
+        return new Model(account, directory);
+    }
+
+    @Test
+    public void youCanMessageSomeoneElseInTheActiveWorkspaceOnly(){
+        Model model = modelWithAliceAndBob();
+
+        assertTrue(model.canMessage(alice.getProfile(workspaces.get(0))));
+        assertFalse(model.canMessage(model.getActiveProfile()));
+        assertFalse(model.canMessage(bob.getProfile(workspaces.get(2))));
+        assertFalse(model.canMessage(null));
+    }
+
+    @Test
+    public void theTabsAreTheWorkspacesYouShare(){
+        Model model = modelWithAliceAndBob();
+
+        assertEquals(List.of(DirectMessageLocation.in(workspaces.get(0)), DirectMessageLocation.in(workspaces.get(1))),
+                model.getDirectMessageLocations(alice));
+        assertEquals(List.of(DirectMessageLocation.in(workspaces.get(2))), model.getDirectMessageLocations(bob));
+        assertEquals(List.of(DirectMessageLocation.outsideWorkspaces()), model.getDirectMessageLocations(carl));
+    }
+
+    @Test
+    public void openingADirectMessageStartsItAndClosesTheChannel(){
+        Model model = modelWithAliceAndBob();
+        Channel channel = model.getActiveWorkspace().getAllChannels().getFirst();
+        model.joinChannel(channel);
+        model.selectChannel(channel);
+
+        DirectMessage directMessage = model.openDirectMessage(alice, workspaces.get(1));
+
+        assertEquals(Optional.of(directMessage), model.getActiveDirectMessage());
+        assertEquals(Optional.of(DirectMessageLocation.in(workspaces.get(1))), model.getOpenDirectMessageLocation());
+        assertNull(model.getActiveChannel());
+        assertSame(workspaces.get(0), model.getActiveWorkspace());
+        assertSame(directMessage, model.openDirectMessage(alice, workspaces.get(1)));
+        assertTrue(model.hasOpenConversation());
+    }
+
+    @Test
+    public void everyWorkspaceHasItsOwnDirectMessageWithThePerson(){
+        Model model = modelWithAliceAndBob();
+
+        DirectMessage first = model.openDirectMessage(alice, workspaces.get(0));
+        DirectMessage second = model.openDirectMessage(alice, workspaces.get(1));
+
+        assertNotSame(first, second);
+    }
+
+    @Test
+    public void youCanOnlyOpenDirectMessagesInAWorkspaceYouShare(){
+        Model model = modelWithAliceAndBob();
+
+        assertThrows(IllegalArgumentException.class, () -> model.openDirectMessage(alice, workspaces.get(2)));
+        assertThrows(IllegalArgumentException.class, () -> model.openDirectMessage(account, workspaces.get(0)));
+        assertThrows(IllegalArgumentException.class, () -> model.openDirectMessage(null, workspaces.get(0)));
+    }
+
+    @Test
+    public void everyoneYouHaveDirectMessagesWithIsListedOnceNewestFirst(){
+        Model model = modelWithAliceAndBob();
+        model.openDirectMessage(alice, workspaces.get(0));
+        model.sendMessage("hej", List.of());
+        model.openDirectMessage(alice, workspaces.get(1));
+        model.openDirectMessage(bob, workspaces.get(2));
+        model.sendMessage("hallå", List.of());
+
+        assertEquals(List.of(bob, alice), model.getDirectMessageContacts());
+    }
+
+    @Test
+    public void onlyTheActiveWorkspacesDirectMessagesAreListedForIt(){
+        Model model = modelWithAliceAndBob();
+        model.openDirectMessage(alice, workspaces.get(1));
+        assertEquals(List.of(), model.getDirectMessageContactsIn(model.getActiveWorkspace()));
+
+        model.openDirectMessage(alice, workspaces.get(0));
+
+        assertEquals(List.of(alice), model.getDirectMessageContactsIn(model.getActiveWorkspace()));
+    }
+
+    @Test
+    public void theLatestWorkspaceIsTheOneWithTheNewestMessage(){
+        Model model = modelWithAliceAndBob();
+        assertEquals(DirectMessageLocation.in(workspaces.get(0)), model.getNewestDirectMessageLocation(alice));
+
+        model.openDirectMessage(alice, workspaces.get(1));
+        model.sendMessage("hej", List.of());
+
+        assertEquals(DirectMessageLocation.in(workspaces.get(1)), model.getNewestDirectMessageLocation(alice));
+    }
+
+    @Test
+    public void messagesAreSentFromYourProfileInTheDirectMessagesWorkspace(){
+        Model model = modelWithAliceAndBob();
+        DirectMessage directMessage = model.openDirectMessage(alice, workspaces.get(1));
+
+        model.sendMessage("hej", List.of());
+
+        assertEquals("hej", directMessage.getChatlog().getMessages().getFirst().getText());
+        assertEquals(account.getProfile(workspaces.get(1)), directMessage.getChatlog().getMessages().getFirst().getSender());
+    }
+
+    @Test
+    public void openingAChannelOrChoosingAWorkspaceClosesTheDirectMessage(){
+        Model model = modelWithAliceAndBob();
+        Channel channel = model.getActiveWorkspace().getAllChannels().getFirst();
+        model.joinChannel(channel);
+
+        model.openDirectMessage(alice, workspaces.get(1));
+        model.selectChannel(channel);
+        assertTrue(model.getActiveDirectMessage().isEmpty());
+
+        // The active workspace chosen again, e.g. after the direct messages.
+        model.openDirectMessage(alice, workspaces.get(1));
+        model.selectWorkspace(model.getActiveWorkspace());
+        assertTrue(model.getActiveDirectMessage().isEmpty());
+    }
+
+    @Test
+    public void closingTheOpenConversationLeavesNothingOpen(){
+        Model model = modelWithAliceAndBob();
+        model.openDirectMessage(alice, workspaces.get(0));
+
+        model.closeOpenConversation();
+
+        assertFalse(model.hasOpenConversation());
+    }
+
+    @Test
+    public void sendingWithNothingOpenThrows(){
+        assertFalse(model.hasOpenConversation());
+        assertThrows(IllegalStateException.class, () -> model.sendMessage("hej", List.of()));
+    }
+
+    @Test
+    public void aDirectMessageHasNoMemberList(){
+        Model model = modelWithAliceAndBob();
+
+        model.openDirectMessage(alice, workspaces.get(1));
+
+        // Only you and one more, so the member list isn't shown for it.
+        assertEquals(List.of(), model.getActiveChannelMembers());
+    }
+
+    @Test
+    public void theCurrentProfileIsTheOneInTheOpenDirectMessagesWorkspace(){
+        Model model = modelWithAliceAndBob();
+        assertSame(model.getActiveProfile(), model.getCurrentProfile());
+
+        model.openDirectMessage(alice, workspaces.get(1));
+        assertSame(account.getProfile(workspaces.get(1)), model.getCurrentProfile());
+
+        model.saveProfileSettings("In workspace 1", "", List.of());
+        assertEquals("In workspace 1", account.getProfile(workspaces.get(1)).getName());
+        assertNotEquals("In workspace 1", model.getActiveProfile().getName());
+    }
+
+    // --- outside the workspaces: with someone you share no workspace with ---
+
+    @Test
+    public void someoneYouShareNoWorkspaceWithIsMessagedOutsideTheWorkspaces(){
+        Model model = modelWithAliceAndBob();
+
+        assertTrue(model.hasAppDirectMessageTab(carl));
+        assertFalse(model.hasAppDirectMessageTab(alice));
+        assertEquals(DirectMessageLocation.outsideWorkspaces(), model.getNewestDirectMessageLocation(carl));
+
+        DirectMessage directMessage = model.openAppDirectMessage(carl);
+
+        assertEquals(Optional.of(directMessage), model.getActiveDirectMessage());
+        assertEquals(Optional.of(DirectMessageLocation.outsideWorkspaces()), model.getOpenDirectMessageLocation());
+        assertTrue(model.isAppDirectMessageOpen());
+        assertSame(directMessage, model.openAppDirectMessage(carl));
+    }
+
+    // E.g. from the people search in the direct messages.
+    @Test
+    public void someoneYouShareAWorkspaceWithCanAlsoBeMessagedOutsideTheWorkspaces(){
+        Model model = modelWithAliceAndBob();
+        assertFalse(model.hasAppDirectMessageTab(alice));
+
+        model.openAppDirectMessage(alice);
+
+        assertTrue(model.hasAppDirectMessageTab(alice));
+        assertThrows(IllegalArgumentException.class, () -> model.openAppDirectMessage(account));
+        assertThrows(IllegalArgumentException.class, () -> model.openAppDirectMessage(null));
+    }
+
+    @Test
+    public void theNewestDirectMessageDecidesIfOutsideTheWorkspacesIsOpenedFirst(){
+        Model model = modelWithAliceAndBob();
+        assertInstanceOf(DirectMessageLocation.InWorkspace.class, model.getNewestDirectMessageLocation(alice));
+
+        model.openDirectMessage(alice, workspaces.get(0));
+        model.sendMessage("in a workspace", List.of());
+        model.openAppDirectMessage(alice);
+        model.sendMessage("outside", List.of());
+        assertInstanceOf(DirectMessageLocation.OutsideWorkspaces.class, model.getNewestDirectMessageLocation(alice));
+
+        model.openDirectMessage(alice, workspaces.get(1));
+        model.sendMessage("in a workspace again", List.of());
+        assertInstanceOf(DirectMessageLocation.InWorkspace.class, model.getNewestDirectMessageLocation(alice));
+    }
+
+    @Test
+    public void outsideTheWorkspacesYouWriteAsYourAccountsOwnName(){
+        Model model = modelWithAliceAndBob();
+        model.getActiveProfile().setName("Nickname");
+        DirectMessage directMessage = model.openAppDirectMessage(carl);
+
+        model.sendMessage("hej", List.of());
+
+        assertEquals("Account 1", directMessage.getChatlog().getMessages().getFirst().getSender().getName());
+        assertEquals("Account 1", model.getCurrentProfile().getName());
+        assertThrows(IllegalStateException.class, () -> model.saveProfileSettings("New", "", List.of()));
+    }
+
+    @Test
+    public void directMessagesOutsideTheWorkspacesAreAmongTheGatheredOnesButNotInAnyWorkspace(){
+        Model model = modelWithAliceAndBob();
+        model.openAppDirectMessage(carl);
+        model.sendMessage("hej", List.of());
+
+        assertEquals(List.of(carl), model.getDirectMessageContacts());
+        assertEquals(List.of(), model.getDirectMessageContactsIn(model.getActiveWorkspace()));
+    }
+
+    @Test
+    public void theTabOutsideTheWorkspacesStaysAfterYouStartSharingAWorkspace(){
+        Model model = modelWithAliceAndBob();
+        model.openAppDirectMessage(carl);
+
+        carl.addWorkspace(workspaces.get(0));
+
+        assertTrue(model.hasAppDirectMessageTab(carl));
+        assertDoesNotThrow(() -> model.openAppDirectMessage(carl));
+    }
+
+    // --- the direct messages instead of a workspace, and the people search ---
+
+    @Test
+    public void showingTheDirectMessagesClosesEverythingUntilAWorkspaceIsChosen(){
+        Model model = modelWithAliceAndBob();
+        model.openDirectMessage(alice, workspaces.get(0));
+
+        model.showDirectMessages();
+        assertTrue(model.isShowingDirectMessages());
+        assertFalse(model.hasOpenConversation());
+
+        model.selectWorkspace(model.getActiveWorkspace());
+        assertFalse(model.isShowingDirectMessages());
+    }
+
+    @Test
+    public void theWorkspaceSearchOnlyFindsTheActiveWorkspacesMembers(){
+        Model model = modelWithAliceAndBob();
+
+        // Not Bob, who is in another of your workspaces, or Carl, who is in none.
+        assertEquals(List.of(alice), model.searchPeopleInActiveWorkspace(""));
+    }
+
+    @Test
+    public void searchingEveryonePutsThoseYouShareAWorkspaceWithFirst(){
+        modelWithAliceAndBob();
+        // Carl comes before Alice in this directory, but shares no workspace with you.
+        AccountDirectory directory = new AccountDirectory();
+        directory.addAccount(account);
+        directory.addAccount(carl);
+        directory.addAccount(alice);
+        Model model = new Model(account, directory);
+
+        assertEquals(List.of(alice, carl), model.searchAllPeople(""));
+    }
+
+    @Test
+    public void theAccountOfAProfileIsFound(){
+        Model model = modelWithAliceAndBob();
+
+        assertEquals(Optional.of(alice), model.accountOf(alice.getProfile(workspaces.get(1))));
+        assertTrue(model.accountOf(new Profile("x", "Nobody")).isEmpty());
+        assertTrue(model.accountOf(null).isEmpty());
+    }
+
+    // --- the pinned workspace ---
+
+    @Test
+    public void nothingIsPinnedAtFirst(){
+        assertTrue(model.getPinnedWorkspace().isEmpty());
+    }
+
+    @Test
+    public void thePinnedWorkspaceIsMovedFirstAndToldToTheListeners(){
+        List<List<Workspace>> told = new ArrayList<>();
+        model.addWorkspacesListener(told::add);
+
+        model.setPinnedWorkspace(workspaces.get(2));
+
+        assertEquals(Optional.of(workspaces.get(2)), model.getPinnedWorkspace());
+        assertEquals(List.of(workspaces.get(2), workspaces.get(0), workspaces.get(1)), model.getWorkspaces());
+        assertEquals(List.of(model.getWorkspaces()), told);
+    }
+
+    @Test
+    public void thePinnedWorkspaceCanNotBeMovedOrHaveAnythingAboveIt(){
+        model.setPinnedWorkspace(workspaces.get(2));
+
+        assertThrows(IllegalArgumentException.class, () -> model.moveWorkspace(workspaces.get(2), 1));
+        model.moveWorkspace(workspaces.get(1), 0);
+
+        assertEquals(List.of(workspaces.get(2), workspaces.get(1), workspaces.get(0)), model.getWorkspaces());
+    }
+
+    @Test
+    public void onlyAWorkspaceYouAreInCanBePinned(){
+        assertThrows(IllegalArgumentException.class, () -> model.setPinnedWorkspace(new Workspace("Other")));
+    }
+
+    @Test
+    public void leavingThePinnedWorkspaceUnpinsIt(){
+        model.setPinnedWorkspace(workspaces.get(2));
+
+        model.leaveWorkspace(workspaces.get(2));
+
+        assertTrue(model.getPinnedWorkspace().isEmpty());
     }
 
     // --- leaving workspaces ---

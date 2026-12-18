@@ -1,9 +1,11 @@
 package cse.chalmers.grou05.studentcommunicationapp.model.users;
 
+import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -122,5 +124,18 @@ class AccountDirectoryTest {
     @Test
     void searchWithNullQueryThrows() {
         assertThrows(NullPointerException.class, () -> directory.searchAccounts(null, john));
+    }
+
+    @Test
+    public void theAccountOfAProfileIsFound() {
+        AccountDirectory directory = new AccountDirectory();
+        Account mio = new MainAccount("9", "Mio");
+        Workspace workspace = new Workspace("w", "W");
+        mio.addWorkspace(workspace);
+        directory.addAccount(mio);
+
+        assertEquals(Optional.of(mio), directory.getAccountOf(mio.getProfile(workspace)));
+        assertEquals(Optional.of(mio), directory.getAccountOf(mio.getAccountProfile()));
+        assertTrue(directory.getAccountOf(new Profile("x", "Someone")).isEmpty());
     }
 }

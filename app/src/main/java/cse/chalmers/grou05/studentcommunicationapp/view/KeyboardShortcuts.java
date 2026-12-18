@@ -19,7 +19,8 @@ public class KeyboardShortcuts {
     // SHORTCUT means Cmd on macOS and Ctrl on Windows/Linux.
     public static final KeyCombination OPEN_SETTINGS =
             new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN);
-    // Ctrl also on macOS, like switching tabs in a browser.
+    // Ctrl also on macOS, like switching tabs in a browser. In the direct messages it switches the open
+    // direct message's tabs instead (see View).
     static final KeyCombination NEXT_WORKSPACE =
             new KeyCodeCombination(KeyCode.TAB, KeyCombination.CONTROL_DOWN);
     static final KeyCombination PREVIOUS_WORKSPACE =

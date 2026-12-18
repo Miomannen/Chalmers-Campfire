@@ -3,6 +3,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view.workspaceView;
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.Workspace;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -134,5 +135,97 @@ public class WorkspaceViewTest {
     private void pressOnList(KeyCode key) {
         ListView<?> list = (ListView<?>) view.lookup(".list-view");
         list.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", key, false, false, false, false));
+    }
+
+    // --- direct messages button ---
+
+    @Test
+    public void choosingTheDirectMessagesClearsTheWorkspaceWithoutTellingTheListeners() {
+        view.setDirectMessagesSelected(true);
+
+        assertNull(((ListView<?>) view.lookup(".list-view")).getSelectionModel().getSelectedItem());
+        // Still the first workspace: nothing was chosen, so the listeners weren't told.
+        assertSame(a, chosen);
+    }
+
+    @Test
+    public void aWorkspaceCanBeChosenAgainAfterTheDirectMessages() {
+        view.setDirectMessagesSelected(true);
+
+        view.selectWorkspace(a);
+
+        assertSame(a, chosen);
+    }
+
+    @Test
+    public void theDirectMessagesButtonIsReported() {
+        List<String> clicked = new ArrayList<>();
+        view.setOnOpenDirectMessages(() -> clicked.add("dm"));
+
+        ((Button) view.lookup(".direct-messages-button")).fire();
+
+        assertEquals(List.of("dm"), clicked);
+    }
+
+    // --- the pinned workspace ---
+
+    private ListView<?> pinnedList(WorkspaceView rail) {
+        return (ListView<?>) rail.lookup(".pinned-workspace-list");
+    }
+
+    private ListView<?> otherList(WorkspaceView rail) {
+        return rail.lookupAll(".list-view").stream()
+                .filter(node -> !node.getStyleClass().contains("pinned-workspace-list"))
+                .map(node -> (ListView<?>) node)
+                .findFirst().orElseThrow();
+    }
+
+    @Test
+    public void thePinnedWorkspaceIsOnTopAndNotAmongTheOthers() {
+        WorkspaceView rail = new WorkspaceView(List.of(a, b, c), c, (title, text, confirmText, onConfirm) -> {});
+        new Scene(rail);
+
+        assertEquals(List.of(c), pinnedList(rail).getItems());
+        assertEquals(List.of(a, b), otherList(rail).getItems());
+    }
+
+    @Test
+    public void choosingThePinnedWorkspaceClearsTheOthersAndTheOtherWayAround() {
+        WorkspaceView rail = new WorkspaceView(List.of(a, b, c), c, (title, text, confirmText, onConfirm) -> {});
+        new Scene(rail);
+        List<Workspace> chosenInRail = new ArrayList<>();
+        rail.addListener(chosenInRail::add);
+
+        rail.selectWorkspace(c);
+        assertNull(otherList(rail).getSelectionModel().getSelectedItem());
+
+        rail.selectWorkspace(b);
+        assertNull(pinnedList(rail).getSelectionModel().getSelectedItem());
+
+        // a at the start, then c and b. Never null, since a cleared list isn't a choice.
+        assertEquals(List.of(a, c, b), chosenInRail);
+    }
+
+    @Test
+    public void showingTheWorkspacesAgainKeepsThePinnedOneApart() {
+        WorkspaceView rail = new WorkspaceView(List.of(a, b, c), c, (title, text, confirmText, onConfirm) -> {});
+        new Scene(rail);
+        rail.selectWorkspace(c);
+
+        rail.showWorkspaces(List.of(c, b, a));
+
+        assertEquals(List.of(b, a), otherList(rail).getItems());
+        assertEquals(c, pinnedList(rail).getSelectionModel().getSelectedItem());
+    }
+
+    @Test
+    public void leavingThePinnedWorkspaceTakesItAway() {
+        WorkspaceView rail = new WorkspaceView(List.of(a, b, c), c, (title, text, confirmText, onConfirm) -> {});
+        new Scene(rail);
+
+        rail.showWorkspaces(List.of(a, b));
+
+        assertTrue(pinnedList(rail).getItems().isEmpty());
+        assertFalse(pinnedList(rail).isVisible());
     }
 }

@@ -2,6 +2,7 @@ package cse.chalmers.grou05.studentcommunicationapp.view.channelView;
 
 import cse.chalmers.grou05.studentcommunicationapp.view.JavaFxTest;
 import cse.chalmers.grou05.studentcommunicationapp.model.chats.channel.Channel;
+import cse.chalmers.grou05.studentcommunicationapp.view.directMessageView.DirectMessageRow;
 import javafx.scene.Scene;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -10,6 +11,7 @@ import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -141,5 +143,47 @@ public class ChannelViewTest {
         cell.updateItem(null, true);
 
         assertNull(cell.getContextMenu());
+    }
+
+    // --- direct messages under the channels ---
+
+    private ListView<?> directMessageList() {
+        return (ListView<?>) view.lookup(".direct-message-list");
+    }
+
+    @Test
+    public void choosingADirectMessageClearsTheChannelWithoutTellingTheChannelListeners() {
+        List<String> opened = new ArrayList<>();
+        view.setOnOpenDirectMessage(opened::add);
+        view.showDirectMessages(List.of(new DirectMessageRow("2", "Alice")), null);
+
+        directMessageList().getSelectionModel().select(0);
+
+        assertEquals(List.of("2"), opened);
+        assertNull(((ListView<?>) view.lookup(".list-view")).getSelectionModel().getSelectedItem());
+        // Not told about the cleared channel, which would close the direct message again.
+        assertSame(first, chosen);
+    }
+
+    @Test
+    public void choosingAChannelClearsTheDirectMessage() {
+        view.showDirectMessages(List.of(new DirectMessageRow("2", "Alice")), "2");
+
+        view.selectRelative(1);
+
+        assertSame(second, chosen);
+        assertNull(directMessageList().getSelectionModel().getSelectedItem());
+    }
+
+    @Test
+    public void showingAnOpenDirectMessageSelectsOnlyIt() {
+        List<String> opened = new ArrayList<>();
+        view.setOnOpenDirectMessage(opened::add);
+
+        view.showDirectMessages(List.of(new DirectMessageRow("2", "Alice"), new DirectMessageRow("3", "Bob")), "3");
+
+        assertEquals(new DirectMessageRow("3", "Bob"), directMessageList().getSelectionModel().getSelectedItem());
+        assertNull(((ListView<?>) view.lookup(".list-view")).getSelectionModel().getSelectedItem());
+        assertTrue(opened.isEmpty());
     }
 }
